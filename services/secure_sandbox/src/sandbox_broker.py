@@ -107,7 +107,7 @@ class SecureSandboxBroker:
             raise SandboxRejected("an execution with this idempotency key is already in progress")
         reserved = self.jobs.reserve(tenant_id=spec.tenant_id, idempotency_key=spec.idempotency_key,
             input_sha256=spec.input_sha256, package_sha256=spec.package_sha256,
-            skill_id=spec.skill_id, skill_version=spec.skill_version)
+            skill_id=spec.skill_id, skill_version=spec.skill_version, actor_id=spec.actor_id)
         if reserved is not True:
             raise SandboxRejected("atomic idempotency reservation failed")
         event = {"event_type":"sandbox.execution.started","tenant_id":spec.tenant_id,
