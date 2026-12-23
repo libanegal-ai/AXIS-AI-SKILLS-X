@@ -80,12 +80,12 @@ class DeveloperAPIGateway:
                                        input_schema=schemas["input"],output_schema=schemas["output"])
             body={"execution_id":request_id,"skill_id":skill_id,"skill_version":version,"status":"completed","result":result}
             response_status=200
+            if self.audit({"event":"skills.execution.result_ready","tenant_id":tenant_id,"actor_id":principal.account_id,
+                           "request_id":request_id,"skill_id":skill_id,"version":version,"outcome":"result_ready"}) is not True:
+                raise RuntimeError("durable audit not confirmed")
             record={"payload_hash":digest,"skill_id":skill_id,"version":version,"status":response_status,"body":body}
             if self.idempotency_put(tenant_id,principal.account_id,idempotency_key,digest,record) is not True:
                 raise RuntimeError("idempotency result was not durably committed")
-            if self.audit({"event":"skills.execution.completed","tenant_id":tenant_id,"actor_id":principal.account_id,
-                           "request_id":request_id,"skill_id":skill_id,"version":version,"outcome":"completed"}) is not True:
-                raise RuntimeError("durable audit not confirmed")
             return self._response(response_status,body,request_id)
         except PolicyDenied:
             try: self.audit({"event":"skills.execution.denied","tenant_id":tenant_id,"request_id":request_id,"outcome":"denied"})
