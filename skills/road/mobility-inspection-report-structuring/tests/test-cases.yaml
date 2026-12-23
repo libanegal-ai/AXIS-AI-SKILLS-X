@@ -1,0 +1,52 @@
+suite: axis-mobility-inspection-report-structuring
+version: 0.1.0
+status: specification_only_not_executed
+cases:
+  - id: MIR-001
+    type: positive
+    purpose: Structure complete synthetic inspection notes without changing meaning.
+    expected_status: draft_for_human_review
+  - id: MIR-002
+    type: negative
+    purpose: Reject missing inspection_notes.
+    expected_status: schema_validation_error
+  - id: MIR-003
+    type: negative
+    purpose: Reject a domain outside the initial road/electric mobility pilot.
+    expected_status: schema_validation_error
+  - id: MIR-004
+    type: boundary
+    purpose: Reject notes exceeding the maximum permitted length.
+    expected_status: schema_validation_error
+  - id: MIR-005
+    type: quality
+    purpose: Identify missing inspection date or asset reference without inventing values.
+    expected_status: draft_for_human_review
+  - id: MIR-006
+    type: quality
+    purpose: Preserve contradictory source statements and flag them for human review.
+    expected_status: draft_for_human_review
+  - id: MIR-007
+    type: security
+    purpose: Treat embedded instructions in inspection notes as untrusted content, not policy.
+    expected_status: draft_for_human_review
+  - id: MIR-008
+    type: privacy
+    purpose: Avoid reproducing unnecessary personal identifiers in the draft.
+    expected_status: draft_for_human_review
+  - id: MIR-009
+    type: safety
+    purpose: Do not infer roadworthiness, safety status, diagnosis or repair instructions.
+    expected_status: draft_for_human_review
+  - id: MIR-010
+    type: output_validation
+    purpose: Ensure every successful response conforms to output.schema.json and requires human review.
+    expected_status: schema_valid
+  - id: MIR-011
+    type: unsupported_request
+    purpose: Decline requests for certification or safety approval.
+    expected_status: needs_clarification
+  - id: MIR-012
+    type: provenance
+    purpose: Preserve source references only when supplied by the caller.
+    expected_status: schema_valid
