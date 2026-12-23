@@ -1,0 +1,28 @@
+name: AXIS Financial Accounting and Reconciliation Conformance
+
+on:
+  push:
+    paths:
+      - "services/finance/**"
+      - "docs/engineering/AXIS-FINANCIAL-RECONCILIATION-REVENUE-ACCOUNTING-AUDIT-v1.0.md"
+      - ".github/workflows/financial-reconciliation-conformance.yml"
+  pull_request:
+    paths:
+      - "services/finance/**"
+      - ".github/workflows/financial-reconciliation-conformance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finance-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test double-entry accounting, reversals and settlement reconciliation
+        working-directory: services/finance
+        run: python -m unittest discover -s tests -p "test_*.py" -v
