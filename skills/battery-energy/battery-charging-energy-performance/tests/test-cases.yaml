@@ -1,0 +1,10 @@
+- id: AX-BAT-08-T01
+  purpose: Verify duration and average delivered power arithmetic.
+- id: AX-BAT-08-T02
+  purpose: Only calculate input/output ratio for explicitly comparable measurement boundaries.
+- id: AX-BAT-08-T03
+  purpose: Calculate supplied session cost per delivered kWh.
+- id: AX-BAT-08-T04
+  purpose: Reject invalid timestamps, energy values, currency and unknown fields.
+- id: AX-BAT-08-T05
+  purpose: Flag missing provenance and require human review.
