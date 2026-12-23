@@ -92,3 +92,19 @@ retain authoritative backend execution metadata and cleanup evidence. A stopped
 container found by lookup is not considered cleaned up; the reconciler therefore
 leaves it unresolved until a trusted backend controller confirms cleanup.
 Do not enable untrusted Skills or production workloads from these adapter tests.
+
+
+## Trusted Runner Image v0.1.0
+
+Source: `runner/` (Dockerfile, runner protocol, isolated worker and tests).
+The runner accepts only the `python3-stdlib-v1` request/response contract,
+checks Skill ID/version and package/input SHA-256 values supplied by the
+authorised broker, validates archive paths and limits, and returns one bounded
+JSON object. It does not install Skill dependencies or permit network access.
+
+The base image is not selected implicitly. A release operator must provide a
+reviewed Debian-based Python image pinned by immutable SHA-256 digest. Unit
+tests run automatically; a real Docker build/smoke test is an explicit
+workflow-dispatch operation requiring that reviewed digest. No image build,
+container execution, registry push or production deployment is claimed until
+that workflow has been run successfully.
