@@ -3,7 +3,7 @@
 **Document ID:** AXIS-F10-E2E-001  
 **Version:** 1.0  
 **Date:** 23 December 2026  
-**Status:** Proposed reference implementation; test execution pending  
+**Status:** Reference integration prototype; CI end-to-end tests passed (run 51235856957)  
 **Owner:** Axis Ledger Lab Ltd
 
 ## 1. Objective
@@ -57,3 +57,12 @@ FND-006 is an exploratory unvalidated linear projection. FND-007 is a determinis
 - Domain-specific validation, security review, operational monitoring and release approval.
 
 A successful CI run proves only that the checked tests passed against the committed reference implementation. It does not prove production readiness or independent assurance.
+
+
+## 7. CI execution evidence
+
+GitHub Actions run `51235856957` completed with **13/13 jobs successful**, including the dedicated end-to-end integration job. The end-to-end suite invoked the actual ten Skill functions and passed all 10 integration tests.
+
+Run URL: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51235856957
+
+The result is limited to the reference implementation and test fixture. It is not evidence of production deployment, live integrations, independent source verification, security certification or domain validation.
