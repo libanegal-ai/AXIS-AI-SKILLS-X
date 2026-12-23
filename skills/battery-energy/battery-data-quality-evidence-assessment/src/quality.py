@@ -117,6 +117,9 @@ def assess_quality(payload: dict[str, Any]) -> dict[str, Any]:
     evidence: list[dict[str, Any]] = []
     observations = payload["observations"]
     source_type = source["source_type"]
+    source_captured_at = _time(source["captured_at"], "source.captured_at")
+    if source_captured_at > now:
+        findings.append({"code": "SOURCE_CAPTURE_AFTER_ASSESSMENT", "severity": "warning", "message": "Source capture timestamp is later than the declared assessment timestamp."})
 
     if source_type == "other":
         findings.append({"code": "SOURCE_TYPE_UNSPECIFIED", "severity": "warning", "message": "Source type is generic and requires human clarification."})
@@ -138,6 +141,8 @@ def assess_quality(payload: dict[str, Any]) -> dict[str, Any]:
     for pos, item in enumerate(observations):
         obs_time = _time(item["observed_at_utc"], f"observations[{pos}].observed_at_utc")
         source_time = _time(item["source_timestamp"], f"observations[{pos}].source_timestamp")
+        if abs((source_time - obs_time).total_seconds()) > 1:
+            findings.append({"code": "TIMESTAMP_NORMALISATION_MISMATCH", "severity": "warning", "observation_index": item["index"], "message": "Source timestamp and UTC-normalised timestamp do not represent the same instant within one second."})
         valid_timestamp_count += 1
         parameter = item["parameter"].strip().lower()
         value = item["source_value"].strip()
@@ -193,7 +198,8 @@ def assess_quality(payload: dict[str, Any]) -> dict[str, Any]:
             findings.append({"code": "CONFLICTING_OBSERVATIONS", "severity": "warning", "parameter": parameter, "observed_at_utc": timestamp, "message": "Different source values or units exist for the same parameter and timestamp; no winner is selected."})
 
     total = len(observations)
-    completeness_fields = ["parameter", "source_value", "source_unit", "source_timestamp", "observed_at_utc", "source_reference"]
+    # Include optional metadata so coverage is not guaranteed by required fields alone.
+    completeness_fields = ["parameter", "source_value", "source_unit", "source_timestamp", "observed_at_utc", "source_reference", "sensor_reference", "quality_code"]
     present = sum(1 for item in observations for field in completeness_fields if item.get(field) not in (None, ""))
     completeness = round((present / (total * len(completeness_fields))) * 100, 2)
     if policy.get("require_sensor_reference") and sensor_count < total:
@@ -226,6 +232,8 @@ def assess_quality(payload: dict[str, Any]) -> dict[str, Any]:
             "source_capture_timestamp": source["captured_at"],
             "metrics": {
                 "valid_timestamps": valid_timestamp_count,
+                "timestamp_normalisation_mismatches": sum(1 for f in findings if f["code"] == "TIMESTAMP_NORMALISATION_MISMATCH"),
+                "source_capture_after_assessment": source_captured_at > now,
                 "source_reference_matches": provenance_matches,
                 "exact_duplicates": duplicate_count,
                 "conflict_groups": conflict_count,
