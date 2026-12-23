@@ -50,7 +50,10 @@ class ControllerTests(unittest.TestCase):
     def test_worker_persists_result_through_recorder(self):
         execution="axis-"+__import__("hashlib").sha256((TENANT+":"+JOB).encode()).hexdigest()
         self.store.claimed=[{"job_id":JOB,"execution_id":execution,
-                             "execution_spec_sha256":SPEC_HASH,"attempts":1}]
+                             "execution_spec_sha256":SPEC_HASH,"attempts":1,
+                             "actor_id":ACTOR,"idempotency_key":"request-0001",
+                             "skill_id":"axis.test","skill_version":"1.0.0",
+                             "input_sha256":"c"*64,"package_sha256":"b"*64}]
         result=self.controller.run_once(tenant_id=TENANT)
         self.assertEqual(result["completed"],1)
         self.assertEqual(self.store.results["container"]["container_id"],"container-id")
@@ -58,7 +61,10 @@ class ControllerTests(unittest.TestCase):
     def test_worker_rejects_wrong_tenant_spec(self):
         self.spec.tenant_id="99999999-9999-4999-8999-999999999999"
         self.store.claimed=[{"job_id":JOB,"execution_id":"exec",
-                             "execution_spec_sha256":SPEC_HASH,"attempts":1}]
+                             "execution_spec_sha256":SPEC_HASH,"attempts":1,
+                             "actor_id":ACTOR,"idempotency_key":"request-0001",
+                             "skill_id":"axis.test","skill_version":"1.0.0",
+                             "input_sha256":"c"*64,"package_sha256":"b"*64}]
         result=self.controller.run_once(tenant_id=TENANT)
         self.assertEqual(result["unresolved"],1)
         self.assertTrue(self.store.released)
