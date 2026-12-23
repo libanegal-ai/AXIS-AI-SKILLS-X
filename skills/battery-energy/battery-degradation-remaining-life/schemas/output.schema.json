@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "status",
+    "asset_ref",
+    "retention_observations",
+    "human_review_required",
+    "verification_state"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "insufficient_evidence",
+        "descriptive_only",
+        "trend_estimated",
+        "rul_scenario_available",
+        "review_required"
+      ]
+    },
+    "asset_ref": {
+      "type": "string"
+    },
+    "retention_observations": {
+      "type": "array"
+    },
+    "trend": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "rul_scenario": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "verification_state": {
+      "const": "not_verified"
+    }
+  },
+  "additionalProperties": false
+}
