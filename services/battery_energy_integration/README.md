@@ -1,9 +1,16 @@
-# AXIS Battery & Energy Unified Integration
+# AXIS Battery & Energy Integration Runtime v2.0
 
-Reference integration contract for all 16 AX-BAT Skills.
+This package contains:
+- Tenant-scoped orchestration contract.
+- Fixed allowlist adapters for all 16 AX-BAT reference functions.
+- Shared input/result envelope, evidence authorisation and audit callbacks.
+- Adapter registry tests and native Skill function execution test.
 
-Run tests: python -m unittest discover -s tests -v
+## Runtime use
+`build_skill_adapters(repository_root)` loads only the reviewed source-file/function allowlist. Inject its returned mapping into `BatteryEnergyOrchestrator`. Each call must supply `input.skill_payload` using that Skill's native input contract. The host must validate the native result against that Skill's output schema before persistence.
 
-The host must provide trusted tenant/actor context, explicit Skill adapters, tenant-scoped evidence authorisation, append-only audit, persistence and identity services. This package never imports arbitrary Skill code.
+## Host responsibilities
+Supply trusted identity context, tenant-scoped evidence authorisation, append-only audit persistence, database transactions, deployment controls and schema validation.
 
-No live BMS/OEM/charger/lab integration, production database, identity provider, evidence authenticity service, legal advice, certification or safety clearance is included.
+## Boundaries
+The adapters invoke existing deterministic AXIS-authored reference functions. They do not create live OEM/BMS/charger/lab connections, control hardware, verify evidence authenticity, certify compliance or replace human review. No arbitrary or externally fetched code is loaded.
