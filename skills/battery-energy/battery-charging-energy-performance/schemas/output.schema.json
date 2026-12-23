@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "status",
+    "asset_ref",
+    "session_metrics",
+    "flags",
+    "human_review_required",
+    "verification_state"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "calculated",
+        "review_required",
+        "insufficient_evidence"
+      ]
+    },
+    "asset_ref": {
+      "type": "string"
+    },
+    "session_metrics": {
+      "type": "array"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "verification_state": {
+      "const": "not_verified"
+    }
+  },
+  "additionalProperties": false
+}
