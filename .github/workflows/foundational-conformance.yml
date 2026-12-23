@@ -1,0 +1,56 @@
+name: AXIS Foundational 10 Conformance
+
+on:
+  push:
+    paths:
+      - "skills/foundational/**"
+      - "services/foundational-integration/**"
+      - "tools/audit_foundational10.py"
+      - ".github/workflows/foundational-conformance.yml"
+  pull_request:
+    paths:
+      - "skills/foundational/**"
+      - "services/foundational-integration/**"
+      - "tools/audit_foundational10.py"
+      - ".github/workflows/foundational-conformance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Audit Foundational 10 manifests, schemas and package files
+        run: python tools/audit_foundational10.py
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - skills/foundational/mobility-data-interpretation
+          - skills/foundational/universal-asset-identity
+          - skills/foundational/mobility-context-understanding
+          - skills/foundational/multi-source-evidence-analysis
+          - skills/foundational/mobility-event-reasoning
+          - skills/foundational/predictive-intelligence
+          - skills/foundational/simulation-scenario-intelligence
+          - skills/foundational/human-approval-escalation
+          - skills/foundational/cross-system-interoperability
+          - skills/foundational/explainable-mobility-decision-support
+          - services/foundational-integration
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Execute unit tests
+        working-directory: ${{ matrix.package }}
+        run: python -m unittest discover -s tests -p "test_*.py" -v
