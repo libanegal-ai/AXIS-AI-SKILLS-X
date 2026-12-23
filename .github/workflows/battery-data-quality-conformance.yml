@@ -1,0 +1,36 @@
+name: AXIS Battery Data Quality Conformance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/battery-energy/battery-data-quality-evidence-assessment/**"
+      - ".github/workflows/battery-data-quality-conformance.yml"
+  pull_request:
+    paths:
+      - "skills/battery-energy/battery-data-quality-evidence-assessment/**"
+      - ".github/workflows/battery-data-quality-conformance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  battery-data-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSON documents
+        run: |
+          python -m json.tool skills/battery-energy/battery-data-quality-evidence-assessment/manifest.json > /dev/null
+          python -m json.tool skills/battery-energy/battery-data-quality-evidence-assessment/schemas/input.schema.json > /dev/null
+          python -m json.tool skills/battery-energy/battery-data-quality-evidence-assessment/schemas/output.schema.json > /dev/null
+          python -m json.tool skills/battery-energy/battery-data-quality-evidence-assessment/examples/synthetic-example.json > /dev/null
+      - name: Run deterministic Skill tests
+        working-directory: skills/battery-energy/battery-data-quality-evidence-assessment
+        run: python -m unittest discover -s tests -v
