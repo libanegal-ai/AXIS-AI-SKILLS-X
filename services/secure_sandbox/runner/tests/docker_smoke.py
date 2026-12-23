@@ -17,6 +17,9 @@ def main():
         "--cap-drop","ALL","--security-opt","no-new-privileges:true","--pids-limit","128",
         "--memory","256m","--cpus","1","--tmpfs","/workspace:rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001",
         "axis-skill-runner:ci","--package","/workspace/package.zip","--input","/workspace/input.json",
+        "--skill-id","axis.smoke","--skill-version","0.1.0",
+        "--package-sha256",__import__("hashlib").sha256(make_package()).hexdigest(),
+        "--input-sha256",__import__("hashlib").sha256(b'{"value":"runner-smoke-ok"}').hexdigest(),
         stdout=subprocess.PIPE,text=True).stdout.strip()
     try:
         run("docker","cp","/tmp/axis-package.zip",cid+":/workspace/package.zip")
