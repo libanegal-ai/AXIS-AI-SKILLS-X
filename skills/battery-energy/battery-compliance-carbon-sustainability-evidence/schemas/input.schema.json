@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_ref",
+    "assessment_date",
+    "market_jurisdictions",
+    "product_context",
+    "legal_register",
+    "evidence"
+  ],
+  "properties": {
+    "asset_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assessment_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "market_jurisdictions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "UK-GB",
+          "UK-NI",
+          "EU",
+          "OTHER"
+        ]
+      }
+    },
+    "product_context": {
+      "type": "object",
+      "required": [
+        "battery_category",
+        "chemistry",
+        "market_role"
+      ],
+      "properties": {
+        "battery_category": {
+          "type": "string"
+        },
+        "chemistry": {
+          "type": "string"
+        },
+        "market_role": {
+          "type": "string"
+        },
+        "capacity_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "destination_country": {
+          "type": "string"
+        }
+      }
+    },
+    "legal_register": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "obligation_id",
+          "jurisdiction",
+          "source_title",
+          "source_reference",
+          "version",
+          "effective_from",
+          "applicability",
+          "required_evidence"
+        ],
+        "properties": {
+          "obligation_id": {
+            "type": "string"
+          },
+          "jurisdiction": {
+            "type": "string"
+          },
+          "source_title": {
+            "type": "string"
+          },
+          "source_reference": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "effective_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "effective_to": {
+            "type": "string",
+            "format": "date"
+          },
+          "applicability": {
+            "enum": [
+              "applicable",
+              "not_applicable",
+              "requires_review"
+            ]
+          },
+          "required_evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "evidence_type",
+          "source_ref",
+          "status"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string"
+          },
+          "evidence_type": {
+            "type": "string"
+          },
+          "source_ref": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "provided",
+              "missing",
+              "expired",
+              "unverified"
+            ]
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "carbon_data": {
+      "type": "object"
+    }
+  }
+}
