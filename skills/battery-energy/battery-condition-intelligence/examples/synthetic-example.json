@@ -1,0 +1,17 @@
+{
+  "assessment_id": "synthetic-lfp-storage-001",
+  "assessed_at": "2026-12-23T10:00:00Z",
+  "battery_context": {
+    "chemistry": "LFP",
+    "application": "stationary_storage",
+    "manufacturer": "synthetic-example",
+    "model": "notional-pack",
+    "operating_state": "idle",
+    "ambient_temperature_c": 22
+  },
+  "indicators": [
+    {"metric": "SOC", "value": 65, "unit": "%", "method": "illustrative_bms_estimate", "observed_at": "2026-12-23T09:00:00Z", "source": "synthetic-only"},
+    {"metric": "SOH", "value": 94, "unit": "%", "method": "illustrative_capacity_estimate", "observed_at": "2026-12-23T09:00:00Z", "source": "synthetic-only"},
+    {"metric": "SOP", "value": 12.5, "unit": "kW", "method": "illustrative_model_output", "observed_at": "2026-12-23T09:00:00Z", "source": "synthetic-only"}
+  ]
+}
