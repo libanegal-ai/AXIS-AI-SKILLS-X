@@ -4,7 +4,7 @@ Uses a DB-API 2.0 connection factory. Each adapter instance is bound to one
 trusted tenant, actor and worker identity; create separate instances per tenant.
 """
 from __future__ import annotations
-import hashlib,json,uuid
+import hashlib,hmac,json,uuid
 from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import datetime,timezone
@@ -15,15 +15,25 @@ from envelope import canonical_bytes
 class DuplicateIdempotencyKey(RuntimeError): pass
 class LeaseLost(RuntimeError): pass
 class PostgresTenantAdapter:
- def __init__(self,connection_factory:Callable[[],Any],*,tenant_id:str,actor_id:str):
+ def __init__(self,connection_factory:Callable[[],Any],*,tenant_id:str,actor_id:str,
+              context_secret:bytes,context_key_id:str="axis-ci"):
   self.connection_factory=connection_factory
   self.tenant_id=str(uuid.UUID(tenant_id)); self.actor_id=str(uuid.UUID(actor_id))
+  if not isinstance(context_secret,bytes) or len(context_secret)<32: raise ValueError("context signing secret must be at least 32 bytes")
+  if not context_key_id or len(context_key_id)>64: raise ValueError("invalid context key id")
+  self.context_secret=context_secret; self.context_key_id=context_key_id
  @contextmanager
  def transaction(self):
   conn=self.connection_factory()
   try:
    cur=conn.cursor()
-   cur.execute("SELECT set_config('axis.tenant_id', %s, true), set_config('axis.actor_id', %s, true)",(self.tenant_id,self.actor_id))
+   context_id=uuid.uuid4().hex
+   material=f"{self.tenant_id}|{self.actor_id}|{context_id}|{self.context_key_id}".encode()
+   signature=hmac.new(self.context_secret,material,hashlib.sha256).hexdigest()
+   cur.execute("""SELECT set_config('axis.tenant_id',%s,true),
+    set_config('axis.actor_id',%s,true),set_config('axis.context_id',%s,true),
+    set_config('axis.context_key_id',%s,true),set_config('axis.context_signature',%s,true)""",
+    (self.tenant_id,self.actor_id,context_id,self.context_key_id,signature))
    yield conn,cur
    conn.commit()
   except Exception:
@@ -32,8 +42,8 @@ class PostgresTenantAdapter:
    conn.close()
 
 class PostgresQueueAdapter(PostgresTenantAdapter):
- def __init__(self,connection_factory,*,tenant_id,actor_id,worker_id,signer:EnvelopeSigner):
-  super().__init__(connection_factory,tenant_id=tenant_id,actor_id=actor_id)
+ def __init__(self,connection_factory,*,tenant_id,actor_id,worker_id,signer:EnvelopeSigner,context_secret:bytes,context_key_id:str="axis-ci"):
+  super().__init__(connection_factory,tenant_id=tenant_id,actor_id=actor_id,context_secret=context_secret,context_key_id=context_key_id)
   if not worker_id or len(worker_id)>128: raise ValueError("invalid worker id")
   self.worker_id=worker_id; self.signer=signer
  def publish_with_outbox(self,envelope:ExecutionEnvelope,audit_event:Mapping[str,Any])->None:
@@ -186,8 +196,8 @@ class PostgresIdempotencyStore(PostgresTenantAdapter):
 
 
 class PostgresOutboxStore(PostgresTenantAdapter):
- def __init__(self,connection_factory,*,tenant_id,actor_id,relay_id):
-  super().__init__(connection_factory,tenant_id=tenant_id,actor_id=actor_id)
+ def __init__(self,connection_factory,*,tenant_id,actor_id,relay_id,context_secret:bytes,context_key_id:str="axis-ci"):
+  super().__init__(connection_factory,tenant_id=tenant_id,actor_id=actor_id,context_secret=context_secret,context_key_id=context_key_id)
   if not relay_id or len(relay_id)>128: raise ValueError("invalid relay id")
   self.relay_id=relay_id
  def claim_next(self,*,lease_seconds:int=30):
