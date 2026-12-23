@@ -30,6 +30,9 @@ class Cursor:
             self.conn.outbox.append(params)
         elif q.startswith("INSERT INTO axis_sandbox_backend_executions"):
             self.one=("record-id",)
+        elif q.startswith("WITH candidates AS"):
+            payload={"job_id":"33333333-3333-4333-8333-333333333333"}
+            self.all=[("outbox-id","33333333-3333-4333-8333-333333333333",payload,1)]
         elif q.startswith("UPDATE axis_sandbox_jobs SET execution_id"):
             self.rowcount=1
         elif q.startswith("UPDATE axis_sandbox_dispatch_outbox SET status"):
@@ -83,6 +86,17 @@ class ExecutionControllerTests(unittest.TestCase):
                 idempotency_key="request-0001",skill_id="axis.test",
                 skill_version="1.0.0",input_payload=INPUT,input_sha256=INPUT_SHA,
                 package_sha256=PACKAGE_SHA,execution_spec={"timeout_seconds":30,"network":False})
+    def test_claim_dispatch_returns_leased_event(self):
+        self.reserve()
+        events=self.store.claim_dispatch(tenant_id=TENANT,limit=5,lease_seconds=90)
+        self.assertEqual(len(events),1)
+        self.assertEqual(events[0]["job_id"],"33333333-3333-4333-8333-333333333333")
+    def test_backend_acceptance_is_audited(self):
+        result=self.reserve()
+        self.store.record_backend_acceptance(tenant_id=TENANT,actor_id=ACTOR,
+            job_id=result["job_id"],backend_execution_id="docker-job-123",
+            execution_spec_sha256=result["execution_spec_sha256"])
+        self.assertEqual(self.events[-1]["event_type"],"sandbox.backend.accepted")
     def test_bad_input_digest_is_rejected(self):
         with self.assertRaises(ExecutionControllerStoreError):
             self.store.reserve_and_enqueue(tenant_id=TENANT,actor_id=ACTOR,
