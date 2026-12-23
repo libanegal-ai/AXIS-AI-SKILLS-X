@@ -58,6 +58,23 @@ class PostgresQueueAdapter(PostgresTenantAdapter):
     VALUES (%s,%s,%s,%s::jsonb)""",
     (self.tenant_id,job_id,str(event.get("event_type","execution.requested")),
      json.dumps(event,sort_keys=True,allow_nan=False)))
+ def lease_message(self,message_id:str,*,visibility_timeout_seconds:int=120)->str:
+  if not 1<=visibility_timeout_seconds<=3600: raise ValueError("invalid visibility timeout")
+  with self.transaction() as (_,cur):
+   cur.execute("""UPDATE axis_execution_jobs SET status='leased',lease_owner=%s,
+    lease_expires_at=now()+(%s * interval '1 second'),updated_at=now()
+    WHERE tenant_id=%s AND message_id=%s AND status IN ('queued','retry_wait')
+      AND available_at<=now() RETURNING id,attempt""",
+    (self.worker_id,visibility_timeout_seconds,self.tenant_id,message_id))
+   row=cur.fetchone()
+   if row:
+    cur.execute("""INSERT INTO axis_execution_attempts(tenant_id,job_id,attempt,worker_id,outcome,started_at)
+     VALUES (%s,%s,%s,%s,'started',now())""",(self.tenant_id,row[0],row[1],self.worker_id))
+    return "leased"
+   cur.execute("SELECT status FROM axis_execution_jobs WHERE tenant_id=%s AND message_id=%s",(self.tenant_id,message_id))
+   existing=cur.fetchone()
+   if existing is None: return "missing"
+   return "completed" if existing[0]=="completed" else "defer"
  def receive(self,*,visibility_timeout_seconds:int)->ExecutionEnvelope|None:
   if isinstance(visibility_timeout_seconds,bool) or not isinstance(visibility_timeout_seconds,int) or not 1<=visibility_timeout_seconds<=3600:
    raise ValueError("invalid visibility timeout")
@@ -96,9 +113,7 @@ class PostgresQueueAdapter(PostgresTenantAdapter):
    row=cur.fetchone()
    if row is None: raise LeaseLost("worker lease no longer owns this message")
    job_id,raw=row; data=raw if isinstance(raw,dict) else json.loads(raw)
-   data["attempt"]=int(data["attempt"])+1; data["signature"]=""
-   unsigned=ExecutionEnvelope(**data); signature=self.signer.sign(canonical_bytes(unsigned))
-   data["signature"]=signature
+   data["attempt"]=int(data["attempt"])+1
    cur.execute("""INSERT INTO axis_execution_attempts(tenant_id,job_id,attempt,worker_id,outcome,error_code,finished_at)
     SELECT tenant_id,id,attempt,%s,'retry_scheduled',%s,now() FROM axis_execution_jobs
     WHERE tenant_id=%s AND id=%s""",(self.worker_id,reason_code[:64],self.tenant_id,job_id))
@@ -111,10 +126,10 @@ class PostgresQueueAdapter(PostgresTenantAdapter):
     WHERE tenant_id=%s AND id=%s""",
     (data["attempt"],data["message_id"],delay_seconds,json.dumps(data,sort_keys=True,allow_nan=False),
      signature,self.tenant_id,job_id))
-   cur.execute("""INSERT INTO axis_execution_outbox(tenant_id,job_id,event_type,event_payload)
-    VALUES (%s,%s,%s,%s::jsonb)""",
+   cur.execute("""INSERT INTO axis_execution_outbox(tenant_id,job_id,event_type,event_payload,next_attempt_at)
+    VALUES (%s,%s,%s,%s::jsonb,now()+(%s * interval '1 second'))""",
     (self.tenant_id,job_id,"execution.retry."+str(data["attempt"]),
-     json.dumps({"message_id":data["message_id"],"reason_code":reason_code[:64]},sort_keys=True)))
+     json.dumps({"message_id":data["message_id"],"reason_code":reason_code[:64]},sort_keys=True),delay_seconds))
  def dead_letter(self,message_id:str,*,reason_code:str)->None:
   with self.transaction() as (_,cur):
    cur.execute("""SELECT id,payload_sha256 FROM axis_execution_jobs
