@@ -1,0 +1,41 @@
+name: Battery regulatory framework conformance
+on:
+  push:
+    paths:
+      - 'docs/engineering/battery-energy/AXIS-BATTERY-ENERGY-REGULATORY-*'
+      - 'standards/battery-energy/**'
+      - '.github/workflows/battery-regulatory-framework-conformance.yml'
+  pull_request:
+    paths:
+      - 'docs/engineering/battery-energy/AXIS-BATTERY-ENERGY-REGULATORY-*'
+      - 'standards/battery-energy/**'
+      - '.github/workflows/battery-regulatory-framework-conformance.yml'
+  workflow_dispatch:
+jobs:
+  register-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSON documents
+        run: |
+          python -m json.tool standards/battery-energy/regulatory-obligation.schema.json >/dev/null
+          python -m json.tool standards/battery-energy/regulatory-register-seed-2026-12-23.json >/dev/null
+      - name: Validate register governance baseline
+        run: |
+          python - <<'PY'
+          import json
+          schema=json.load(open("standards/battery-energy/regulatory-obligation.schema.json"))
+          data=json.load(open("standards/battery-energy/regulatory-register-seed-2026-12-23.json"))
+          assert schema["title"] == "AXIS Battery Regulatory Obligation"
+          assert data["status"] == "seed_for_legal_review"
+          assert len(data["obligations"]) >= 6
+          ids=[x["obligation_id"] for x in data["obligations"]]
+          assert len(ids)==len(set(ids))
+          assert {x["jurisdiction"] for x in data["obligations"]} >= {"UK-GB","UK-NI","EU"}
+          assert all(x["review_status"]=="legal_review" for x in data["obligations"])
+          assert all(x["applicability_status"]=="requires_review" for x in data["obligations"])
+          print("Register baseline checks passed:", len(ids), "obligations")
+          PY
