@@ -1,0 +1,10 @@
+- id: AX-BAT-06-T01
+  purpose: Structure a caller-mapped diagnostic observation.
+- id: AX-BAT-06-T02
+  purpose: Flag unmapped codes and preserve repeated source records.
+- id: AX-BAT-06-T03
+  purpose: Detect conflicting caller descriptions and severity labels.
+- id: AX-BAT-06-T04
+  purpose: Validate timestamps, provenance and mapping uniqueness.
+- id: AX-BAT-06-T05
+  purpose: Require human review and never return a safety decision.
