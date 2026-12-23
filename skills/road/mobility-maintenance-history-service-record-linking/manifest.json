@@ -1,0 +1,78 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.mobility.maintenance-history-service-record-linking",
+    "name": "AXIS Mobility Maintenance History & Service Record Linking",
+    "version": "0.1.0",
+    "summary": "Structures and links caller-supplied maintenance and service records using explicit identifiers and preserves provenance without asserting authenticity or work quality.",
+    "description": "A request-response specification for linking supplied road and electric mobility maintenance records to supplied asset, inspection and service references. It performs deterministic reference matching only and does not infer identity or validate the underlying work.",
+    "domain": "road_electric_mobility",
+    "category": "maintenance_records",
+    "tags": [
+      "maintenance-history",
+      "service-records",
+      "record-linking",
+      "provenance",
+      "road-mobility"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": []
+  },
+  "execution": {
+    "mode": "request_response",
+    "timeoutSeconds": 10,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": [
+      "internal",
+      "confidential",
+      "personal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Links records only through exact caller-supplied identifiers; it does not infer asset identity.",
+      "Does not authenticate sources, signatures, timestamps, records, or service providers.",
+      "Does not assess maintenance quality, adequacy, compliance, safety, or roadworthiness."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-Pending-Owner-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "No licence grant is made by this placeholder. Obtain written owner approval and confirm third-party rights before copying, modifying, distributing, or commercial use."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  }
+}
