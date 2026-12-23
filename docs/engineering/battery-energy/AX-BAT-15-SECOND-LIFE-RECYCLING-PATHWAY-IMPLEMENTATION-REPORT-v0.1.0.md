@@ -1,7 +1,7 @@
 # AX-BAT-15 — Battery Second-Life & Recycling Pathway Assessment
 Implementation report v0.1.0  
 Date: 23 December 2026  
-Status: Draft reference implementation; CI verification pending.
+Status: Draft reference implementation; GitHub Actions conformance passed.
 
 ## Implemented
 - Structured caller-declared chemistry, asset and application context.
@@ -12,7 +12,7 @@ Status: Draft reference implementation; CI verification pending.
 - Mandatory human review and explicit no-authorisation outputs.
 
 ## Validation
-Workflow: `.github/workflows/battery-second-life-recycling-conformance.yml`. Unit suite contains 14 tests; verify CI before treating tests as passed.
+Workflow: `.github/workflows/battery-second-life-recycling-conformance.yml`. [GitHub Actions run 51251787273](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51251787273) completed successfully. JSON validation passed and all 14 unit tests passed (14/14).
 
 ## Limitations
 No chemistry or condition verification, safety assessment, transport classification, hazardous-waste determination, regulatory interpretation, recycling certification, environmental assurance, live integration, persistence or device control.
