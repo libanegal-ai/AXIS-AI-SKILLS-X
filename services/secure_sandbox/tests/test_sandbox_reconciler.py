@@ -57,6 +57,12 @@ class ReconcilerTests(unittest.TestCase):
         result=r.reconcile(tenant_id=TENANT)
         self.assertEqual(result["unresolved"],1)
         self.assertEqual(store.completed,[])
+    def test_cleanup_pending_backend_remains_unresolved(self):
+        r=self.make({"status":"cleanup_pending","execution_id":"exec-1",
+            "output":{"ok":True},"cleanup_confirmed":False})
+        result=r.reconcile(tenant_id=TENANT)
+        self.assertEqual(result["unresolved"],1)
+        self.assertEqual(self.store.completed,[])
     def test_no_jobs_is_noop(self):
         r=self.make({},jobs=[])
         self.assertEqual(r.reconcile(tenant_id=TENANT)["claimed"],0)
