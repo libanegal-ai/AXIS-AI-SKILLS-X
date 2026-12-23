@@ -25,7 +25,7 @@ class RunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p=pathlib.Path(tmp)/"p.zip"; p.write_bytes(package(runtime="python3.99"))
             root=pathlib.Path(tmp)/"skill"; root.mkdir()
-            with self.assertRaises(RunnerError): extract_package(p,root)
+            with self.assertRaises(RunnerError): extract_package(p,root,"axis.demo","0.1.0")
     def test_rejects_missing_entrypoint(self):
         with tempfile.TemporaryDirectory() as tmp:
             data=package(entry="missing.py")
