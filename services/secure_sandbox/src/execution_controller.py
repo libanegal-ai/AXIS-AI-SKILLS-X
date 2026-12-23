@@ -196,3 +196,76 @@ class PostgresExecutionControllerStore:
                     raise ExecutionControllerStoreError("dispatch lease is missing or expired")
             finally:
                 cur.close()
+
+
+    def get_backend_execution(self, *, tenant_id: str, job_id: str) -> dict | None:
+        tenant=_uuid(tenant_id,"tenant_id"); job=_uuid(job_id,"job_id")
+        with self.tx(tenant) as conn:
+            cur=conn.cursor()
+            try:
+                cur.execute("""SELECT backend_record_id::text,backend_execution_id,status,
+                    execution_spec_sha256,output_json,output_sha256,cleanup_confirmed
+                    FROM axis_sandbox_backend_executions
+                    WHERE tenant_id=%s AND job_id=%s::uuid""",(tenant,job))
+                row=cur.fetchone()
+                if row is None: return None
+                output=row[4]
+                if isinstance(output,str): output=json.loads(output)
+                return {"record_id":row[0],"execution_id":row[1],"status":row[2],
+                    "execution_spec_sha256":row[3].strip(),"output":output,
+                    "output_sha256":row[5].strip() if row[5] else None,
+                    "cleanup_confirmed":row[6]}
+            finally: cur.close()
+
+    def record_backend_result(self, *, tenant_id: str, actor_id: str,
+                              job_id: str, backend_execution_id: str,
+                              execution_spec_sha256: str, status: str,
+                              output: Any, cleanup_confirmed: bool) -> None:
+        tenant=_uuid(tenant_id,"tenant_id"); actor=_uuid(actor_id,"actor_id")
+        job=_uuid(job_id,"job_id")
+        if status not in {"running","succeeded","failed","timed_out","cleanup_pending","reconciliation_required"}:
+            raise ExecutionControllerStoreError("unsupported backend state")
+        if not isinstance(backend_execution_id,str) or not backend_execution_id or len(backend_execution_id)>256:
+            raise ExecutionControllerStoreError("invalid backend_execution_id")
+        if not isinstance(execution_spec_sha256,str) or not _SHA.fullmatch(execution_spec_sha256):
+            raise ExecutionControllerStoreError("invalid execution_spec_sha256")
+        encoded=_canonical(output) if output is not None else b"null"
+        output_hash=hashlib.sha256(encoded).hexdigest() if output is not None else None
+        if len(encoded)>1_048_576:
+            raise ExecutionControllerStoreError("backend output exceeds 1 MiB")
+        if not isinstance(cleanup_confirmed,bool):
+            raise ExecutionControllerStoreError("cleanup_confirmed must be boolean")
+        if status in {"succeeded","failed","timed_out"} and not cleanup_confirmed:
+            raise ExecutionControllerStoreError("terminal result requires confirmed cleanup")
+        with self.tx(tenant) as conn:
+            cur=conn.cursor()
+            try:
+                cur.execute("""UPDATE axis_sandbox_backend_executions
+                    SET status=%s,output_json=%s::jsonb,output_sha256=%s,
+                        cleanup_confirmed=%s,updated_at=now()
+                    WHERE tenant_id=%s AND job_id=%s::uuid
+                      AND backend_execution_id=%s
+                      AND execution_spec_sha256=%s
+                      AND status IN ('accepted','running','cleanup_pending','reconciliation_required')
+                    RETURNING backend_record_id::text""",
+                    (status,encoded.decode("utf-8"),output_hash,cleanup_confirmed,
+                     tenant,job,backend_execution_id,execution_spec_sha256))
+                row=cur.fetchone()
+                if row is None:
+                    cur.execute("""SELECT status,output_json,output_sha256,cleanup_confirmed
+                        FROM axis_sandbox_backend_executions
+                        WHERE tenant_id=%s AND job_id=%s::uuid
+                          AND backend_execution_id=%s AND execution_spec_sha256=%s""",
+                        (tenant,job,backend_execution_id,execution_spec_sha256))
+                    old=cur.fetchone()
+                    if old is None:
+                        raise ExecutionControllerStoreError("backend execution identity does not match")
+                    old_output=old[1] if isinstance(old[1],dict) else json.loads(old[1]) if isinstance(old[1],str) else old[1]
+                    if (old[0],old_output,old[2].strip() if old[2] else None,old[3]) != (
+                        status,output,output_hash,cleanup_confirmed):
+                        raise ExecutionControllerStoreError("backend result is immutable once recorded")
+                self.audit(conn,tenant,actor,{"event_type":"sandbox.backend.result_recorded",
+                    "job_id":job,"backend_execution_id":backend_execution_id,
+                    "status":status,"output_sha256":output_hash,
+                    "cleanup_confirmed":cleanup_confirmed})
+            finally: cur.close()
