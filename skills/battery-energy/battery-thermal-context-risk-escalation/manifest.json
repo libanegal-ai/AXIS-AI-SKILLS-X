@@ -1,0 +1,23 @@
+{
+  "skill_id": "AX-BAT-07",
+  "name": "Battery Thermal Context & Risk Escalation",
+  "version": "0.1.0",
+  "status": "draft",
+  "domain": "battery-energy",
+  "entrypoint": "src/thermal.py",
+  "commercialUseAllowed": false,
+  "execution": {
+    "mode": "local-reference",
+    "readOnly": true,
+    "network": false,
+    "persistence": false,
+    "deviceControl": false
+  },
+  "limitations": [
+    "Not a thermal-runaway detector or safety system",
+    "No universal temperature limits",
+    "Caller-supplied thresholds require documented applicability",
+    "Human review mandatory"
+  ],
+  "rights_status": "No commercial licence grant; verify permissions before use"
+}
