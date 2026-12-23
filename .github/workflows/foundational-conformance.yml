@@ -13,6 +13,7 @@ on:
       - ".github/workflows/foundational-conformance.yml"
   pull_request:
     paths:
+      - "services/identity/**"
       - "skills/foundational/**"
       - "services/foundational-integration/**"
       - "services/foundational-e2e/**"
