@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example.invalid/schemas/secure-e2e-gateway-v1.json",
+  "title": "AXIS Secure E2E Gateway Host Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tenant_id", "actor_id", "request_id", "correlation_id", "environment", "granted_scopes", "granted_data_classes"],
+  "properties": {
+    "tenant_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "actor_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "request_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "correlation_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "environment": {"type": "string", "enum": ["test", "staging", "production"]},
+    "granted_scopes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "granted_data_classes": {"type": "array", "items": {"type": "string", "enum": ["public", "internal", "confidential", "personal", "sensitive", "safety_critical"]}, "uniqueItems": true},
+    "identity_source": {"type": "string", "description": "Informational host provenance label; not a credential or proof of authentication."}
+  }
+}
