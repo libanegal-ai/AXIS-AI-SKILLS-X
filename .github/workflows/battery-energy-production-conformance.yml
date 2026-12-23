@@ -1,0 +1,26 @@
+name: Battery energy production infrastructure conformance
+on:
+  push:
+    paths:
+      - 'services/battery_energy_repository/**'
+      - '.github/workflows/battery-energy-production-conformance.yml'
+  pull_request:
+    paths:
+      - 'services/battery_energy_repository/**'
+      - '.github/workflows/battery-energy-production-conformance.yml'
+  workflow_dispatch:
+jobs:
+  repository-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile repository
+        run: python -m py_compile services/battery_energy_repository/src/postgres_repository.py
+      - name: Validate migration SQL presence
+        run: test -s services/battery_energy_repository/migrations/002_battery_energy_production.sql
+      - name: Run repository tests
+        working-directory: services/battery_energy_repository
+        run: python -m unittest discover -s tests -v
