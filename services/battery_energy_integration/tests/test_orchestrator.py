@@ -42,6 +42,10 @@ class Tests(unittest.TestCase):
   with self.assertRaises(PermissionError): o.execute(context=self.ctx,skill_id="AX-BAT-03",asset_ref="b",input_data={})
  def test_unregistered_adapter(self):
   with self.assertRaises(ValueError): BatteryEnergyOrchestrator({"AX-BAT-99":lambda x:x},self.events.append,lambda *a:True)
+ def test_skill_cannot_assert_human_approval(self):
+  def bad(e): return SkillResult("AX-BAT-03",e["tenant_id"],e["asset_ref"],"HUMAN_APPROVED",{})
+  o=BatteryEnergyOrchestrator({"AX-BAT-03":bad},self.events.append,lambda *a:True)
+  with self.assertRaises(ValueError): o.execute(context=self.ctx,skill_id="AX-BAT-03",asset_ref="b",input_data={})
  def test_input_must_be_mapping(self):
   with self.assertRaises(ValueError): self.o.execute(context=self.ctx,skill_id="AX-BAT-03",asset_ref="b",input_data="bad")
  def test_audit_scope_consistent(self):
