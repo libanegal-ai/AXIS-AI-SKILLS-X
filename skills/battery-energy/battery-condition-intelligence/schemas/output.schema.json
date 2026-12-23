@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AX-BAT-04 Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["assessment_id", "context", "indicators", "overall_status", "verification_state", "human_review_required", "limitations"],
+  "properties": {
+    "assessment_id": {"type": "string"},
+    "context": {"type": "object"},
+    "indicators": {"type": "array", "items": {"type": "object"}},
+    "overall_status": {"enum": ["contextual_indicators_available", "review_required", "insufficient_evidence"]},
+    "verification_state": {"const": "not_verified"},
+    "human_review_required": {"const": true},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}
