@@ -62,3 +62,33 @@ A backend that cannot provide this contract must leave the job unresolved and
 must not be retried automatically. This service does not implement a real
 backend, PostgreSQL deployment, scheduler, or distributed worker lease itself.
 Unit tests use fake adapters and are not evidence of production recovery.
+
+
+## Docker Sandbox Backend Adapter v0.1.0
+
+Adapter: `src/docker_backend.py`; contract tests:
+`tests/test_docker_backend.py`; workflow:
+`.github/workflows/docker-sandbox-backend-conformance.yml`.
+
+The adapter accepts an injected Docker SDK-compatible client and requires a
+runner image pinned by SHA-256 digest. It creates a disposable container with
+network disabled, read-only root, non-root UID/GID, all Linux capabilities
+dropped, no-new-privileges, PID/memory/CPU limits, a bounded ephemeral tmpfs,
+no host mounts and no environment secrets. Package and input are staged into
+the ephemeral workspace before start. Stdout is treated as a bounded JSON
+result; containers are forcibly removed and cleanup is only reported when
+removal succeeds. Lookup is read-only and never starts a container.
+
+The trusted runner image is a separate deliverable and must implement the
+documented `/axis/runner --package ... --input ...` contract. The adapter
+does not build or verify that image, inspect its provenance, install Docker,
+configure daemon/rootless mode, supply a reviewed seccomp profile, or attest
+kernel isolation. The Docker daemon and host remain part of the trusted
+computing base. Fake SDK objects in unit tests do not prove real container
+isolation, timeout behaviour, cleanup, network policy or resource enforcement.
+
+Important integration limitation: the current broker/reconciler lifecycle must
+retain authoritative backend execution metadata and cleanup evidence. A stopped
+container found by lookup is not considered cleaned up; the reconciler therefore
+leaves it unresolved until a trusted backend controller confirms cleanup.
+Do not enable untrusted Skills or production workloads from these adapter tests.
