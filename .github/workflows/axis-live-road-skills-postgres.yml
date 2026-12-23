@@ -2,12 +2,14 @@ name: AXIS Live Road and Skills PostgreSQL Integration
 on:
   push:
     branches: [main]
-    paths: ["services/road_asset_identity/**", "services/road_data_repository/**", "services/skills_registry/**", ".github/workflows/axis-live-road-skills-postgres.yml"]
+    paths: ["services/road_asset_identity/**", "services/road_data_repository/**", "services/skills_registry/**", "services/secure_sandbox/tests/integration/live_road_skills_postgres.sql", ".github/workflows/axis-live-road-skills-postgres.yml"]
+  workflow_dispatch:
   pull_request:
     paths: ["services/road_asset_identity/**", "services/road_data_repository/**", "services/skills_registry/**", ".github/workflows/axis-live-road-skills-postgres.yml"]
 permissions:
   contents: read
 jobs:
+  # Synthetic fixture only; no third-party datasets or proprietary vehicle data.
   live-road-skills-postgres:
     runs-on: ubuntu-latest
     services:
