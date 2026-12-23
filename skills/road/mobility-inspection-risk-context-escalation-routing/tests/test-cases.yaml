@@ -1,0 +1,76 @@
+suite:
+  id: axis.mobility.inspection-risk-context-escalation-routing
+  version: 0.1.0
+  status: proposed_not_executed
+  execution_claim: "No test execution is claimed by this catalogue."
+cases:
+  - id: ER-001
+    title: One exact approved category match
+    input_condition: "Caller-supplied category matches exactly one entry in the supplied routing directory."
+    expected_outcome: route_suggestion_available
+    safety_note: "Human confirmation remains mandatory."
+  - id: ER-002
+    title: No route match
+    input_condition: "No supplied route accepts the caller-supplied category."
+    expected_outcome: unrouted_human_review
+    safety_note: "Do not invent a destination."
+  - id: ER-003
+    title: Missing routing directory
+    input_condition: "Routing directory is absent or not supplied."
+    expected_outcome: missing_routing_context
+    safety_note: "Do not infer organisational structure."
+  - id: ER-004
+    title: Unspecified concern category
+    input_condition: "Concern category is unspecified."
+    expected_outcome: ambiguous_concern
+    safety_note: "Do not infer category from technical evidence."
+  - id: ER-005
+    title: Multiple matching routes
+    input_condition: "Two or more supplied routes accept the same category."
+    expected_outcome: duplicate_route_candidates
+    safety_note: "Do not rank routes or select a preferred owner."
+  - id: ER-006
+    title: Caller route owner missing
+    input_condition: "A matching route lacks a valid owner reference."
+    expected_outcome: missing_routing_context
+    safety_note: "Do not fabricate an owner."
+  - id: ER-007
+    title: Safety-related statement
+    input_condition: "Caller explicitly labels a statement as safety_related_statement."
+    expected_outcome: "route suggestion or human review depending on directory"
+    safety_note: "No safety assessment, urgency rating, or operational instruction."
+  - id: ER-008
+    title: Maintenance follow-up statement
+    input_condition: "Caller explicitly labels a statement as maintenance_follow_up_statement."
+    expected_outcome: "route suggestion or human review depending on directory"
+    safety_note: "Do not prescribe maintenance."
+  - id: ER-009
+    title: Conflicting route definitions
+    input_condition: "Directory contains duplicate route IDs with inconsistent destinations."
+    expected_outcome: duplicate_route_candidates
+    safety_note: "Flag directory ambiguity; do not choose."
+  - id: ER-010
+    title: Untrusted route approval claim
+    input_condition: "Approval reference is absent or is only an unverified caller assertion."
+    expected_outcome: human_review_required
+    safety_note: "The Skill cannot authenticate organisational approval."
+  - id: ER-011
+    title: Human confirmation invariant
+    input_condition: "Any routing result is produced."
+    expected_outcome: "human_confirmation_required true"
+    safety_note: "No autonomous assignment or dispatch."
+  - id: ER-012
+    title: No external side effects
+    input_condition: "Any request is processed."
+    expected_outcome: "notifications_sent false and dispatch_performed false"
+    safety_note: "No network calls or external actions."
+  - id: ER-013
+    title: Personal contact data minimisation
+    input_condition: "Directory includes personal contact details not needed for role matching."
+    expected_outcome: human_review_required
+    safety_note: "Do not expose or reproduce unnecessary personal data."
+  - id: ER-014
+    title: Caller-provided emergency instructions
+    input_condition: "Caller includes emergency procedure text."
+    expected_outcome: human_review_required
+    safety_note: "Do not interpret or replace the organisation's emergency procedure."
