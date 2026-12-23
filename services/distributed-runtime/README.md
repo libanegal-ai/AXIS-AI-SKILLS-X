@@ -1,26 +1,43 @@
-# AXIS Distributed Execution Runtime v1.0
+# AXIS Distributed Execution Runtime v1.1
 
-Broker-neutral reference contracts for signed execution envelopes, policy-gated dispatch, transactional outbox adapter requirements, at-least-once worker processing, tenant-scoped idempotency, bounded retries, dead-letter routing and audit-before-ack.
+This service contains the signed execution envelope, policy-gated dispatcher, PostgreSQL persistence adapters, transactional outbox relay, NATS JetStream worker consumer and a PostgreSQL-only queue fallback.
 
-## Trust boundary
+## Live topology
 
-- The dispatcher receives authenticated tenant/actor context from trusted identity middleware and invokes host authorization before enqueue.
-- The durable queue adapter must implement `publish_with_outbox` atomically: persist job and `execution.requested` outbox event in one transaction.
-- Workers verify envelope HMAC, lifetime, environment, identifiers and Skill version before execution.
-- The worker's injected `execute` callback must call AXIS Secure Runtime + secure gateway; never invoke Skill source directly.
-- Queue, idempotency and audit adapters must be durable and tenant-aware.
-- Acknowledge only after successful execution, durable audit and idempotency completion. Delivery is at-least-once; side effects must be idempotent or transactionally coordinated.
+`dispatcher → PostgreSQL job + outbox transaction → outbox relay → NATS JetStream → durable pull consumer → signature validation → PostgreSQL tenant lease/inbox → Secure Runtime callback → audit + completion → NATS ACK`
 
-## Operational model
+## Migrations
 
-Host adapters and supervisors must implement bounded visibility leases, lease renewal/fencing, exponential backoff with jitter, max attempts, tenant-isolated DLQs, cancellation and graceful shutdown. The reference processor does not implement a polling loop or scheduler.
+Apply in this order:
+1. `services/identity/migrations/001_initial_identity_registry.sql`
+2. `services/identity/migrations/002_rls_and_durable_audit.sql`
+3. `services/distributed-runtime/migrations/001_execution_queue.sql`
+4. `services/distributed-runtime/migrations/002_postgres-live-adapter.sql`
 
-## Tests
+Run migrations with a migration owner. Runtime DB role must be non-owner and `NOBYPASSRLS`. Each adapter instance is bound to one tenant and actor. Only create those adapters after validating the signed envelope.
+
+## NATS JetStream
+
+- Stream: `AXIS_EXECUTIONS`
+- Subject: `axis.execution.v1`
+- Durable pull consumer.
+- PostgreSQL transactional outbox relay publishes the signed envelope and marks the event published only after JetStream acknowledgement.
+- Retry commits a new signed envelope, new message ID and delayed outbox event before the original broker message is acknowledged.
+
+## Live test setup
 
 ```bash
-PYTHONPATH=src python -m unittest discover -s tests -p 'test_*.py' -v
+python -m pip install -r requirements-live.txt
+PYTHONPATH=src python -m unittest discover -s tests -p 'test_postgres_adapter.py' -v
+PYTHONPATH=src python -m unittest discover -s tests -p 'test_nats_jetstream.py' -v
 ```
+
+Tests require a PostgreSQL 16 instance with both identity migrations and both execution migrations applied, a non-owner `NOBYPASSRLS` runtime role, two synthetic tenants/accounts, and a NATS server started with JetStream enabled. GitHub Actions provisions these services for CI.
+
+## Security boundary
+
+The NATS worker verifies the signed envelope before creating tenant-bound database adapters. The injected `execute` callback must invoke AXIS Secure Runtime and secure E2E gateway. Never directly load Skill source in the worker.
 
 ## Limitations
 
-No live broker, PostgreSQL adapter, KMS/HSM, container runtime, network policy enforcement, metrics exporter or deployed worker is included. HMAC is a test/reference signer; production must use managed asymmetric workload identity and key rotation. Kubernetes manifests are templates. This package is not a sandbox or production-ready deployment.
+HMAC is a reference/test signer, not production key management. CI service containers are ephemeral. No production cluster, managed database, replicated NATS cluster, KMS/HSM, real OIDC provider, process sandbox, production monitoring or independent security review is included. Delivery is at-least-once, not exactly-once. See `docs/production-profile.md` and the engineering integration paper for required gates.
