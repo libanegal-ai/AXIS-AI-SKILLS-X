@@ -1,0 +1,32 @@
+name: AXIS Skills Runtime Conformance
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/skills_runtime/**"
+      - "services/skills_registry/src/manifest_validator.py"
+      - "services/skills_registry/src/package_verifier.py"
+      - "standards/skill-manifest/skill-manifest.schema.json"
+      - "services/identity/src/**"
+      - ".github/workflows/skills-runtime-conformance.yml"
+  pull_request:
+    paths:
+      - "services/skills_runtime/**"
+      - "services/skills_registry/src/manifest_validator.py"
+      - "services/skills_registry/src/package_verifier.py"
+      - "standards/skill-manifest/skill-manifest.schema.json"
+      - "services/identity/src/**"
+      - ".github/workflows/skills-runtime-conformance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  skills-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Skills Runtime unit tests
+        run: PYTHONPATH=services/identity/src:services/skills_registry/src:services/skills_runtime/src python -m unittest discover -s services/skills_runtime/tests -v
