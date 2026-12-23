@@ -1,0 +1,41 @@
+name: AXIS Trusted Runner Image Conformance
+on:
+  push:
+    branches: [main]
+    paths: ["services/secure_sandbox/runner/**", ".github/workflows/axis-trusted-runner-image.yml"]
+  pull_request:
+    paths: ["services/secure_sandbox/runner/**", ".github/workflows/axis-trusted-runner-image.yml"]
+  workflow_dispatch:
+    inputs:
+      python_base_image:
+        description: "Reviewed Python base image pinned by @sha256:<64 lowercase hex>"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  runner-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Runner archive and manifest tests
+        run: PYTHONPATH=services/secure_sandbox/runner python -m unittest discover -s services/secure_sandbox/runner/tests -v
+  real-container-smoke:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate immutable base image reference
+        env:
+          BASE_IMAGE: ${{ inputs.python_base_image }}
+        run: |
+          echo "$BASE_IMAGE" | grep -Eq '^[^[:space:]@]+@sha256:[a-f0-9]{64}$'
+      - name: Build runner image
+        env:
+          BASE_IMAGE: ${{ inputs.python_base_image }}
+        run: docker build --build-arg PYTHON_BASE_IMAGE="$BASE_IMAGE" -t axis-skill-runner:ci services/secure_sandbox/runner
+      - name: Execute unprivileged network-isolated smoke test
+        run: python3 services/secure_sandbox/runner/tests/docker_smoke.py
