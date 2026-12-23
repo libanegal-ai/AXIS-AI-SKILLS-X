@@ -1,0 +1,36 @@
+name: AXIS Battery Identity Skill Conformance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/battery-energy/battery-identity-digital-passport/**"
+      - ".github/workflows/battery-identity-skill-conformance.yml"
+  pull_request:
+    paths:
+      - "skills/battery-energy/battery-identity-digital-passport/**"
+      - ".github/workflows/battery-identity-skill-conformance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  battery-identity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSON documents
+        run: |
+          python -m json.tool skills/battery-energy/battery-identity-digital-passport/manifest.json > /dev/null
+          python -m json.tool skills/battery-energy/battery-identity-digital-passport/schemas/input.schema.json > /dev/null
+          python -m json.tool skills/battery-energy/battery-identity-digital-passport/schemas/output.schema.json > /dev/null
+          python -m json.tool skills/battery-energy/battery-identity-digital-passport/examples/synthetic-example.json > /dev/null
+      - name: Run deterministic Skill tests
+        working-directory: skills/battery-energy/battery-identity-digital-passport
+        run: python -m unittest discover -s tests -v
