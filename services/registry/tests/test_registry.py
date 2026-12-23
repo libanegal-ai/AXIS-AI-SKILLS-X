@@ -75,7 +75,7 @@ class RegistryTests(unittest.TestCase):
   page=self.r.discover(query="battery",domain="road_electric_mobility",tags=["health"])
   self.assertEqual(page.total,1)
  def test_private_skill_hidden_without_tenant(self):
-  x=self.register(manifest=manifest(tenant="tenant-a"),visibility="private")
+  x=self.register(m=manifest(tenant="tenant-a"),visibility="private")
   self.advance_to_testing(x);self.r.transition(skill_id=x.skill_id,version=x.version,target="published",actor_id="owner",reason="publish")
   self.assertEqual(self.r.discover().total,0)
   self.assertEqual(self.r.discover(tenant_id="tenant-a").total,1)
