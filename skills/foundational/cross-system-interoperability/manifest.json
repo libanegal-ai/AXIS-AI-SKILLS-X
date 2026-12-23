@@ -1,0 +1,99 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.foundational.cross-system-interoperability",
+    "name": "AXIS Cross-System Interoperability",
+    "version": "0.1.0",
+    "summary": "Checks declared source and target contracts and maps structured fields through explicit, non-inferential mappings.",
+    "description": "An offline deterministic reference Skill. It does not connect to live endpoints, authenticate systems, or prove semantic equivalence.",
+    "domain": "cross_domain",
+    "category": "foundational-interoperability",
+    "tags": [
+      "mobility",
+      "interoperability",
+      "api-contracts",
+      "data-mapping",
+      "protocol-compatibility"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab-ltd",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": [
+      "interoperability.mapping.completed",
+      "interoperability.mapping.needs_review",
+      "interoperability.mapping.rejected"
+    ]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python>=3.10",
+    "entrypoint": "src/interoperability.py",
+    "timeoutSeconds": 10,
+    "memoryMb": 128,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": [
+      "public",
+      "internal",
+      "confidential",
+      "personal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Does not connect to source or target systems or verify endpoint availability.",
+      "Version allow-lists are caller-supplied declarations and are not independently authenticated.",
+      "Only explicit top-level field mapping and primitive type checks are supported.",
+      "Does not establish semantic equivalence, protocol conformance, security or regulatory compliance.",
+      "Does not perform authentication, authorisation, persistence, retries or data transmission."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Rights-Pending",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Rights and final licence review are pending.",
+      "Commercial use, redistribution and marketplace publication are not authorised."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "foundationalSkill": "FND-009",
+    "standard": "AXIS-USS-001-v1.0",
+    "packageTemplate": "AXIS-USPT-001-v1.0",
+    "implementationStatus": "deterministic-reference-source-added; execution and host integration validation pending"
+  }
+}
