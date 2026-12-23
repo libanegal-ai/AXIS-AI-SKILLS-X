@@ -134,6 +134,12 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
+      nats:
+        image: nats:2.11-alpine
+        command: ["-js", "-m", "8222"]
+        ports:
+          - 4222:4222
+          - 8222:8222
     env:
       PGPASSWORD: axis_test_admin_password
       AXIS_PG_HOST: 127.0.0.1
@@ -141,6 +147,7 @@ jobs:
       AXIS_PG_DATABASE: axis_test
       AXIS_PG_USER: axis_runtime
       AXIS_PG_PASSWORD: axis_test_runtime_password
+      AXIS_NATS_URL: nats://127.0.0.1:4222
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -172,14 +179,27 @@ jobs:
            ('10000000-0000-4000-8000-000000000001','axis-test-a','Synthetic Tenant A'),
            ('10000000-0000-4000-8000-000000000002','axis-test-b','Synthetic Tenant B');
           SQL
-      - name: Install BSD-3-Clause PostgreSQL DB-API driver
+      - name: Wait for NATS JetStream
+        run: |
+          for i in $(seq 1 40); do
+            if nc -z 127.0.0.1 4222; then exit 0; fi
+            sleep 1
+          done
+          echo "NATS did not become ready" >&2
+          exit 1
+      - name: Install pinned PostgreSQL and NATS clients
         working-directory: services/distributed-runtime
-        run: python -m pip install -r requirements-postgres.txt
+        run: python -m pip install -r requirements-live.txt
       - name: Execute real PostgreSQL adapter and tenant RLS integration tests
         working-directory: services/distributed-runtime
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_postgres_adapter.py" -v
+      - name: Execute real NATS JetStream to PostgreSQL worker integration tests
+        working-directory: services/distributed-runtime
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_nats_jetstream.py" -v
 
   distributed-runtime-tests:
     runs-on: ubuntu-latest
