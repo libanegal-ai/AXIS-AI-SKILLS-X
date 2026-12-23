@@ -35,9 +35,7 @@ class BatteryTelemetryIngress:
    if not isinstance(m,dict) or not isinstance(m.get("name"),str) or not isinstance(m.get("unit"),str) or not m["unit"].strip(): raise TelemetryError("each measurement needs name and explicit unit")
    v=m.get("value")
    if isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v): raise TelemetryError("measurement value must be finite numeric")
-  if not self.claim(tenant_id,source_id,event["event_id"]):
-   return {"status":"duplicate_ignored","event_id":event["event_id"]}
   record={"tenant_id":tenant_id,"actor_id":actor_id,"source_id":source_id,"event_id":event["event_id"],"asset_ref":event["asset_ref"],"observed_at":ts.isoformat(),"received_at":now.astimezone(timezone.utc).isoformat(),"measurements":ms,"source_verification":"signature_validated_by_host","measurement_verification":"not_verified","raw_envelope":event}
-  self.append(record)
-  self.audit({"event_type":"battery.telemetry.ingested","tenant_id":tenant_id,"actor_id":actor_id,"source_id":source_id,"asset_ref":event["asset_ref"],"event_id":event["event_id"]})
+  if not self.persist(record):
+   return {"status":"duplicate_ignored","event_id":event["event_id"]}
   return {"status":"accepted","event_id":event["event_id"],"asset_ref":event["asset_ref"],"measurement_verification":"not_verified"}
