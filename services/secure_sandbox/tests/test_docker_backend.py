@@ -42,6 +42,20 @@ class DockerBackendTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             DockerSandboxBackend(docker_client=SimpleNamespace(containers=self.containers),
                 runner_image="latest")
+    def test_timeout_kills_and_cleans_container(self):
+        class TimedOut(FakeContainer):
+            def wait(self,timeout):
+                if not getattr(self,"after_kill",False): raise TimeoutError()
+                return {"StatusCode":-9}
+            def kill(self): self.after_kill=True
+        self.c=TimedOut()
+        self.containers=Containers(self.c)
+        self.backend=DockerSandboxBackend(docker_client=SimpleNamespace(containers=self.containers),
+            runner_image=IMAGE)
+        result=self.backend.run(self.spec)
+        self.assertEqual(result["status"],"timed_out")
+        self.assertTrue(result["cleanup_confirmed"])
+        self.assertTrue(self.c.removed)
     def test_failed_runner_is_failed(self):
         self.c.exit_code=9
         self.assertEqual(self.backend.run(self.spec)["status"],"failed")
