@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/fnd-005/input/v0.1.0",
+  "title": "FND-005 Mobility Event Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "events"],
+  "properties": {
+    "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "declared_use": { "type": "string", "enum": ["informational", "planning", "operational_support", "safety_critical"] },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event_id", "entity_id", "event_type", "source_reference", "assertion_status"],
+        "properties": {
+          "event_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "entity_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "event_type": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "occurred_at": { "type": "string", "format": "date-time" },
+          "recorded_at": { "type": "string", "format": "date-time" },
+          "source_reference": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "assertion_status": { "type": "string", "enum": ["user_reported", "system_reported", "document_reported", "sensor_reported", "human_reviewed"] },
+          "related_event_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 128 } },
+          "details": { "type": "object" }
+        }
+      }
+    }
+  }
+}
