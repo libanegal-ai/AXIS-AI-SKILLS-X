@@ -11,7 +11,7 @@
 
 The ten Foundational Skill packages are present in the repository. During this inspection, all ten manifests and all twenty input/output schema files were fetched. The manifests and schemas parsed as JSON, declared entrypoints were present, unit-test files and acceptance catalogues were found, and the ten package IDs were unique and consistently mapped to FND-001 through FND-010.
 
-This is a **repository-structure and JSON-syntax audit**, not a full conformance certification. The newly added audit script and GitHub Actions workflow provide repeatable checks, but no Actions run has yet been observed for this workflow. Unit tests are defined but must not be described as passing until CI executes them.
+This is a **repository-structure and JSON-syntax audit**, not a full conformance certification. The audit script and GitHub Actions workflow now provide repeatable checks. The latest full run (run ID `51235248301`, tested commit `cc8725d9dd55f48be290840eec402a80accaa50e`) completed successfully: static audit passed and all eleven unit-test jobs passed.
 
 ## 2. Inspection results
 
@@ -57,7 +57,7 @@ The repository now includes:
 - `tools/audit_foundational10.py` — standard-library static audit of expected package IDs, manifest sections, schema references, JSON syntax, entrypoints, unit-test files, acceptance catalogues, network restrictions and commercial-use flags.
 - `.github/workflows/foundational-conformance.yml` — GitHub Actions workflow configured to run the static audit and execute each of the ten Skill test suites plus the integration runtime tests on matching pushes, pull requests and manual dispatches.
 
-The workflow uses read-only repository permissions. Its first successful run is still required before any CI pass claim can be made.
+The workflow uses read-only repository permissions. Run `51235248301` completed with 11/11 jobs successful: one static audit job, ten Skill unit-test jobs and one integration-runtime test job.
 
 ## 5. First CI execution and corrective commits
 
@@ -72,7 +72,7 @@ Corrective commits were pushed:
 - FND-006 calculation correction: `615d340b973133fde10a6c03bb68786ef2ae7df2`
 - FND-009 test fixture correction: `32f2756cb62a8924382cea487de8ec9163d294c4`
 
-A subsequent run verified the FND-005 and FND-009 corrections, but FND-006 exposed one remaining assertion wording mismatch: the test expected an older sentence while the implementation returned an equivalent, clearer statement that no calibrated prediction interval is provided. The assertion was aligned with the current output at commit `cc8725d9dd55f48be290840eec402a80accaa50e`. The latest full rerun is queued. No full-suite pass is claimed until that run completes successfully.
+A subsequent run verified the FND-005 and FND-009 corrections, but FND-006 exposed one remaining assertion wording mismatch: the test expected an older sentence while the implementation returned an equivalent, clearer statement that no calibrated prediction interval is provided. The assertion was aligned with the current output at commit `cc8725d9dd55f48be290840eec402a80accaa50e`. The latest full rerun, GitHub Actions run `51235248301`, completed successfully. All ten Skill unit-test jobs, the integration-runtime test job and the static audit job passed.
 
 ## 6. Findings and remaining gaps
 
@@ -84,7 +84,7 @@ The audit confirms JSON syntax and basic schema shape. It does not validate ever
 
 ### F10-A02 — Unit tests have not yet been executed
 
-118 unit-test methods and 128 acceptance cases are present by source inspection. The first CI run executed the tests and identified three failures; corrections have been committed and the reruns are pending.
+118 Foundational Skill unit-test methods and 10 integration-runtime test methods are defined. All 11 corresponding CI jobs passed in run `51235248301`. The 128 YAML acceptance cases remain defined catalogues; they are not automatically executed by the current workflow.
 
 **Action:** Run the new GitHub Actions workflow, inspect all eleven jobs, fix failures and retain the run URL, commit SHA and test summary.
 
