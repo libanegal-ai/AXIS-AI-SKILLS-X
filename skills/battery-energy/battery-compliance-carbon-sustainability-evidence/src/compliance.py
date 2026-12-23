@@ -15,7 +15,7 @@ def screen(p):
     js=p["market_jurisdictions"]
     if not isinstance(js,list) or not js or any(j not in JURISDICTIONS for j in js): raise ValueError("invalid market_jurisdictions")
     pc=p["product_context"]
-    if not isinstance(pc,dict) or not {"battery_category","chemistry","market_role"}.issubset(pc): raise ValueError("incomplete product_context")
+    if not isinstance(pc,dict) or not {"battery_category","chemistry","market_role"}.issubset(pc) or set(pc)-{"battery_category","chemistry","market_role","capacity_kwh","destination_country"}: raise ValueError("invalid or incomplete product_context")
     evidence=p["evidence"]
     if not isinstance(evidence,list): raise ValueError("evidence must be array")
     by_type={}; flags=[]
