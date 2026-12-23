@@ -3,11 +3,12 @@
   "title": "AX-BAT-04 Output",
   "type": "object",
   "additionalProperties": false,
-  "required": ["assessment_id", "context", "indicators", "overall_status", "verification_state", "human_review_required", "limitations"],
+  "required": ["assessment_id", "context", "indicators", "missing_metrics", "overall_status", "verification_state", "human_review_required", "limitations"],
   "properties": {
     "assessment_id": {"type": "string"},
     "context": {"type": "object"},
     "indicators": {"type": "array", "items": {"type": "object"}},
+    "missing_metrics": {"type": "array", "items": {"enum": ["SOC", "SOH", "SOP"]}},
     "overall_status": {"enum": ["contextual_indicators_available", "review_required", "insufficient_evidence"]},
     "verification_state": {"const": "not_verified"},
     "human_review_required": {"const": true},
