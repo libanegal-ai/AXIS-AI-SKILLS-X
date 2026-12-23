@@ -1,0 +1,25 @@
+name: AXIS Road Vehicle Data Pipeline Conformance
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/road_data_intelligence/**"
+      - ".github/workflows/road-vehicle-data-pipeline-conformance.yml"
+  pull_request:
+    paths:
+      - "services/road_data_intelligence/**"
+      - ".github/workflows/road-vehicle-data-pipeline-conformance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  road-data-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        working-directory: services/road_data_intelligence
+        run: python -m unittest discover -s tests -v
