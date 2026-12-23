@@ -25,6 +25,7 @@ class NatsJetStreamLiveTests(unittest.IsolatedAsyncioTestCase):
    return pg8000.dbapi.connect(user=os.environ["AXIS_PG_ADMIN_USER"],password=os.environ["AXIS_PG_ADMIN_PASSWORD"],
     host=os.environ["AXIS_PG_HOST"],port=int(os.getenv("AXIS_PG_PORT","5432")),database=os.environ["AXIS_PG_DATABASE"])
   self.runtime_connect=runtime_connect
+  self.context_secret=bytes.fromhex(os.environ['AXIS_PG_CONTEXT_SECRET'])
   tenant,actor=str(uuid.uuid4()),str(uuid.uuid4())
   admin=admin_connect()
   try:
@@ -41,10 +42,10 @@ class NatsJetStreamLiveTests(unittest.IsolatedAsyncioTestCase):
   suffix=uuid.uuid4().hex[:8]
   self.worker_id="nats-worker-"+suffix
   self.durable="axis-worker-"+suffix
-  self.queue=PostgresQueueAdapter(runtime_connect,tenant_id=tenant,actor_id=actor,worker_id=self.worker_id,signer=self.signer)
-  self.ids=PostgresIdempotencyStore(runtime_connect,tenant_id=tenant,actor_id=actor)
-  self.audit=PostgresDurableAudit(runtime_connect,tenant_id=tenant,actor_id=actor)
-  self.outbox=PostgresOutboxStore(runtime_connect,tenant_id=tenant,actor_id=actor,relay_id="relay-"+suffix)
+  self.queue=PostgresQueueAdapter(runtime_connect,tenant_id=tenant,actor_id=actor,worker_id=self.worker_id,signer=self.signer,context_secret=self.context_secret)
+  self.ids=PostgresIdempotencyStore(runtime_connect,tenant_id=tenant,actor_id=actor,context_secret=self.context_secret)
+  self.audit=PostgresDurableAudit(runtime_connect,tenant_id=tenant,actor_id=actor,context_secret=self.context_secret)
+  self.outbox=PostgresOutboxStore(runtime_connect,tenant_id=tenant,actor_id=actor,relay_id="relay-"+suffix,context_secret=self.context_secret)
  async def asyncTearDown(self):
   await self.nc.close()
  def envelope(self):
