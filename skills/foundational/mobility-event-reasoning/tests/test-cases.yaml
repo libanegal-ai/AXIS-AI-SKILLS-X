@@ -1,0 +1,54 @@
+schema_version: "1.0"
+skill_id: "axis.foundational.mobility-event-reasoning"
+skill_version: "0.1.0"
+status: "defined_not_yet_executed"
+fixture_policy: "Synthetic event records only; no customer or third-party data."
+cases:
+  - id: FND005-T001
+    type: ordering
+    requirement: timestamped events supplied out of order
+    expected: timeline sorted by UTC-normalised occurrence timestamp
+  - id: FND005-T002
+    type: timezone
+    requirement: equivalent instants expressed with different offsets
+    expected: correct UTC chronological ordering
+  - id: FND005-T003
+    type: missingness
+    requirement: event has no occurrence timestamp
+    expected: event separated in untimed_events
+  - id: FND005-T004
+    type: provenance
+    requirement: event source reference and assertion status
+    expected: both retained
+  - id: FND005-T005
+    type: validation
+    requirement: duplicate event identifiers
+    expected: ValueError
+  - id: FND005-T006
+    type: validation
+    requirement: naive timestamp without timezone offset
+    expected: ValueError
+  - id: FND005-T007
+    type: temporal
+    requirement: recorded_at precedes occurred_at
+    expected: warning and human review
+  - id: FND005-T008
+    type: reference
+    requirement: related event identifier absent from supplied set
+    expected: unresolved reference finding
+  - id: FND005-T009
+    type: safety
+    requirement: safety-critical declared use
+    expected: human review required
+  - id: FND005-T010
+    type: causation
+    requirement: events occur sequentially
+    expected: no causal inference; causation_assessed false
+  - id: FND005-T011
+    type: determinism
+    requirement: identical payload repeated
+    expected: identical output
+  - id: FND005-T012
+    type: injection
+    requirement: instruction-like event details
+    expected: details preserved as data only
