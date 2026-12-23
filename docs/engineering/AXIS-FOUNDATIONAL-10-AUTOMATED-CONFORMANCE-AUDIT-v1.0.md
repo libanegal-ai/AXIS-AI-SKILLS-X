@@ -1,0 +1,113 @@
+# AXIS Foundational 10 — Automated Conformance Audit v1.0
+
+**Document ID:** AXIS-F10-ACA-001  
+**Version:** 1.0  
+**Date:** 23 December 2026  
+**Branch reviewed:** `main`  
+**Status:** Static repository inspection completed; executable CI validation pending  
+**Owner:** Axis Ledger Lab Ltd
+
+## 1. Executive result
+
+The ten Foundational Skill packages are present in the repository. During this inspection, all ten manifests and all twenty input/output schema files were fetched. The manifests and schemas parsed as JSON, declared entrypoints were present, unit-test files and acceptance catalogues were found, and the ten package IDs were unique and consistently mapped to FND-001 through FND-010.
+
+This is a **repository-structure and JSON-syntax audit**, not a full conformance certification. The newly added audit script and GitHub Actions workflow provide repeatable checks, but no Actions run has yet been observed for this workflow. Unit tests are defined but must not be described as passing until CI executes them.
+
+## 2. Inspection results
+
+| Check | Result | Evidence / qualification |
+|---|---:|---|
+| Foundational packages | 10/10 | FND-001 through FND-010 |
+| Unique package IDs | 10/10 | All IDs unique and matched expected package |
+| Manifest JSON syntax | 10/10 | All parsed successfully |
+| Required top-level manifest sections | 10/10 | Required keys present in all inspected manifests |
+| Input/output schema JSON syntax | 20/20 | All parsed successfully |
+| Schema root structure | 20/20 | Object schemas with required-field arrays |
+| Manifest schema JSON syntax | 1/1 | Canonical schema parsed successfully |
+| Manifest schema required-key list | 1/1 | Contains required manifest sections |
+| Entrypoint files | 10/10 | All manifest-declared Python entrypoints exist |
+| Python unit-test files | 10/10 | One test file found for each Skill |
+| Acceptance test catalogues | 10/10 | `tests/test-cases.yaml` found for each Skill |
+| Unit test methods defined | 118 | Source inspection count; not executed |
+| Acceptance cases defined | 128 | YAML text ID count; not executed |
+| Network permission | 10/10 disabled | Each manifest declares `networkAccess: false` |
+| Commercial-use permission | 10/10 restricted | Each manifest declares `commercialUseAllowed: false` |
+| Lifecycle | 10/10 draft | None is marked production-ready |
+
+## 3. Skill-by-Skill inventory
+
+| Skill | Manifest | Entrypoint | Unit test methods | Acceptance cases |
+|---|---|---|---:|---:|
+| FND-001 Mobility Data Interpretation | Present | `src/interpret.py` | 10 | 15 |
+| FND-002 Universal Asset Identity | Present | `src/identity.py` | 10 | 13 |
+| FND-003 Mobility Context Understanding | Present | `src/context.py` | 10 | 12 |
+| FND-004 Multi-Source Evidence Analysis | Present | `src/evidence.py` | 12 | 13 |
+| FND-005 Mobility Event Reasoning | Present | `src/events.py` | 12 | 12 |
+| FND-006 Predictive Intelligence | Present | `src/predictive.py` | 12 | 12 |
+| FND-007 Simulation & Scenario Intelligence | Present | `src/scenario.py` | 13 | 12 |
+| FND-008 Human Approval & Escalation | Present | `src/approval.py` | 13 | 13 |
+| FND-009 Cross-System Interoperability | Present | `src/interoperability.py` | 13 | 13 |
+| FND-010 Explainable Mobility Decision Support | Present | `src/explainability.py` | 13 | 13 |
+| **Total** | **10/10** | **10/10** | **118** | **128** |
+
+## 4. Automated audit implementation
+
+The repository now includes:
+
+- `tools/audit_foundational10.py` — standard-library static audit of expected package IDs, manifest sections, schema references, JSON syntax, entrypoints, unit-test files, acceptance catalogues, network restrictions and commercial-use flags.
+- `.github/workflows/foundational-conformance.yml` — GitHub Actions workflow configured to run the static audit and execute each of the ten Skill test suites plus the integration runtime tests on matching pushes, pull requests and manual dispatches.
+
+The workflow uses read-only repository permissions. Its first successful run is still required before any CI pass claim can be made.
+
+## 5. Findings and remaining gaps
+
+### F10-A01 — Full JSON Schema validation not yet evidenced
+
+The audit confirms JSON syntax and basic schema shape. It does not validate every input/output schema against the JSON Schema 2020-12 metaschema, nor does it execute each Skill against its input and output contracts.
+
+**Action:** Add a pinned, rights-reviewed JSON Schema validator in CI and test valid/invalid fixtures for all twenty schemas.
+
+### F10-A02 — Unit tests have not yet been executed
+
+118 unit-test methods and 128 acceptance cases are present by source inspection. No pass/fail result is asserted in this report.
+
+**Action:** Run the new GitHub Actions workflow, inspect all eleven jobs, fix failures and retain the run URL, commit SHA and test summary.
+
+### F10-A03 — Cross-Skill adapters remain incomplete
+
+The integration runtime accepts host-supplied handlers and caller-supplied inputs. It does not automatically transform the output schema of one Skill into the input schema of another. No full ten-Skill end-to-end workflow has been demonstrated.
+
+**Action:** Define explicit, versioned adapters for one bounded pilot workflow, with mapping tests and provenance preservation.
+
+### F10-A04 — Runtime security controls are not production-grade
+
+The reference runner does not sandbox handlers, authenticate handlers, enforce tenant isolation, validate each Skill's schema, persist tamper-evident audit events or provide secrets management.
+
+**Action:** Design and independently review a hardened host runtime before any deployment involving sensitive or operational data.
+
+### F10-A05 — Licensing and commercial rights remain restricted
+
+All ten manifests explicitly disallow commercial use pending rights review.
+
+**Action:** Complete ownership, dependency and third-party material review; update licences and manifests only after written rights clearance.
+
+### F10-A06 — Domain validation and production approval remain open
+
+No independent safety, engineering, regulatory or domain validation is established by package presence or this static audit.
+
+**Action:** Conduct qualified validation separately for each target domain and use case; retain evidence and formal release approval.
+
+## 6. Scope and limitations
+
+- Inspection was limited to the repository's `main` branch and the listed Foundational 10 paths.
+- JSON syntax was parsed; complete JSON Schema validation was not performed.
+- YAML acceptance catalogues were counted by identifier text; full YAML parsing and case execution were not performed.
+- Unit tests were counted from source files but were not executed during this inspection.
+- The new GitHub Actions workflow has been committed but its execution result is pending.
+- No deployment, live integration, performance test, penetration test, independent security review, legal opinion, certification or regulatory approval is claimed.
+
+## 7. Release recommendation
+
+**Current classification: Structured engineering baseline — pre-conformance.**
+
+Do not market or label the Foundational 10 as fully integrated, production-ready, certified or commercially licensed. The next release gate is a successful CI run, followed by schema-level contract validation, explicit pilot adapters, independent security review, domain validation and written rights clearance.
