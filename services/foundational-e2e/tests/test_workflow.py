@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "services" / "foundational-integration" / "src"))
+sys.path.insert(0, str(ROOT / "services" / "foundational-e2e" / "src"))
 for package in (
     "mobility-data-interpretation", "universal-asset-identity",
     "mobility-context-understanding", "multi-source-evidence-analysis",
