@@ -1,0 +1,16 @@
+{
+  "request_id": "req-batdata-synthetic-001",
+  "application_context": "road_vehicle",
+  "asset_reference": "axisbat_synthetic_001",
+  "source": {
+    "source_type": "user_supplied",
+    "source_reference": "synthetic-data-fixture",
+    "captured_at": "2026-12-23T03:00:00+03:00",
+    "source_version": "synthetic-1"
+  },
+  "observations": [
+    {"parameter": "voltage", "value": 400000, "unit": "mV", "observed_at": "2026-12-23T03:00:00+03:00", "sensor_reference": "synthetic-pack-voltage", "quality_code": "illustrative"},
+    {"parameter": "temperature", "value": 298.15, "unit": "K", "observed_at": "2026-12-23T00:00:00Z", "sensor_reference": "synthetic-temp-01"},
+    {"parameter": "state_of_charge", "value": 0.75, "unit": "fraction", "observed_at": "2026-12-23T00:00:00Z"}
+  ]
+}
