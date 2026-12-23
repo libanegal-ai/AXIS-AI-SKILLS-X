@@ -79,7 +79,10 @@ class DockerSandboxBackend:
             container=self.client.containers.create(
                 image=self.image,
                 command=[self.runner,"--package","/workspace/package.zip",
-                    "--input","/workspace/input.json"],
+                    "--input","/workspace/input.json","--skill-id",spec.skill_id,
+                    "--skill-version",spec.skill_version,
+                    "--package-sha256",spec.package_sha256,
+                    "--input-sha256",spec.input_sha256],
                 detach=True,labels=labels,user=f"{self.uid}:{self.gid}",
                 network_disabled=True,read_only=True,privileged=False,
                 cap_drop=["ALL"],security_opt=["no-new-privileges:true"],
