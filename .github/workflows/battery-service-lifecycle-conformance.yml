@@ -1,0 +1,28 @@
+name: Battery service lifecycle conformance
+on:
+  push:
+    paths:
+      - 'skills/battery-energy/battery-service-lifecycle-record-intelligence/**'
+      - '.github/workflows/battery-service-lifecycle-conformance.yml'
+  pull_request:
+    paths:
+      - 'skills/battery-energy/battery-service-lifecycle-record-intelligence/**'
+      - '.github/workflows/battery-service-lifecycle-conformance.yml'
+  workflow_dispatch:
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSON
+        run: |
+          python -m json.tool skills/battery-energy/battery-service-lifecycle-record-intelligence/manifest.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-service-lifecycle-record-intelligence/schemas/input.schema.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-service-lifecycle-record-intelligence/schemas/output.schema.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-service-lifecycle-record-intelligence/examples/synthetic-example.json >/dev/null
+      - name: Run unit tests
+        working-directory: skills/battery-energy/battery-service-lifecycle-record-intelligence
+        run: python -m unittest discover -s tests -v
