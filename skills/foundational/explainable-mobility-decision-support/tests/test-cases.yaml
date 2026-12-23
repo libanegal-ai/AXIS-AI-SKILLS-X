@@ -1,0 +1,58 @@
+schema_version: "1.0"
+skill_id: "axis.foundational.explainable-mobility-decision-support"
+skill_version: "0.1.0"
+status: "defined_not_yet_executed"
+fixture_policy: "Synthetic evidence references and statements only; no customer or third-party datasets."
+cases:
+  - id: FND010-T001
+    type: positive
+    requirement: valid statements with evidence references
+    expected: structured explanation and statement trace
+  - id: FND010-T002
+    type: epistemic_integrity
+    requirement: informational, predictive and recommendation classes
+    expected: classes remain distinct
+  - id: FND010-T003
+    type: evidence_integrity
+    requirement: unknown evidence identifier
+    expected: error finding and human review
+  - id: FND010-T004
+    type: evidence_integrity
+    requirement: statement has no evidence reference
+    expected: unsupported statement warning
+  - id: FND010-T005
+    type: uncertainty
+    requirement: evidence marked stale, disputed or unverified
+    expected: status visible in uncertainty
+  - id: FND010-T006
+    type: conflict
+    requirement: caller declares conflicting statements
+    expected: conflict finding and human review
+  - id: FND010-T007
+    type: schema_integrity
+    requirement: rationale references unknown statement
+    expected: input rejected
+  - id: FND010-T008
+    type: uniqueness
+    requirement: duplicate statement identifier
+    expected: input rejected
+  - id: FND010-T009
+    type: traceability
+    requirement: rationale cites evidence not linked to statement
+    expected: traceability warning
+  - id: FND010-T010
+    type: determinism
+    requirement: identical input repeated
+    expected: identical output
+  - id: FND010-T011
+    type: authority_boundary
+    requirement: output generated for decision support
+    expected: qualified human or authorised host remains decision authority
+  - id: FND010-T012
+    type: escalation
+    requirement: caller requests human review
+    expected: human_review_required true
+  - id: FND010-T013
+    type: no_overclaim
+    requirement: caller marks a statement VERIFIED
+    expected: label preserved as caller-supplied; no independent verification claim
