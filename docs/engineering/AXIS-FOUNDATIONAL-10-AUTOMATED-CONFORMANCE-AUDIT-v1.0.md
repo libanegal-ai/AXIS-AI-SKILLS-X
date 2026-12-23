@@ -126,3 +126,19 @@ No independent safety, engineering, regulatory or domain validation is establish
 **Current classification: Structured engineering baseline — pre-conformance.**
 
 Do not market or label the Foundational 10 as fully integrated, production-ready, certified or commercially licensed. The next release gate is a successful CI run, followed by schema-level contract validation, explicit pilot adapters, independent security review, domain validation and written rights clearance.
+
+
+## 9. End-to-end integration extension
+
+The end-to-end service and CI job were added after the original static audit. GitHub Actions run `51235856957` completed successfully at commit `165ba990ef965f3927a7a710a3802000c3538ba8` with **13/13 jobs passing**:
+
+- 10 Foundational Skill unit-test jobs.
+- 1 Foundational Integration Runtime test job.
+- 1 static repository audit job.
+- 1 end-to-end integration test job invoking the actual ten Skill functions.
+
+The end-to-end test suite contains 10 tests covering sequential execution, human-review propagation, upstream execution traceability, Skill registration, missing handlers, approval authorisation gate, evidence remaining unverified, domain validation and fail-closed handling of identity/authorisation errors.
+
+Run: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51235856957
+
+This proves the reference workflow executed successfully in CI against the committed Skill functions and test fixture. It does not prove live external-system integration, production deployment, independent verification of mobility evidence, security assurance or domain certification.
