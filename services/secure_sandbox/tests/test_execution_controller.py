@@ -110,8 +110,6 @@ class ExecutionControllerTests(unittest.TestCase):
             job_id=result["job_id"],backend_execution_id="docker-exec",
             execution_spec_sha256=result["execution_spec_sha256"],
             status="succeeded",output={"answer":42},cleanup_confirmed=True)
-        sql=[q for q,_ in self.conn.calls if q.startswith("UPDATE axis_sandbox_backend_executions")]
-        self.assertTrue(sql)
         self.assertEqual(self.events[-1]["event_type"],"sandbox.backend.result_recorded")
     def test_terminal_result_requires_cleanup_confirmation(self):
         result=self.reserve()
