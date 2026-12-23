@@ -18,13 +18,17 @@ class CommerceTests(unittest.TestCase):
   self.listings={};self.usages={};self.audit=[];self.bundles=[]
   self.m=MarketplaceCommerce(registry_lookup=lambda s,v:self.skill,
    publisher_authorized=lambda a,p,scope:a=="owner" and p=="publisher-a",
-   listing_insert=lambda x:False if x.listing_id in self.listings else not self.listings.setdefault(x.listing_id,x),
+   listing_insert=self.insert_listing,
    listing_get=lambda x:self.listings.get(x),
    listing_update=self.listings_update,
    entitlement_check=lambda t,a,s,v:True,
    usage_get=lambda t,e:self.usages.get((t,e)),
    commit_usage_bundle=self.commit_bundle,audit=lambda e:self.audit.append(e) or True,
    publisher_share_bps=8000)
+ def insert_listing(self,x):
+  if x.listing_id in self.listings:return False
+  self.listings[x.listing_id]=x
+  return True
  def listings_update(self,x):self.listings[x.listing_id]=x;return True
  def commit_bundle(self,c,a,e):
   k=(c.tenant_id,c.event_id)
