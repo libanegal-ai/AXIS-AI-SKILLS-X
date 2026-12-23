@@ -1,0 +1,19 @@
+{
+  "claim_ref": "SYNTHETIC-CLAIM-13",
+  "claim_type": "warranty",
+  "asset_ref": "SYNTHETIC-BATTERY-13",
+  "source_ref": "SYNTHETIC-CLAIM-FORM",
+  "policy_or_warranty_ref": "SYNTHETIC-WARRANTY-REF",
+  "required_evidence": [
+    "purchase_proof",
+    "service_history"
+  ],
+  "provided_evidence": [
+    {
+      "evidence_ref": "SYNTHETIC-DOC-1",
+      "evidence_type": "purchase_proof",
+      "source_ref": "SYNTHETIC-SOURCE-1",
+      "recorded_at": "2026-01-01T10:00:00Z"
+    }
+  ]
+}
