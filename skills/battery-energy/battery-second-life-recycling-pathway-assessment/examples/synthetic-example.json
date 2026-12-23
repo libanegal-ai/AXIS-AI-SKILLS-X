@@ -1,0 +1,36 @@
+{
+  "asset_ref": "SYNTHETIC-BATTERY-15",
+  "declared_chemistry": "LFP",
+  "evidence": [
+    {
+      "evidence_ref": "SYN-E1",
+      "evidence_type": "test_report",
+      "source_ref": "SYN-SRC1",
+      "recorded_at": "2026-01-01T10:00:00Z"
+    }
+  ],
+  "declarations": {
+    "condition_report": "available",
+    "material_declaration": "LFP"
+  },
+  "pathway_criteria": [
+    {
+      "pathway": "repurpose",
+      "requirements": [
+        {
+          "attribute": "condition_report",
+          "expected_value": "available"
+        }
+      ]
+    },
+    {
+      "pathway": "recycle",
+      "requirements": [
+        {
+          "attribute": "material_declaration",
+          "expected_value": "LFP"
+        }
+      ]
+    }
+  ]
+}
