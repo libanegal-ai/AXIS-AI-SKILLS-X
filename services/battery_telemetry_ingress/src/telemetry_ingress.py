@@ -6,7 +6,7 @@ class TelemetryError(ValueError): pass
 class BatteryTelemetryIngress:
  def __init__(self,*,verify_signature,authorise_source,authorise_asset,persist_event,max_clock_skew_seconds=300):
   for n,v in locals().copy().items():
-   if n in {"verify_signature","authorise_source","authorise_asset","claim_event","append_event","audit_append"} and not callable(v): raise TypeError(n+" callback required")
+   if n in {"verify_signature","authorise_source","authorise_asset","persist_event"} and not callable(v): raise TypeError(n+" callback required")
   if type(max_clock_skew_seconds)!=int or max_clock_skew_seconds<0: raise ValueError("invalid clock skew")
   self.verify=verify_signature; self.source=authorise_source; self.asset=authorise_asset; self.persist=persist_event; self.skew=max_clock_skew_seconds
  def ingest(self,*,tenant_id,actor_id,source_id,key_id,signature,raw_body,received_at=None):
