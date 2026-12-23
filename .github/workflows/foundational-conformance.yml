@@ -1,5 +1,9 @@
 name: AXIS Foundational 10 Conformance
 
+concurrency:
+  group: axis-foundational-conformance-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     paths:
