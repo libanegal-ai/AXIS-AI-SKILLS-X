@@ -1,0 +1,17 @@
+{
+  "skill_id": "AX-BAT-15",
+  "name": "Battery Second-Life & Recycling Pathway Assessment",
+  "version": "0.1.0",
+  "status": "draft",
+  "domain": "battery-energy",
+  "entrypoint": "src/pathways.py",
+  "commercialUseAllowed": false,
+  "execution": {
+    "mode": "local-reference",
+    "readOnly": true,
+    "network": false,
+    "persistence": false,
+    "deviceControl": false
+  },
+  "rights_status": "No commercial licence grant; documented permissions required"
+}
