@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "status",
+    "asset_ref",
+    "requirement_results",
+    "summary",
+    "flags",
+    "human_review_required",
+    "verification_state",
+    "installation_authorised"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "matches_supplied_requirements",
+        "mismatch_found",
+        "insufficient_evidence",
+        "review_required"
+      ]
+    },
+    "asset_ref": {
+      "type": "string"
+    },
+    "requirement_results": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "object"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "verification_state": {
+      "const": "not_verified"
+    },
+    "installation_authorised": {
+      "const": false
+    }
+  },
+  "additionalProperties": false
+}
