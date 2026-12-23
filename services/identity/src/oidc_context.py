@@ -10,7 +10,7 @@ class OIDCConfig:
     audience: str
     allowed_algorithms: tuple[str, ...]
     clock_skew_seconds: int = 60
-    max_token_age_seconds: int = 3600
+    max_token_age_seconds: int = 3600\n    authorized_party: str | None = None
 
 @dataclass(frozen=True)
 class AuthenticatedPrincipal:
@@ -52,7 +52,7 @@ def authenticate_bearer_token(*, token: str, verifier: Callable[[str, tuple[str,
     if iat > current+config.clock_skew_seconds or iat < current-config.max_token_age_seconds: raise PolicyDenied("token age outside policy")
     if nbf and nbf > current+config.clock_skew_seconds: raise PolicyDenied("token not yet valid")
     if exp <= iat: raise PolicyDenied("invalid token lifetime")
-    if claims.get("azp") is not None and claims.get("azp") != config.audience: raise PolicyDenied("authorized party mismatch")
+    if claims.get("azp") is not None and (not config.authorized_party or claims.get("azp") != config.authorized_party): raise PolicyDenied("authorized party mismatch")
     membership=membership_lookup(subject,tenant)
     if not isinstance(membership,Mapping) or membership.get("status")!="active": raise PolicyDenied("active tenant membership required")
     if membership.get("account_id")!=subject or membership.get("tenant_id")!=tenant: raise PolicyDenied("membership binding mismatch")
@@ -62,7 +62,7 @@ def authenticate_bearer_token(*, token: str, verifier: Callable[[str, tuple[str,
     if not isinstance(data_classes,(list,tuple)) or any(not isinstance(x,str) for x in data_classes): raise PolicyDenied("invalid data grants")
     if not isinstance(perms,(list,tuple)) or any(not isinstance(x,str) for x in perms): raise PolicyDenied("invalid permissions")
     if not isinstance(raw_scopes,str) or not raw_scopes.strip(): raise PolicyDenied("token scopes missing")
-    amr=claims.get("amr",()); mfa=isinstance(amr,(list,tuple)) and any(x in {"mfa","otp","hwk"} for x in amr)
+    amr=claims.get("amr",()); mfa=isinstance(amr,(list,tuple)) and any(x == "mfa" for x in amr)
     context=ExecutionContext(tenant_id=tenant,actor_id=subject,request_id=request_id,correlation_id=correlation_id,
       granted_scopes=tuple(sorted(set(raw_scopes.split()))),granted_data_classes=tuple(sorted(set(data_classes))),environment=environment)
     return AuthenticatedPrincipal(subject,tenant,context,tuple(sorted(set(roles))),tuple(sorted(set(perms))),auth_time,mfa)
