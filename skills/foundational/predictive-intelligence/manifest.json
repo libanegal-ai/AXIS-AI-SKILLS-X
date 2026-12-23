@@ -1,0 +1,77 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.foundational.predictive-intelligence",
+    "name": "AXIS Predictive Intelligence",
+    "version": "0.1.0",
+    "summary": "Explores simple numeric time-series trends with transparent linear projections and explicit limitations.",
+    "description": "A deterministic, read-only exploratory baseline using ordinary least squares against observation index. It reports data sufficiency, slope, intercept and in-sample MAE; it is not a trained or validated model and does not make safety decisions.",
+    "domain": "cross_domain",
+    "category": "foundational-predictive-intelligence",
+    "tags": ["mobility", "prediction", "time-series", "trend", "uncertainty", "data-quality"]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab-ltd",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": { "$ref": "schemas/input.schema.json" },
+    "outputSchema": { "$ref": "schemas/output.schema.json" },
+    "events": ["prediction.analysis.completed", "prediction.analysis.insufficient_data", "prediction.analysis.review_required"]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python>=3.10",
+    "entrypoint": "src/predictive.py",
+    "timeoutSeconds": 15,
+    "memoryMb": 128,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": { "maxAttempts": 1, "backoffSeconds": 0 },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": ["public", "internal", "confidential", "personal", "sensitive", "safety_critical"],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "high",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Exploratory ordinary least squares only; no trained or independently validated model.",
+      "Trend is fitted against observation index and does not account for irregular time intervals.",
+      "In-sample MAE is not a calibrated uncertainty interval or future accuracy guarantee.",
+      "No seasonality, causal drivers, structural breaks, missingness mechanisms or domain physics are modelled.",
+      "Safety-critical declared use blocks forecasting and requires human review."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Rights-Pending",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Rights and final licence review are pending.",
+      "Commercial use, redistribution and marketplace publication are not authorised."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "foundationalSkill": "FND-006",
+    "standard": "AXIS-USS-001-v1.0",
+    "packageTemplate": "AXIS-USPT-001-v1.0",
+    "implementationStatus": "exploratory-reference-source-added; execution and model validation pending"
+  }
+}
