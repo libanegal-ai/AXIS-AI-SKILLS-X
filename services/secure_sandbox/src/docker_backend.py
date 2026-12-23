@@ -155,8 +155,6 @@ class DockerSandboxBackend:
         exit_code=state.get("ExitCode")
         if exit_code is None:
             return {"status":"unknown","execution_id":str(item.id)}
-        # A stopped container's logs can be inspected, but cleanup confirmation
-        # is false until removal has been independently confirmed.
         if exit_code==0:
             try:
                 raw=item.logs(stdout=True,stderr=False)
@@ -165,8 +163,10 @@ class DockerSandboxBackend:
                     raise ValueError()
             except Exception:
                 return {"status":"unknown","execution_id":str(item.id)}
+            cleanup=self._remove(item)
             return {"status":"succeeded","execution_id":str(item.id),
-                "output":output,"cleanup_confirmed":False,
+                "output":output,"cleanup_confirmed":cleanup,
                 "isolation_profile":"container_or_vm"}
+        cleanup=self._remove(item)
         return {"status":"failed","execution_id":str(item.id),"output":None,
-            "cleanup_confirmed":False,"isolation_profile":"container_or_vm"}
+            "cleanup_confirmed":cleanup,"isolation_profile":"container_or_vm"}
