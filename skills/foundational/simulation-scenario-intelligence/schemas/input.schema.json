@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/fnd-007/input/v0.1.0",
+  "title": "FND-007 Scenario Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "metric", "unit", "baseline_value", "scenarios", "declared_use"],
+  "properties": {
+    "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "metric": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "unit": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "baseline_value": { "type": "number" },
+    "declared_use": { "type": "string", "enum": ["informational", "planning", "operational_support", "safety_critical"] },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scenario_id", "label", "multiplier", "additive_delta", "assumptions"],
+        "properties": {
+          "scenario_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "label": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "multiplier": { "type": "number", "minimum": 0 },
+          "additive_delta": { "type": "number" },
+          "assumptions": { "type": "array", "maxItems": 30, "items": { "type": "string", "minLength": 1, "maxLength": 500 } }
+        }
+      }
+    }
+  }
+}
