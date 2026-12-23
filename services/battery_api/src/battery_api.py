@@ -3,7 +3,16 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from typing import Callable,Mapping,Any
-from dataclasses import dataclass\n@dataclass(frozen=True)\nclass TenantContext:\n tenant_id:str\n actor_id:str\n permissions:frozenset[str]\n request_id:str\n def validate(self):\n  if not all(isinstance(x,str) and x.strip() for x in (self.tenant_id,self.actor_id,self.request_id)): raise ValueError("trusted context fields required")\n  if not isinstance(self.permissions,frozenset): raise ValueError("permissions must be frozenset")
+from dataclasses import dataclass
+@dataclass(frozen=True)
+class TenantContext:
+ tenant_id:str
+ actor_id:str
+ permissions:frozenset[str]
+ request_id:str
+ def validate(self):
+  if not all(isinstance(x,str) and x.strip() for x in (self.tenant_id,self.actor_id,self.request_id)): raise ValueError("trusted context fields required")
+  if not isinstance(self.permissions,frozenset): raise ValueError("permissions must be frozenset")
 _ID=re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 @dataclass(frozen=True)
 class BatteryPrincipal:
