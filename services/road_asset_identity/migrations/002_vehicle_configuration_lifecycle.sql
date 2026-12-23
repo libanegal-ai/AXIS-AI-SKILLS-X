@@ -2,6 +2,10 @@
 -- Apply after 001_road_asset_identity.sql. DBA review required.
 BEGIN;
 
+-- A composite unique key is required for the asset-bound component foreign key.
+CREATE UNIQUE INDEX IF NOT EXISTS axis_road_components_asset_component_uq
+  ON axis_road_components(tenant_id, asset_ref, component_ref);
+
 CREATE TABLE IF NOT EXISTS axis_road_component_events (
   tenant_id UUID NOT NULL,
   event_ref TEXT NOT NULL CHECK (event_ref ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'),
