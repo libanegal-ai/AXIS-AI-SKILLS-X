@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_ref",
+    "currency",
+    "comparables"
+  ],
+  "properties": {
+    "asset_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "valuation_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "rated_capacity_kwh": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "observed_capacity_kwh": {
+      "type": "number",
+      "minimum": 0
+    },
+    "comparables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "comparable_ref",
+          "amount_minor",
+          "observed_at",
+          "source_ref"
+        ],
+        "properties": {
+          "comparable_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "amount_minor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "adjustment_factor": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 2
+    },
+    "stale_after_days": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3650
+    }
+  }
+}
