@@ -81,6 +81,15 @@ class PostgresExecutionControllerStore:
                     if (str(old[1]),old[2],old[3],old[4].strip(),old[5].strip()) != (
                         actor,skill_id,skill_version,input_sha256,package_sha256):
                         raise ExecutionControllerStoreError("idempotency key is bound to a different execution")
+                    cur.execute("""SELECT payload_json FROM axis_sandbox_dispatch_outbox
+                        WHERE tenant_id=%s AND job_id=%s::uuid
+                          AND event_type='sandbox.execution.dispatch'""",(tenant,old[0]))
+                    prior_event=cur.fetchone()
+                    if prior_event is None:
+                        raise ExecutionControllerStoreError("existing job has no controller-owned dispatch record")
+                    prior_payload=prior_event[0] if isinstance(prior_event[0],dict) else json.loads(prior_event[0])
+                    if prior_payload.get("execution_spec_sha256")!=spec_digest:
+                        raise ExecutionControllerStoreError("idempotency key is bound to a different execution specification")
                     cur.execute("""SELECT backend_record_id::text,status,backend_execution_id
                         FROM axis_sandbox_backend_executions WHERE tenant_id=%s AND job_id=%s::uuid""",
                         (tenant,old[0]))
