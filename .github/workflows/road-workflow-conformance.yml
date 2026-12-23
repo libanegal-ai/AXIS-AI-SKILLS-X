@@ -1,0 +1,24 @@
+name: AXIS Road Vehicle Maintenance Workflow Conformance
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/road_workflow/**"
+      - ".github/workflows/road-workflow-conformance.yml"
+  pull_request:
+    paths:
+      - "services/road_workflow/**"
+      - ".github/workflows/road-workflow-conformance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  road-workflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run maintenance workflow unit tests
+        run: PYTHONPATH=services/secure-runtime/src:services/identity/src:services/road_workflow/src python -m unittest discover -s services/road_workflow/tests -v
