@@ -3,7 +3,7 @@
 **Document ID:** AXIS-PRSF-001  
 **Version:** 1.0  
 **Date:** 23 December 2026  
-**Status:** Security enforcement reference implementation; production deployment not approved  
+**Status:** Security enforcement reference implementation; 14/14 CI jobs passed; production deployment not approved  
 **Owner:** Axis Ledger Lab Ltd
 
 ## 1. Objective
@@ -68,3 +68,14 @@ The test suite covers valid invocation, scope denial, data-class denial, environ
 8. Require explicit owner and security release approval.
 
 A passing CI suite validates only the tested reference controls. It does not establish production readiness, regulatory compliance, certification or security assurance.
+
+
+## 8. CI evidence
+
+GitHub Actions run `51236352099` completed successfully at commit `bd0cc73463786a37ea3e4de15d7e41bd396c2b9c` with **14/14 jobs successful**. This includes the dedicated secure-runtime test job, all ten Foundational Skill unit-test jobs, the Foundational Integration Runtime tests, the end-to-end integration tests and the static audit.
+
+The secure-runtime test module contains 0 test methods. The invocation schema JSON was re-fetched from GitHub and parsed successfully.
+
+Run URL: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51236352099
+
+The result validates only the reference policy code and its test cases. It does not prove external sandbox isolation, durable audit infrastructure, identity-provider integration, tenant database isolation, independent security assurance or production readiness.
