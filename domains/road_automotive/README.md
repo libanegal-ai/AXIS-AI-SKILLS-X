@@ -18,14 +18,18 @@ It reuses shared AXIS identity, tenant isolation, data-quality, Skills registry/
 - Warranty and recall information triage.
 - Advisory fleet maintenance reporting.
 - Read-only interpretation of authorised vehicle, telemetry and charging records.
+- Roadside camera estate and authorised traffic-observation operations management, subject to privacy and lawful-authority controls.
+- Road-sign inventory, location, condition, visibility/obstruction reporting and maintenance workflow management.
+- Parking facility, zone, bay, occupancy, availability and maintenance management using authorised data sources.
 
 ## Explicit exclusions
 
-AXIS does not control vehicle actuation, braking, steering, propulsion, airbags, ADAS or other OEM safety functions. It does not replace BMS/protection electronics, statutory inspection, qualified technicians or accountable roadworthiness decisions. No output is a safety certificate or return-to-service approval.
+AXIS does not control vehicle actuation, braking, steering, propulsion, airbags, ADAS or other OEM safety functions. Camera, road-sign and parking functions are information and workflow systems; they do not autonomously issue penalties, enforce traffic law, change signal phases, certify statutory compliance or direct road users. It does not replace BMS/protection electronics, statutory inspection, qualified technicians or accountable roadworthiness decisions. No output is a safety certificate or return-to-service approval.
 
 ## Package map
 
 - `domain.yaml` — machine-readable domain manifest.
+- `capabilities/road-infrastructure-operations.yaml` — proposed camera, road-sign and parking capability boundaries and acceptance requirements.
 - `ontology/README.md` — initial terms and identity relationships.
 - `schemas/vehicle-asset.schema.json` — proposed vehicle asset contract.
 - `skills/README.md` — candidate Skills, without invented IDs or implementation claims.
@@ -38,9 +42,9 @@ AXIS does not control vehicle actuation, braking, steering, propulsion, airbags,
 
 ## Status and release gates
 
-This package is at **specified** status. No live integration, operational dataset, executable domain Skill, safety review, legal review, test run or deployment is claimed.
+This package is at **specified** status. No live camera/video feed, traffic-sign registry, parking sensor, payment service, enforcement integration, operational dataset, executable domain Skill, safety review, legal review, test run or deployment is claimed.
 
-Before a pilot: obtain written data/API permissions; select a jurisdiction and bounded use case; complete domain, security, privacy and safety reviews; implement the package; execute the acceptance tests; and record the release decision with evidence.
+Before a pilot: obtain written data/API permissions; select a jurisdiction and bounded use case; complete domain, security, privacy and safety reviews (including a DPIA where required); implement the package; execute the acceptance tests; and record the release decision with evidence.
 
 ## Rights rule
 
