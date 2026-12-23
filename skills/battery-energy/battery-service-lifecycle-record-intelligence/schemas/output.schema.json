@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "status",
+    "asset_ref",
+    "event_records",
+    "summary",
+    "flags",
+    "human_review_required",
+    "verification_state",
+    "ownership_verified",
+    "warranty_determined"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "structured",
+        "review_required",
+        "insufficient_evidence"
+      ]
+    },
+    "asset_ref": {
+      "type": "string"
+    },
+    "event_records": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "object"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "verification_state": {
+      "const": "not_verified"
+    },
+    "ownership_verified": {
+      "const": false
+    },
+    "warranty_determined": {
+      "const": false
+    }
+  },
+  "additionalProperties": false
+}
