@@ -1,0 +1,88 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.mobility.inspection-risk-context-escalation-routing",
+    "name": "AXIS Mobility Inspection Risk Context & Escalation Routing",
+    "version": "0.1.0",
+    "summary": "Structures supplied inspection concerns and suggests a route from an explicitly approved human-review directory without scoring risk, deciding urgency, or contacting anyone.",
+    "description": "Read-only workflow support for mapping caller-labelled inspection concerns to caller-supplied internal roles or queues. All route suggestions require human confirmation; no notifications or dispatch occur.",
+    "domain": "road_electric_mobility",
+    "category": "inspection-workflow-routing",
+    "tags": [
+      "inspection",
+      "workflow",
+      "escalation-routing",
+      "human-review",
+      "read-only",
+      "no-risk-scoring"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "axis.mobility.inspection-risk-context-escalation-routing.input.v1",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "axis.mobility.inspection-risk-context-escalation-routing.output.v1",
+      "type": "object"
+    },
+    "events": [
+      "routing_suggestion.prepared",
+      "human_review.required"
+    ]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "proposed-reference-behaviour",
+    "timeoutSeconds": 30,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": [
+      "internal",
+      "confidential"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Does not calculate or assess risk, hazard, severity, urgency, or safety.",
+      "Routing suggestions depend entirely on the accuracy and approval of caller-supplied routing rules.",
+      "Does not send notifications, dispatch personnel, or contact external services.",
+      "Cannot replace emergency procedures, qualified judgement, or organisational escalation policies.",
+      "Version 0.1.0 is limited to road and electric-mobility inspection workflows."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Pending-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Placeholder rights notice only. No licence or permission to use, reproduce, modify, distribute, sublicense or commercially exploit this package is granted by this manifest.",
+      "A rights holder must approve and document the applicable licence before external or commercial use."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z"
+  }
+}
