@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example.invalid/schemas/secure-runtime-invocation-v1.json",
+  "title": "AXIS Secure Runtime Invocation Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tenant_id", "actor_id", "request_id", "correlation_id", "skill_id", "skill_version", "environment", "payload"],
+  "properties": {
+    "tenant_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "actor_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "request_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "correlation_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "skill_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"},
+    "skill_version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "environment": {"type": "string", "enum": ["test", "staging", "production"]},
+    "granted_scopes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "granted_data_classes": {"type": "array", "items": {"type": "string", "enum": ["public", "internal", "confidential", "personal", "sensitive", "safety_critical"]}, "uniqueItems": true},
+    "payload": {"type": "object"}
+  }
+}
