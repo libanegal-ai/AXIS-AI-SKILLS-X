@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/recall-review-output/v0.1.0",
+  "title": "AXIS Recall Applicability Evidence Intake Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "assetReferenceId",
+    "noticeRecordId",
+    "evidenceRegister",
+    "completenessObservations",
+    "reviewHandoff",
+    "applicabilityDeterminationMade",
+    "authenticityAssessed",
+    "safetyAssessmentMade"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string"
+    },
+    "assetReferenceId": {
+      "type": "string"
+    },
+    "noticeRecordId": {
+      "type": "string"
+    },
+    "evidenceRegister": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidenceReference",
+          "evidenceType",
+          "descriptionPreserved",
+          "provenancePreserved"
+        ],
+        "properties": {
+          "evidenceReference": {
+            "type": "string"
+          },
+          "evidenceType": {
+            "type": "string"
+          },
+          "descriptionPreserved": {
+            "type": "boolean",
+            "const": true
+          },
+          "provenancePreserved": {
+            "type": "boolean",
+            "const": true
+          },
+          "missingMetadata": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "digestRecomputed": {
+            "type": "boolean",
+            "const": false
+          },
+          "authenticityVerified": {
+            "type": "boolean",
+            "const": false
+          }
+        }
+      }
+    },
+    "completenessObservations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "observationCode",
+          "description"
+        ],
+        "properties": {
+          "observationCode": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "relatedEvidenceReferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "reviewHandoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "humanReviewRequired",
+        "reviewerDirectoryReference"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "prepared_for_human_review",
+            "incomplete_information",
+            "review_not_requested"
+          ]
+        },
+        "humanReviewRequired": {
+          "type": "boolean",
+          "const": true
+        },
+        "reviewerDirectoryReference": {
+          "type": "string"
+        },
+        "reviewerDecisionRecorded": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    },
+    "applicabilityDeterminationMade": {
+      "type": "boolean",
+      "const": false
+    },
+    "authenticityAssessed": {
+      "type": "boolean",
+      "const": false
+    },
+    "safetyAssessmentMade": {
+      "type": "boolean",
+      "const": false
+    }
+  }
+}
