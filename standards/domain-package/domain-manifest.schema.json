@@ -420,6 +420,14 @@
           }
         }
       }
+    },
+    "capability_refs": {
+      "type": "array",
+      "description": "Optional references to domain capability packages and their versioned specifications.",
+      "items": {
+        "$ref": "#/$defs/reference"
+      },
+      "uniqueItems": true
     }
   },
   "$defs": {
