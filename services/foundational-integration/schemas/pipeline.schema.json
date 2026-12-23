@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/foundational-pipeline/v1.0.0",
+  "title": "AXIS Foundational 10 Pipeline Definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pipeline_id", "steps"],
+  "properties": {
+    "pipeline_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step_id", "skill_id", "input"],
+        "properties": {
+          "step_id": {"type": "string", "minLength": 1, "maxLength": 128},
+          "skill_id": {"type": "string", "enum": [
+            "axis.foundational.mobility-data-interpretation",
+            "axis.foundational.universal-asset-identity",
+            "axis.foundational.mobility-context-understanding",
+            "axis.foundational.multi-source-evidence-analysis",
+            "axis.foundational.mobility-event-reasoning",
+            "axis.foundational.predictive-intelligence",
+            "axis.foundational.simulation-scenario-intelligence",
+            "axis.foundational.human-approval-escalation",
+            "axis.foundational.cross-system-interoperability",
+            "axis.foundational.explainable-mobility-decision-support"
+          ]},
+          "depends_on": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+          "input": {"type": "object"}
+        }
+      }
+    }
+  }
+}
