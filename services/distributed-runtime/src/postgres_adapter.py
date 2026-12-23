@@ -92,7 +92,7 @@ class PostgresQueueAdapter(PostgresTenantAdapter):
     WHERE tenant_id=%s AND id=%s""",(self.worker_id,visibility_timeout_seconds,self.tenant_id,job_id))
    cur.execute("""INSERT INTO axis_execution_attempts(tenant_id,job_id,attempt,worker_id,outcome,started_at)
     SELECT tenant_id,id,attempt,%s,'started',now() FROM axis_execution_jobs
-    WHERE tenant_id=%s AND id=%s""",(self.worker_id,self.tenant_id,job_id))
+    WHERE tenant_id=%s AND id=%s ON CONFLICT (tenant_id,job_id,attempt,outcome) DO NOTHING""",(self.worker_id,self.tenant_id,job_id))
    data=raw if isinstance(raw,dict) else json.loads(raw)
    return ExecutionEnvelope(**data)
  def acknowledge(self,message_id:str)->None:
