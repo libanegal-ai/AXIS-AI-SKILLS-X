@@ -1,0 +1,8 @@
+- id: AX-BAT-15-T01
+  purpose: Compare caller declarations with caller-defined pathway requirements.
+- id: AX-BAT-15-T02
+  purpose: Flag missing evidence, duplicate references and invalid timestamps.
+- id: AX-BAT-15-T03
+  purpose: Screen reuse, repurpose, recycle and specialist-assessment pathways.
+- id: AX-BAT-15-T04
+  purpose: Ensure no safety approval or pathway authorisation is produced.
