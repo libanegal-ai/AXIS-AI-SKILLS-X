@@ -1,0 +1,20 @@
+name: AXIS Secure Sandbox Reconciliation Conformance
+on:
+  push:
+    branches: [main]
+    paths: ["services/secure_sandbox/**", ".github/workflows/secure-sandbox-reconciliation.yml"]
+  pull_request:
+    paths: ["services/secure_sandbox/**", ".github/workflows/secure-sandbox-reconciliation.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconciliation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run sandbox reconciliation unit tests
+        run: PYTHONPATH=services/secure_sandbox/src python -m unittest discover -s services/secure_sandbox/tests -p 'test_sandbox_reconciler.py' -v
