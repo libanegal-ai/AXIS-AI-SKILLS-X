@@ -1,0 +1,38 @@
+{
+  "asset_ref": "AX-SYNTHETIC-BATTERY-009",
+  "battery": {
+    "chemistry": "LFP",
+    "nominal_voltage_v": 51.2,
+    "capacity_ah": 100,
+    "connector_id": "SYNTHETIC-CONNECTOR-A",
+    "operating_voltage_min_v": 40,
+    "operating_voltage_max_v": 58
+  },
+  "application": {
+    "application_type": "stationary_storage",
+    "asset_model": "SYNTHETIC-ESS-1"
+  },
+  "requirements": [
+    {
+      "attribute": "chemistry",
+      "operator": "equals",
+      "expected_value": "LFP",
+      "unit": "text",
+      "source_ref": "synthetic-spec-chemistry"
+    },
+    {
+      "attribute": "nominal_voltage_v",
+      "operator": "min",
+      "expected_value": 48,
+      "unit": "V",
+      "source_ref": "synthetic-spec-voltage"
+    },
+    {
+      "attribute": "connector_id",
+      "operator": "equals",
+      "expected_value": "SYNTHETIC-CONNECTOR-A",
+      "unit": "identifier",
+      "source_ref": "synthetic-spec-connector"
+    }
+  ]
+}
