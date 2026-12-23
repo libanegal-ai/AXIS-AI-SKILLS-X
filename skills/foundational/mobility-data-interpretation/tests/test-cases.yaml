@@ -1,0 +1,66 @@
+schema_version: "1.0"
+skill_id: "axis.foundational.mobility-data-interpretation"
+skill_version: "0.1.0"
+status: "defined_not_yet_executed"
+fixture_policy: "Synthetic data only; no third-party or customer datasets."
+cases:
+  - id: FND001-T001
+    type: positive
+    requirement: valid record is preserved with provenance
+    expected: completed; source reference and original field value retained
+  - id: FND001-T002
+    type: negative
+    requirement: missing request_id is rejected by input contract
+    expected: caller-side schema validation error
+  - id: FND001-T003
+    type: negative
+    requirement: duplicate record identifiers are detected
+    expected: needs_review; DUPLICATE_RECORD_ID finding
+  - id: FND001-T004
+    type: boundary
+    requirement: empty fields object is rejected by input contract
+    expected: caller-side schema validation error
+  - id: FND001-T005
+    type: provenance
+    requirement: source reference is preserved without claiming authentication
+    expected: verification_status remains not_independently_verified
+  - id: FND001-T006
+    type: data_quality
+    requirement: absent observed_at is surfaced
+    expected: MISSING_OBSERVED_AT finding
+  - id: FND001-T007
+    type: data_quality
+    requirement: invalid timestamp is surfaced safely
+    expected: INVALID_TIMESTAMP finding; no exception leak
+  - id: FND001-T008
+    type: data_quality
+    requirement: conflicting values for same field and unit are surfaced
+    expected: CONFLICTING_FIELD_VALUES finding
+  - id: FND001-T009
+    type: data_quality
+    requirement: different units are not compared as equivalent
+    expected: UNIT_VARIATION finding; no conversion
+  - id: FND001-T010
+    type: freshness
+    requirement: record older than configured stale window is surfaced
+    expected: STALE_RECORD finding
+  - id: FND001-T011
+    type: security
+    requirement: untrusted instruction-like strings remain data
+    expected: content preserved; no instruction execution
+  - id: FND001-T012
+    type: privacy
+    requirement: implementation does not add or persist personal data
+    expected: no external calls or persistence
+  - id: FND001-T013
+    type: permission
+    requirement: implementation has no external tool or network permission
+    expected: empty permission scopes and external services
+  - id: FND001-T014
+    type: regression
+    requirement: same input produces same output
+    expected: deterministic result
+  - id: FND001-T015
+    type: output
+    requirement: all outcomes disclose limitations and verification status
+    expected: output envelope contains required fields
