@@ -21,6 +21,9 @@ class Cursor:
                 self.one=(job,)
         elif q.startswith("SELECT job_id::text,actor_id::text"):
             self.one=self.conn.jobs.get((params[0],params[1]))
+        elif q.startswith("SELECT payload_json FROM axis_sandbox_dispatch_outbox"):
+            matches=[x for x in self.conn.outbox if x[0]==params[0] and x[1]==params[1]]
+            self.one=(json.loads(matches[0][2]),) if matches else None
         elif q.startswith("SELECT backend_record_id::text"):
             self.one=None
         elif q.startswith("INSERT INTO axis_sandbox_dispatch_outbox"):
@@ -73,6 +76,13 @@ class ExecutionControllerTests(unittest.TestCase):
                 idempotency_key="request-0001",skill_id="axis.test",
                 skill_version="1.0.0",input_payload=INPUT,input_sha256=INPUT_SHA,
                 package_sha256=PACKAGE_SHA,execution_spec={"timeout_seconds":20})
+    def test_changed_execution_spec_binding_is_rejected(self):
+        self.reserve()
+        with self.assertRaises(ExecutionControllerStoreError):
+            self.store.reserve_and_enqueue(tenant_id=TENANT,actor_id=ACTOR,
+                idempotency_key="request-0001",skill_id="axis.test",
+                skill_version="1.0.0",input_payload=INPUT,input_sha256=INPUT_SHA,
+                package_sha256=PACKAGE_SHA,execution_spec={"timeout_seconds":30,"network":False})
     def test_bad_input_digest_is_rejected(self):
         with self.assertRaises(ExecutionControllerStoreError):
             self.store.reserve_and_enqueue(tenant_id=TENANT,actor_id=ACTOR,
