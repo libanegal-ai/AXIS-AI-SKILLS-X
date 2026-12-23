@@ -1,0 +1,21 @@
+package: road_automotive
+version: 0.1.0
+status: initial_register
+third_party_materials_included: false
+materials:
+  - material_id: AXIS-RA-OWN-001
+    description: Original AXIS-authored package documentation and schemas created for this repository
+    rights_status: authored_for_project
+    permission_evidence_ref: not_applicable
+  - material_id: AXIS-RA-EXT-001
+    description: Any future external vehicle data, OEM documentation, standards text, datasets, SDKs, libraries or proprietary software
+    rights_status: excluded_pending_review
+    permission_evidence_ref: null
+controls:
+  - Obtain documented permission or a licence that clearly allows the intended use, including commercial use where relevant.
+  - Public accessibility is not permission.
+  - Record attribution, notice, share-alike and redistribution obligations.
+  - Record source owner, permitted fields, purposes, retention and onward-sharing rights.
+  - Exclude material where rights or scope are unclear until written permission is obtained.
+  - Review software dependency licences and transitive dependencies before distribution.
+review_status: not_assessed_for_future_external_materials
