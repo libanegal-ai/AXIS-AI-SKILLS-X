@@ -1,0 +1,26 @@
+name: AXIS Unified Finance API Conformance
+on:
+  push:
+    paths:
+      - "services/finance_api/**"
+      - "apps/finance-dashboard/**"
+      - "docs/engineering/AXIS-UNIFIED-FINANCE-API-PUBLISHER-DASHBOARD-v1.0.md"
+      - ".github/workflows/unified-finance-api-conformance.yml"
+  pull_request:
+    paths:
+      - "services/finance_api/**"
+      - ".github/workflows/unified-finance-api-conformance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unified-finance-api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test unified finance API facade
+        working-directory: services/finance_api
+        run: python -m unittest discover -s tests -p "test_*.py" -v
