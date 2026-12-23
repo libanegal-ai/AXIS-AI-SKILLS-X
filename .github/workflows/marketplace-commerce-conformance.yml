@@ -1,0 +1,28 @@
+name: AXIS Marketplace Commerce Conformance
+
+on:
+  push:
+    paths:
+      - "services/marketplace/**"
+      - ".github/workflows/marketplace-commerce-conformance.yml"
+  pull_request:
+    paths:
+      - "services/marketplace/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  marketplace-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test marketplace listing, rights gates, usage metering and ledger allocation
+        working-directory: services/marketplace
+        env:
+          PYTHONPATH: ../secure-runtime/src:src
+        run: python -m unittest discover -s tests -p "test_*.py" -v
