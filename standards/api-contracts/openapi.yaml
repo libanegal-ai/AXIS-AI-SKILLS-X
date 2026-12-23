@@ -1,0 +1,614 @@
+openapi: 3.1.0
+info:
+  title: AXIS Universal Global Mobility Intelligence API
+  version: 0.1.0
+  summary: Proposed Phase 1 API contract for identity, tenancy, Skills Registry and execution orchestration.
+  description: |
+    This contract defines the proposed API boundary for the AXIS Phase 1 foundation.
+    It is an interface specification, not evidence that endpoints are implemented,
+    deployed, certified or production-ready. Domain-specific safety decisions remain
+    subject to validation and appropriate human oversight.
+servers:
+  - url: https://api.example.invalid/v1
+    description: Placeholder only; replace with an approved deployment URL.
+tags:
+  - name: Authentication
+  - name: Identity
+  - name: Organisations
+  - name: Tenants
+  - name: Access Control
+  - name: Skills Registry
+  - name: Execution
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags: [Authentication]
+      security: []
+      summary: Authenticate an account
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password, minLength: 1 }
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/refresh:
+    post:
+      tags: [Authentication]
+      security: []
+      summary: Rotate an authentication token pair
+      operationId: refreshTokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string, minLength: 20 }
+      responses:
+        '200':
+          description: Tokens rotated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Revoke the current session
+      operationId: logout
+      responses:
+        '204': { description: Session revoked }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/password-reset-requests:
+    post:
+      tags: [Authentication]
+      security: []
+      summary: Request a password reset challenge
+      operationId: requestPasswordReset
+      description: Must not reveal whether an account exists. Challenge delivery and verification are handled out of band.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '202': { description: Request accepted; response must not disclose account existence }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/password-resets:
+    post:
+      tags: [Authentication]
+      security: []
+      summary: Complete a verified global password reset
+      operationId: completeGlobalPasswordReset
+      description: |
+        The reset challenge must be validated, unexpired and single-use before
+        this operation. A successful reset changes the account-wide credential
+        and invalidates sessions across all tenants.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [resetToken, newPassword]
+              properties:
+                resetToken: { type: string, minLength: 20 }
+                newPassword: { type: string, format: password, minLength: 12, writeOnly: true }
+      responses:
+        '204': { description: Global credential changed and all account sessions revoked }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /me:
+    get:
+      tags: [Identity]
+      summary: Get the authenticated account profile
+      operationId: getCurrentAccount
+      responses:
+        '200':
+          description: Current account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /organisations:
+    post:
+      tags: [Organisations]
+      summary: Create an organisation
+      operationId: createOrganisation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OrganisationCreate' }
+      responses:
+        '201':
+          description: Organisation created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Organisation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /organisations/{organisationId}:
+    get:
+      tags: [Organisations]
+      summary: Retrieve an organisation
+      operationId: getOrganisation
+      parameters:
+        - $ref: '#/components/parameters/OrganisationId'
+      responses:
+        '200':
+          description: Organisation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Organisation' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /tenants:
+    get:
+      tags: [Tenants]
+      summary: List tenants accessible to the caller
+      operationId: listTenants
+      parameters:
+        - $ref: '#/components/parameters/PageLimit'
+        - $ref: '#/components/parameters/PageCursor'
+      responses:
+        '200':
+          description: Tenant page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Tenant' }
+    post:
+      tags: [Tenants]
+      summary: Create a tenant within an authorised organisation
+      operationId: createTenant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TenantCreate' }
+      responses:
+        '201':
+          description: Tenant created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tenant' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /tenants/{tenantId}/memberships:
+    get:
+      tags: [Tenants]
+      summary: List tenant memberships
+      operationId: listTenantMemberships
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/PageLimit'
+        - $ref: '#/components/parameters/PageCursor'
+      responses:
+        '200':
+          description: Membership page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Membership' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Tenants]
+      summary: Invite an account to a tenant
+      operationId: inviteTenantMember
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [accountId, role]
+              properties:
+                accountId: { type: string, format: uuid }
+                role: { type: string, enum: [admin, member, viewer] }
+      responses:
+        '201':
+          description: Invitation created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Membership' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /roles:
+    get:
+      tags: [Access Control]
+      summary: List roles visible in the active tenant
+      operationId: listRoles
+      responses:
+        '200':
+          description: Role collection
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Role' }
+  /permissions:
+    get:
+      tags: [Access Control]
+      summary: List permission definitions
+      operationId: listPermissions
+      responses:
+        '200':
+          description: Permission collection
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Permission' }
+  /skills:
+    get:
+      tags: [Skills Registry]
+      summary: Search Skills available to the caller
+      operationId: listSkills
+      parameters:
+        - name: domain
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string, enum: [draft, submitted, reviewed, approved, suspended, deprecated] }
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - $ref: '#/components/parameters/PageLimit'
+        - $ref: '#/components/parameters/PageCursor'
+      responses:
+        '200':
+          description: Skill page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/SkillSummary' }
+    post:
+      tags: [Skills Registry]
+      summary: Register a Skill manifest
+      operationId: registerSkill
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SkillManifest' }
+      responses:
+        '201':
+          description: Skill registered for review; registration does not approve execution
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SkillSummary' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /skills/{skillId}:
+    get:
+      tags: [Skills Registry]
+      summary: Retrieve a Skill manifest and registry status
+      operationId: getSkill
+      parameters:
+        - $ref: '#/components/parameters/SkillId'
+      responses:
+        '200':
+          description: Skill details
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SkillSummary' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /skills/{skillId}/versions/{version}:
+    get:
+      tags: [Skills Registry]
+      summary: Retrieve an immutable Skill version
+      operationId: getSkillVersion
+      parameters:
+        - $ref: '#/components/parameters/SkillId'
+        - name: version
+          in: path
+          required: true
+          schema: { type: string, pattern: '^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)' }
+      responses:
+        '200':
+          description: Versioned manifest
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SkillManifest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /executions:
+    post:
+      tags: [Execution]
+      summary: Submit an execution request for an approved Skill
+      operationId: createExecution
+      description: |
+        Execution must be denied unless the Skill version is approved, caller
+        permissions are valid, tenant context is explicit, risk policy is met,
+        and any required human approval has been recorded. Skills must run in
+        an isolated runtime with bounded resources and auditable inputs/outputs.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [skillId, version, input]
+              properties:
+                skillId: { type: string, minLength: 3, maxLength: 128 }
+                version: { type: string }
+                input: { type: object, additionalProperties: true }
+                idempotencyKey: { type: string, minLength: 16, maxLength: 128 }
+                humanApprovalReference: { type: string, maxLength: 256 }
+      responses:
+        '202':
+          description: Execution accepted for asynchronous processing
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Execution' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /executions/{executionId}:
+    get:
+      tags: [Execution]
+      summary: Get execution state and permitted result
+      operationId: getExecution
+      parameters:
+        - name: executionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Execution status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Execution' }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    OrganisationId:
+      name: organisationId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    TenantId:
+      name: tenantId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    SkillId:
+      name: skillId
+      in: path
+      required: true
+      schema: { type: string, minLength: 3, maxLength: 128 }
+    PageLimit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+    PageCursor:
+      name: cursor
+      in: query
+      schema: { type: string, maxLength: 512 }
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Authentication required or token invalid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Caller is not authorised for this resource or operation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Resource not found or not visible to caller
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: Request conflicts with current resource state or idempotency key
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: Request rate limit exceeded
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    TokenPair:
+      type: object
+      additionalProperties: false
+      required: [accessToken, refreshToken, tokenType, expiresIn]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        tokenType: { type: string, const: Bearer }
+        expiresIn: { type: integer, minimum: 1 }
+    Account:
+      type: object
+      additionalProperties: false
+      required: [id, email, displayName, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        status: { type: string, enum: [active, invited, suspended, closed] }
+        createdAt: { type: string, format: date-time }
+    OrganisationCreate:
+      type: object
+      additionalProperties: false
+      required: [legalName, displayName]
+      properties:
+        legalName: { type: string, minLength: 1, maxLength: 200 }
+        displayName: { type: string, minLength: 1, maxLength: 120 }
+        organisationType: { type: string, maxLength: 64, default: business }
+    Organisation:
+      allOf:
+        - $ref: '#/components/schemas/OrganisationCreate'
+        - type: object
+          required: [id, status, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [active, suspended, closed] }
+            createdAt: { type: string, format: date-time }
+    TenantCreate:
+      type: object
+      additionalProperties: false
+      required: [organisationId, tenantKey, name]
+      properties:
+        organisationId: { type: string, format: uuid }
+        tenantKey: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{2,62}$' }
+        name: { type: string, minLength: 1, maxLength: 120 }
+    Tenant:
+      allOf:
+        - $ref: '#/components/schemas/TenantCreate'
+        - type: object
+          required: [id, status, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [active, suspended, closed] }
+            createdAt: { type: string, format: date-time }
+    Membership:
+      type: object
+      required: [id, tenantId, accountId, role, status]
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        role: { type: string, enum: [owner, admin, member, viewer] }
+        status: { type: string, enum: [invited, active, suspended, removed] }
+    Role:
+      type: object
+      required: [id, key, name, permissions]
+      properties:
+        id: { type: string, format: uuid }
+        key: { type: string }
+        name: { type: string }
+        permissions:
+          type: array
+          items: { type: string }
+    Permission:
+      type: object
+      required: [key, description]
+      properties:
+        key: { type: string }
+        description: { type: string }
+    SkillManifest:
+      type: object
+      description: Must conform to standards/skill-manifest/skill-manifest.schema.json; server validates against the pinned schema version.
+      additionalProperties: true
+      required: [manifestVersion, skill, publisher, interfaces, execution, permissions, risk, licensing, lifecycle]
+      properties:
+        manifestVersion: { type: string, const: '1.0.0' }
+        skill: { type: object }
+        publisher: { type: object }
+        interfaces: { type: object }
+        execution: { type: object }
+        permissions: { type: object }
+        risk: { type: object }
+        licensing: { type: object }
+        lifecycle: { type: object }
+    SkillSummary:
+      type: object
+      required: [id, name, version, domain, status]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        version: { type: string }
+        domain: { type: string }
+        status: { type: string, enum: [draft, submitted, reviewed, approved, suspended, deprecated] }
+        manifestUrl: { type: string, format: uri-reference }
+    Execution:
+      type: object
+      required: [id, skillId, version, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        skillId: { type: string }
+        version: { type: string }
+        status: { type: string, enum: [queued, awaiting_approval, running, succeeded, failed, cancelled, blocked] }
+        createdAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time }
+        result:
+          type: object
+          additionalProperties: true
+        error:
+          type: object
+          additionalProperties: true
+    Page:
+      type: object
+      required: [data]
+      properties:
+        data: { type: array, items: {} }
+        nextCursor: { type: string, nullable: true }
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message, requestId]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        requestId: { type: string }
+        details:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
