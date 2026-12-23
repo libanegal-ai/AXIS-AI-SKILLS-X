@@ -2,7 +2,7 @@ name: AXIS Trusted Runner Image Conformance
 on:
   push:
     branches: [main]
-    paths: ["services/secure_sandbox/runner/**", ".github/workflows/axis-trusted-runner-image.yml"]
+    paths: ["services/secure_sandbox/**", ".github/workflows/axis-trusted-runner-image.yml"]
   pull_request:
     paths: ["services/secure_sandbox/runner/**", ".github/workflows/axis-trusted-runner-image.yml"]
   workflow_dispatch:
@@ -24,18 +24,29 @@ jobs:
       - name: Runner archive and manifest tests
         run: PYTHONPATH=services/secure_sandbox/runner python -m unittest discover -s services/secure_sandbox/runner/tests -v
   real-container-smoke:
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate immutable base image reference
+      - name: Resolve immutable Python base image
+        id: base
         env:
-          BASE_IMAGE: ${{ inputs.python_base_image }}
+          REQUESTED_BASE_IMAGE: ${{ inputs.python_base_image }}
         run: |
-          echo "$BASE_IMAGE" | grep -Eq '^[^[:space:]@]+@sha256:[a-f0-9]{64}$'
-      - name: Build runner image
+          if [ -n "$REQUESTED_BASE_IMAGE" ]; then
+            BASE_IMAGE="$REQUESTED_BASE_IMAGE"
+          else
+            docker pull python:3.12-slim
+            BASE_IMAGE="$(docker image inspect --format '{{index .RepoDigests 0}}' python:3.12-slim)"
+          fi
+          echo "$BASE_IMAGE" | grep -Eq '^[^[:space:]@]+@sha256:[a-f0-9]{64}
+      - name: Execute unprivileged network-isolated smoke test
+        run: python3 services/secure_sandbox/runner/tests/docker_smoke.py
+
+          echo "image=$BASE_IMAGE" >> "$GITHUB_OUTPUT"
+          echo "Resolved immutable base: $BASE_IMAGE"
+      - name: Build runner image from immutable base
         env:
-          BASE_IMAGE: ${{ inputs.python_base_image }}
+          BASE_IMAGE: ${{ steps.base.outputs.image }}
         run: docker build --build-arg PYTHON_BASE_IMAGE="$BASE_IMAGE" -t axis-skill-runner:ci services/secure_sandbox/runner
       - name: Execute unprivileged network-isolated smoke test
         run: python3 services/secure_sandbox/runner/tests/docker_smoke.py
