@@ -126,6 +126,12 @@ BEGIN
  IF NEW.actor_id IS DISTINCT FROM axis_current_actor_id() THEN RAISE EXCEPTION 'audit actor does not match transaction actor context'; END IF;
  INSERT INTO axis_tenant_audit_heads (tenant_id) VALUES (NEW.tenant_id) ON CONFLICT (tenant_id) DO NOTHING;
  SELECT last_sequence, last_hash INTO v_sequence, v_previous FROM axis_tenant_audit_heads WHERE tenant_id = NEW.tenant_id FOR UPDATE;
+ -- Serialize on the tenant head before checking replay keys. This prevents a
+ -- BEFORE INSERT trigger from advancing the hash head for ON CONFLICT DO NOTHING.
+ IF EXISTS (SELECT 1 FROM axis_tenant_audit_events
+            WHERE tenant_id=NEW.tenant_id AND event_key=NEW.event_key) THEN
+  RETURN NULL;
+ END IF;
  NEW.sequence := v_sequence + 1;
  NEW.previous_hash := v_previous;
  v_material := NEW.tenant_id::text || '|' || NEW.sequence::text || '|' || NEW.previous_hash || '|' || COALESCE(NEW.actor_id::text,'') || '|' || NEW.request_id || '|' || NEW.correlation_id || '|' || NEW.event_type || '|' || NEW.event_payload::text || '|' || NEW.occurred_at::text;
