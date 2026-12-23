@@ -1,0 +1,76 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.foundational.universal-asset-identity",
+    "name": "AXIS Universal Asset Identity",
+    "version": "0.1.0",
+    "summary": "Structures mobility asset identity claims and aliases with namespace-aware provenance and collision detection.",
+    "description": "A read-only foundational Skill for recording caller-supplied asset identifiers without asserting authenticity, ownership, legal status or cross-registry verification.",
+    "domain": "cross_domain",
+    "category": "foundational-identity",
+    "tags": ["mobility", "asset-identity", "identifier", "provenance", "deduplication"]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab-ltd",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": { "$ref": "schemas/input.schema.json" },
+    "outputSchema": { "$ref": "schemas/output.schema.json" },
+    "events": ["asset.identity.structured", "asset.identity.needs_review", "asset.identity.rejected"]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python>=3.10",
+    "entrypoint": "src/identity.py",
+    "timeoutSeconds": 10,
+    "memoryMb": 128,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": { "maxAttempts": 1, "backoffSeconds": 0 },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": ["public", "internal", "confidential", "personal"],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Does not authenticate identifiers or source issuers.",
+      "Does not establish ownership, title, registration or asset authenticity.",
+      "Does not mint IDs, persist records or merge asset identities.",
+      "Domain-specific identifier formats and registries are not comprehensively validated."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Rights-Pending",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Rights and final licence review are pending.",
+      "Commercial use, redistribution and marketplace publication are not authorised."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "foundationalSkill": "FND-002",
+    "standard": "AXIS-USS-001-v1.0",
+    "packageTemplate": "AXIS-USPT-001-v1.0",
+    "implementationStatus": "source-added; execution and CI evidence pending"
+  }
+}
