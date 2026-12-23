@@ -1,0 +1,10 @@
+- id: AX-BAT-09-T01
+  purpose: Compare battery configuration against caller-supplied sourced requirements.
+- id: AX-BAT-09-T02
+  purpose: Detect mismatches and missing evidence without inferring compatibility.
+- id: AX-BAT-09-T03
+  purpose: Validate numeric comparisons and allowed operators.
+- id: AX-BAT-09-T04
+  purpose: Reject unsourced requirements, unknown fields and invalid ranges.
+- id: AX-BAT-09-T05
+  purpose: Never authorise installation; require human/OEM review.
