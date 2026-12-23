@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/fnd-001/output/v0.1.0",
+  "title": "FND-001 Mobility Data Interpretation Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "skill_id", "skill_version", "domain", "status", "record_count", "findings", "records", "limitations", "human_review_required", "verification_status"],
+  "properties": {
+    "request_id": { "type": "string" },
+    "skill_id": { "const": "axis.foundational.mobility-data-interpretation" },
+    "skill_version": { "const": "0.1.0" },
+    "domain": { "type": "string" },
+    "status": { "type": "string", "enum": ["completed", "partial", "needs_review", "rejected"] },
+    "record_count": { "type": "integer", "minimum": 0 },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "severity", "message", "record_ids", "evidence_references", "kind"],
+        "properties": {
+          "code": { "type": "string" },
+          "severity": { "type": "string", "enum": ["info", "warning", "error"] },
+          "message": { "type": "string" },
+          "record_ids": { "type": "array", "items": { "type": "string" } },
+          "evidence_references": { "type": "array", "items": { "type": "string" } },
+          "kind": { "type": "string", "enum": ["observation", "inference", "limitation"] }
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["record_id", "observed_at", "source_type", "source_reference", "fields"],
+        "properties": {
+          "record_id": { "type": "string" },
+          "observed_at": { "type": ["string", "null"] },
+          "source_type": { "type": "string" },
+          "source_reference": { "type": "string" },
+          "fields": { "type": "object" }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "human_review_required": { "type": "boolean" },
+    "verification_status": { "const": "not_independently_verified" }
+  }
+}
