@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/mobility-inspection-escalation-routing/output-0.1.0",
+  "title": "AXIS Inspection Concern Routing Output",
+  "description": "Workflow routing suggestions only. This output is not a risk rating, urgency decision, safety judgement, or notification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "routing_results", "human_review_required", "limitations"],
+  "properties": {
+    "request_id": {"type": "string"},
+    "routing_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["concern_id", "outcome", "source_reference", "human_confirmation_required"],
+        "properties": {
+          "concern_id": {"type": "string"},
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "route_suggestion_available",
+              "unrouted_human_review",
+              "missing_routing_context",
+              "ambiguous_concern",
+              "duplicate_route_candidates",
+              "human_review_required"
+            ]
+          },
+          "source_reference": {"type": "string"},
+          "matched_route_ids": {
+            "type": "array",
+            "items": {"type": "string"},
+            "uniqueItems": true
+          },
+          "destination_role_suggestion": {"type": "string"},
+          "queue_reference_suggestion": {"type": "string"},
+          "reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "human_confirmation_required": {"type": "boolean", "const": true}
+        }
+      }
+    },
+    "human_review_required": {"type": "boolean", "const": true},
+    "notifications_sent": {"type": "boolean", "const": false},
+    "dispatch_performed": {"type": "boolean", "const": false},
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+    }
+  }
+}
