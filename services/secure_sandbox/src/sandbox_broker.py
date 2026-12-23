@@ -116,7 +116,9 @@ class SecureSandboxBroker:
             "package_sha256":spec.package_sha256,"timeout_seconds":spec.timeout_seconds,
             "memory_mb":spec.memory_mb,"network_enabled":False}
         self.audit(event)
+        backend_invoked = False
         try:
+            backend_invoked = True
             raw = self.backend.run(spec)
             if not isinstance(raw, Mapping) or raw.get("status") not in {"succeeded","failed","timed_out"}:
                 raise SandboxRejected("backend returned invalid result envelope")
@@ -138,8 +140,14 @@ class SecureSandboxBroker:
                 "output_sha256":hashlib.sha256(output_bytes).hexdigest()})
             return result
         except Exception as exc:
-            self.jobs.complete(*job_key,result={"status":"failed","output":None},status="failed")
-            self.audit({**event,"event_type":"sandbox.execution.failed","error_type":type(exc).__name__})
+            # Once backend dispatch begins, its outcome may be uncertain. Keep
+            # the durable job non-terminal for backend reconciliation; never
+            # manufacture a failed terminal result from a timeout/cleanup error.
+            if not backend_invoked:
+                self.jobs.complete(*job_key,result={"status":"failed","output":None},status="failed")
+            self.audit({**event,"event_type":
+                "sandbox.execution.reconciliation_required" if backend_invoked
+                else "sandbox.execution.failed","error_type":type(exc).__name__})
             if isinstance(exc, SandboxRejected):
                 raise
-            raise SandboxRejected("isolated backend execution failed") from exc
+            raise SandboxRejected("isolated backend execution failed; reconciliation may be required") from exc
