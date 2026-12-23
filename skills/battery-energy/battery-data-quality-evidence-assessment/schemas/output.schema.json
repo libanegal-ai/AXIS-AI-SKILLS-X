@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Battery Data Quality Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "skill_id", "skill_version", "status", "asset_reference", "assessment", "findings", "evidence", "limitations"],
+  "properties": {
+    "request_id": {"type": "string"},
+    "skill_id": {"const": "axis.battery.data-quality-evidence-assessment"},
+    "skill_version": {"const": "0.1.0"},
+    "status": {"const": "completed"},
+    "asset_reference": {"type": "string"},
+    "assessment": {"type": "object"},
+    "findings": {"type": "array", "items": {"type": "object"}},
+    "evidence": {"type": "array", "items": {"type": "object"}},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}
