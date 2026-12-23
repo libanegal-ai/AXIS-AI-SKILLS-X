@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/fnd-001/input/v0.1.0",
+  "title": "FND-001 Mobility Data Interpretation Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "domain", "records"],
+  "properties": {
+    "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "domain": {
+      "type": "string",
+      "enum": ["road_electric_mobility", "aviation", "maritime", "railway", "heavy_equipment", "public_transport", "micromobility"]
+    },
+    "context": { "type": "string", "maxLength": 2000 },
+    "reference_time": { "type": "string", "format": "date-time" },
+    "stale_after_seconds": { "type": "integer", "minimum": 1, "maximum": 31536000 },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["record_id", "fields", "source"],
+        "properties": {
+          "record_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "observed_at": { "type": "string", "format": "date-time" },
+          "fields": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 100,
+            "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$" },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value"],
+              "properties": {
+                "value": {},
+                "unit": { "type": "string", "maxLength": 32 },
+                "description": { "type": "string", "maxLength": 500 }
+              }
+            }
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_type", "source_reference"],
+            "properties": {
+              "source_type": { "type": "string", "enum": ["user_report", "sensor_summary", "inspection_record", "maintenance_record", "manufacturer_record", "system_export", "other"] },
+              "source_reference": { "type": "string", "minLength": 1, "maxLength": 512 },
+              "declared_by": { "type": "string", "maxLength": 128 },
+              "declared_at": { "type": "string", "format": "date-time" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
