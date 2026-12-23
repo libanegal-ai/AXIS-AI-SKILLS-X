@@ -20,7 +20,7 @@ Supported listing metadata: per-call, subscription, one-time and enterprise quot
 The reference default is publisher 80%, platform 20% of distributable proceeds after tax and processor fees. It is configurable and not a signed promise or existing commercial agreement. Integer rounding remainder is allocated to platform. Actual commercial terms require owner approval and contractual definition.
 
 ## 6. Metering and ledger
-Usage IDs are idempotent per tenant. Replays return the existing record; conflicting replays are rejected. Host transaction must atomically write usage, revenue allocations and audit. Ledger is append-only; refunds and chargebacks require reversal entries, never destructive edits.
+Usage IDs are idempotent per tenant. Replays return the existing record; conflicting replays are rejected. Host transactions must atomically write listing plus audit, listing status plus audit, and usage plus revenue allocations plus audit. Ledger is append-only; refunds and chargebacks require reversal entries, never destructive edits.
 
 ## 7. Entitlements
 A host entitlement adapter gates use. SQL schema supports subscription, one-time, enterprise and trial entitlements. Subscription lifecycle, checkout, payment provider webhooks and entitlement issuance are not implemented in this reference release.
