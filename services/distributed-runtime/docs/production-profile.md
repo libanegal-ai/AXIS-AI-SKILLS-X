@@ -20,7 +20,7 @@ Inject short-lived credentials through a managed secret provider or workload ide
 
 ## Database
 
-Apply migrations with a dedicated migration owner. Application roles must be non-owner and NOBYPASSRLS. Set tenant/actor context transaction-locally from verified claims. Test RLS using actual app roles, pool reuse, missing tenant context, spoofed claims and cross-tenant joins. Configure encryption at rest, TLS, PITR backups, HA and restore drills.
+Apply migrations with a dedicated migration owner. Application roles must be non-owner and NOBYPASSRLS. Set tenant/actor context transaction-locally using the signed-context contract in identity migration 003. RLS helpers verify the HMAC against a protected key registry; never grant runtime SELECT on that registry. Test RLS using actual app roles, pool reuse, missing signatures, spoofed GUCs, expired/rotated keys and cross-tenant joins. Configure encryption at rest, TLS, PITR backups, HA and restore drills.
 
 ## Evidence
 
