@@ -1,0 +1,20 @@
+name: AXIS Secure Sandbox Broker Conformance
+on:
+  push:
+    branches: [main]
+    paths: ["services/secure_sandbox/**", ".github/workflows/secure-sandbox-conformance.yml"]
+  pull_request:
+    paths: ["services/secure_sandbox/**", ".github/workflows/secure-sandbox-conformance.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  secure-sandbox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run secure sandbox broker unit tests
+        run: PYTHONPATH=services/secure_sandbox/src python -m unittest discover -s services/secure_sandbox/tests -v
