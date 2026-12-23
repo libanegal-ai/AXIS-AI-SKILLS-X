@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "status": "specified",
   "owner_role": "AXIS domain product owner and designated automotive engineering reviewer",
-  "purpose": "Define a bounded, evidence-centred workspace for authorised road-vehicle identity, configuration, maintenance, inspection and lifecycle information. The package is advisory and does not control vehicle systems.",
+  "purpose": "Define a bounded, evidence-centred workspace for authorised road-vehicle identity, configuration, maintenance, road infrastructure camera operations, road-sign assets, parking facilities and lifecycle information. The package is advisory and does not control vehicle or traffic safety systems.",
   "scope": {
     "supported": [
       "Road-vehicle and component identity reference linking",
@@ -67,6 +67,42 @@
         "manufacturer_part_reference",
         "component_serial_reference",
         "operator_component_id"
+      ]
+    },
+    {
+      "asset_class_id": "roadside_camera",
+      "description": "An authorised roadside camera asset and its health, location, access and maintenance metadata.",
+      "identifier_profiles": [
+        "operator_camera_id",
+        "manufacturer_device_id",
+        "operator_asset_id"
+      ]
+    },
+    {
+      "asset_class_id": "road_sign",
+      "description": "A road-sign asset with road-authority reference, sign type, geospatial location and condition history.",
+      "identifier_profiles": [
+        "road_authority_sign_id",
+        "operator_asset_id",
+        "geospatial_asset_reference"
+      ]
+    },
+    {
+      "asset_class_id": "parking_facility",
+      "description": "A managed parking facility or site with zones, capacity, access and operator metadata.",
+      "identifier_profiles": [
+        "operator_facility_id",
+        "road_authority_site_id",
+        "geospatial_asset_reference"
+      ]
+    },
+    {
+      "asset_class_id": "parking_bay",
+      "description": "A managed parking bay or space within a facility, with restrictions and occupancy observations.",
+      "identifier_profiles": [
+        "operator_bay_id",
+        "facility_zone_bay_reference",
+        "geospatial_asset_reference"
       ]
     }
   ],
