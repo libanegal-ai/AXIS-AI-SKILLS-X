@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Battery Data Ingestion Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "skill_id", "skill_version", "status", "asset_reference", "source", "observations", "summary", "warnings", "limitations"],
+  "properties": {
+    "request_id": {"type": "string"},
+    "skill_id": {"const": "axis.battery.data-ingestion-normalisation"},
+    "skill_version": {"const": "0.1.0"},
+    "status": {"const": "completed"},
+    "asset_reference": {"type": "string"},
+    "source": {"type": "object"},
+    "observations": {"type": "array", "items": {"type": "object"}},
+    "summary": {
+      "type": "object",
+      "required": ["received", "normalised", "unsupported", "preserved_duplicates"],
+      "properties": {
+        "received": {"type": "integer", "minimum": 0},
+        "normalised": {"type": "integer", "minimum": 0},
+        "unsupported": {"type": "integer", "minimum": 0},
+        "preserved_duplicates": {"type": "integer", "minimum": 0}
+      }
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}
