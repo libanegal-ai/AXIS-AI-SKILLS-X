@@ -42,7 +42,7 @@ def authenticate_bearer_token(*, token: str, verifier: Callable[[str, tuple[str,
     if required("iss") != config.issuer: raise PolicyDenied("issuer mismatch")
     aud=claims.get("aud"); audiences=[aud] if isinstance(aud,str) else aud
     if not isinstance(audiences,(list,tuple)) or config.audience not in audiences: raise PolicyDenied("audience mismatch")
-    subject=required("sub"); tenant=required("requested_tenant") if "requested_tenant" in claims else requested_tenant_id
+    subject=required("sub"); tenant=requested_tenant_id
     if not isinstance(tenant,str) or not tenant.strip(): raise PolicyDenied("tenant required")
     if "exp" not in claims or "iat" not in claims: raise PolicyDenied("exp and iat required")
     current=int(time.time()) if now is None else int(now)
