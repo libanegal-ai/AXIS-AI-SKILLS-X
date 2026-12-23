@@ -1,0 +1,28 @@
+name: AXIS Payment Settlement and Payout Conformance
+
+on:
+  push:
+    paths:
+      - "services/payments/**"
+      - "docs/engineering/AXIS-PAYMENT-SUBSCRIPTION-SETTLEMENT-PAYOUT-v1.0.md"
+      - ".github/workflows/payment-settlement-conformance.yml"
+  pull_request:
+    paths:
+      - "services/payments/**"
+      - ".github/workflows/payment-settlement-conformance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  payment-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test payment webhooks, journal, subscriptions and publisher payout gates
+        working-directory: services/payments
+        run: python -m unittest discover -s tests -p "test_*.py" -v
