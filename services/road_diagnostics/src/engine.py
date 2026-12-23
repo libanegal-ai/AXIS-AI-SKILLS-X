@@ -52,6 +52,8 @@ class RoadVehicleDiagnosticEngine:
                observations: list[Mapping[str, Any]],
                rule_pack: Mapping[str, Any]) -> dict[str, Any]:
         tenant = _tenant(principal)
+        if getattr(principal.context, "tenant_id", None) != tenant or getattr(principal.context, "account_id", None) != str(principal.account_id):
+            raise DiagnosticError("authenticated principal context does not match principal identity")
         authorize(principal, AuthorizationRequest(
             action="road.diagnostics.run", resource_tenant_id=tenant,
             required_permission="road.diagnostics.run",
