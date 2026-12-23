@@ -19,6 +19,8 @@ on:
       - "services/secure-runtime/**"
       - "services/secure-e2e/**"
       - "services/identity/**"
+      - "services/developer-api/**"
+      - "sdk/python/**"
       - "tools/audit_foundational10.py"
       - ".github/workflows/foundational-conformance.yml"
   pull_request:
