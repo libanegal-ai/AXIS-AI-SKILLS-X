@@ -65,13 +65,16 @@ class PostgresQueueAdapter(PostgresTenantAdapter):
    cur.execute("""SELECT id,envelope_json FROM axis_execution_jobs
     WHERE tenant_id=%s AND ((status IN ('queued','retry_wait') AND available_at<=now())
       OR (status='leased' AND lease_expires_at<=now()))
-    ORDER BY available_at,created_at FOR UPDATE SKIP LOCKED LIMIT 1""",(self.tenant_id,))
+    ORDER BY available_at,created_at LIMIT 1 FOR UPDATE SKIP LOCKED""",(self.tenant_id,))
    row=cur.fetchone()
    if row is None: return None
    job_id,raw=row
    cur.execute("""UPDATE axis_execution_jobs SET status='leased',lease_owner=%s,
     lease_expires_at=now()+(%s * interval '1 second'),updated_at=now()
     WHERE tenant_id=%s AND id=%s""",(self.worker_id,visibility_timeout_seconds,self.tenant_id,job_id))
+   cur.execute("""INSERT INTO axis_execution_attempts(tenant_id,job_id,attempt,worker_id,outcome,started_at)
+    SELECT tenant_id,id,attempt,%s,'started',now() FROM axis_execution_jobs
+    WHERE tenant_id=%s AND id=%s""",(self.worker_id,self.tenant_id,job_id))
    data=raw if isinstance(raw,dict) else json.loads(raw)
    return ExecutionEnvelope(**data)
  def acknowledge(self,message_id:str)->None:
@@ -81,6 +84,9 @@ class PostgresQueueAdapter(PostgresTenantAdapter):
     WHERE tenant_id=%s AND message_id=%s AND status='leased' AND lease_owner=%s""",
     (self.tenant_id,message_id,self.worker_id))
    if cur.rowcount!=1: raise LeaseLost("worker lease no longer owns this message")
+   cur.execute("""INSERT INTO axis_execution_attempts(tenant_id,job_id,attempt,worker_id,outcome,finished_at)
+    SELECT tenant_id,id,attempt,%s,'completed',now() FROM axis_execution_jobs
+    WHERE tenant_id=%s AND message_id=%s""",(self.worker_id,self.tenant_id,message_id))
  def retry(self,message_id:str,*,delay_seconds:int,reason_code:str)->None:
   if isinstance(delay_seconds,bool) or not isinstance(delay_seconds,int) or not 1<=delay_seconds<=86400: raise ValueError("invalid retry delay")
   with self.transaction() as (_,cur):
@@ -93,6 +99,9 @@ class PostgresQueueAdapter(PostgresTenantAdapter):
    data["attempt"]=int(data["attempt"])+1; data["signature"]=""
    unsigned=ExecutionEnvelope(**data); signature=self.signer.sign(canonical_bytes(unsigned))
    data["signature"]=signature
+   cur.execute("""INSERT INTO axis_execution_attempts(tenant_id,job_id,attempt,worker_id,outcome,error_code,finished_at)
+    SELECT tenant_id,id,attempt,%s,'retry_scheduled',%s,now() FROM axis_execution_jobs
+    WHERE tenant_id=%s AND id=%s""",(self.worker_id,reason_code[:64],self.tenant_id,job_id))
    cur.execute("""UPDATE axis_execution_jobs SET status='retry_wait',attempt=%s,
     available_at=now()+(%s * interval '1 second'),lease_owner=NULL,lease_expires_at=NULL,
     envelope_json=%s::jsonb,signature=%s,updated_at=now()
@@ -108,6 +117,9 @@ class PostgresQueueAdapter(PostgresTenantAdapter):
    row=cur.fetchone()
    if row is None: raise LeaseLost("message not found or lease lost")
    job_id,payload_hash=row
+   cur.execute("""INSERT INTO axis_execution_attempts(tenant_id,job_id,attempt,worker_id,outcome,error_code,finished_at)
+    SELECT tenant_id,id,attempt,%s,'dead_lettered',%s,now() FROM axis_execution_jobs
+    WHERE tenant_id=%s AND id=%s""",(self.worker_id,reason_code[:64],self.tenant_id,job_id))
    cur.execute("""INSERT INTO axis_execution_dead_letters(tenant_id,job_id,reason_code,payload_sha256)
     VALUES (%s,%s,%s,%s)""",(self.tenant_id,job_id,reason_code,payload_hash))
    cur.execute("""UPDATE axis_execution_jobs SET status='dead_lettered',lease_owner=NULL,
