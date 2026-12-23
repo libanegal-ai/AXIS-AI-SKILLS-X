@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/fnd-003/output/v0.1.0",
+  "title": "FND-003 Mobility Context Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "skill_id", "skill_version", "domain", "status", "context_groups", "missing_categories", "findings", "human_review_required", "verification_status", "limitations"],
+  "properties": {
+    "request_id": { "type": "string" },
+    "skill_id": { "const": "axis.foundational.mobility-context-understanding" },
+    "skill_version": { "const": "0.1.0" },
+    "domain": { "type": "string" },
+    "status": { "type": "string", "enum": ["completed", "partial", "needs_review", "rejected"] },
+    "context_groups": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["key", "value", "source_reference", "assertion_status", "fact_status"],
+          "properties": {
+            "key": { "type": "string" },
+            "value": {},
+            "source_reference": { "type": "string" },
+            "assertion_status": { "type": "string" },
+            "fact_status": { "const": "supplied_assertion_not_independently_verified" },
+            "observed_at": { "type": ["string", "null"] },
+            "valid_until": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "missing_categories": { "type": "array", "items": { "type": "string" } },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "severity", "message", "category"],
+        "properties": {
+          "code": { "type": "string" },
+          "severity": { "type": "string", "enum": ["info", "warning", "error"] },
+          "message": { "type": "string" },
+          "category": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "human_review_required": { "type": "boolean" },
+    "verification_status": { "const": "not_independently_verified" },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}
