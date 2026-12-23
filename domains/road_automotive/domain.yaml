@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "domain_id": "road_automotive",
+  "name": "Road & Automotive Intelligence Workspace",
+  "version": "0.1.0",
+  "status": "specified",
+  "owner_role": "AXIS domain product owner and designated automotive engineering reviewer",
+  "purpose": "Define a bounded, evidence-centred workspace for authorised road-vehicle identity, configuration, maintenance, inspection and lifecycle information. The package is advisory and does not control vehicle systems.",
+  "scope": {
+    "supported": [
+      "Road-vehicle and component identity reference linking",
+      "Authorised maintenance and service evidence structuring",
+      "Inspection and warranty record organisation",
+      "Recall notice triage as an information workflow",
+      "Advisory fleet maintenance reporting",
+      "Read-only interpretation of authorised vehicle and charging data"
+    ],
+    "excluded": [
+      "Vehicle actuation or remote control",
+      "Braking, steering, propulsion, airbag or ADAS control",
+      "OEM safety-function replacement or modification",
+      "Statutory inspection or roadworthiness certification",
+      "Autonomous repair approval or return-to-service decisions",
+      "Unlicensed third-party datasets, code, technical publications or proprietary materials"
+    ]
+  },
+  "asset_classes": [
+    {
+      "asset_class_id": "passenger_vehicle",
+      "description": "Road passenger vehicles, including supported internal-combustion, hybrid and electric configurations.",
+      "identifier_profiles": ["manufacturer_vehicle_identifier", "registration_reference_if_authorised", "operator_asset_id"]
+    },
+    {
+      "asset_class_id": "light_commercial_vehicle",
+      "description": "Supported light commercial road vehicles and their tracked components.",
+      "identifier_profiles": ["manufacturer_vehicle_identifier", "operator_asset_id", "component_serial_reference"]
+    },
+    {
+      "asset_class_id": "heavy_road_vehicle",
+      "description": "Supported heavy road vehicles and fleet assets, subject to configuration-specific data and review.",
+      "identifier_profiles": ["manufacturer_vehicle_identifier", "operator_asset_id", "component_serial_reference"]
+    },
+    {
+      "asset_class_id": "road_vehicle_component",
+      "description": "A tracked vehicle component with a source-attributed identifier and installation context.",
+      "identifier_profiles": ["manufacturer_part_reference", "component_serial_reference", "operator_component_id"]
+    }
+  ],
+  "ontology_refs": [
+    {"ref": "domains/road_automotive/ontology/README.md", "version": "0.1.0", "description": "Initial domain vocabulary and identity relationships"}
+  ],
+  "data_schema_refs": [
+    {"ref": "domains/road_automotive/schemas/vehicle-asset.schema.json", "version": "0.1.0", "description": "Proposed road vehicle asset record contract"}
+  ],
+  "skill_refs": [],
+  "workflow_refs": [
+    {"ref": "domains/road_automotive/workflows/maintenance-evidence-triage.yaml", "version": "0.1.0", "description": "Human-reviewed maintenance evidence triage workflow"}
+  ],
+  "integration_refs": [
+    {
+      "integration_id": "authorised_vehicle_data_adapter",
+      "system_owner_role": "Vehicle manufacturer, fleet operator or other authorised data-system owner",
+      "interface_ref": "domains/road_automotive/integrations/README.md",
+      "permission_status": "unknown",
+      "permission_evidence_ref": null,
+      "status": "proposed"
+    }
+  ],
+  "regulatory_profiles": [
+    {
+      "jurisdiction": "Not specified — jurisdictional assessment required",
+      "applicability_status": "undetermined",
+      "review_status": "not_assessed",
+      "source_refs": [],
+      "review_evidence_ref": null
+    }
+  ],
+  "safety_profile": {
+    "hazard_register_ref": "domains/road_automotive/safety/hazard-register.yaml",
+    "prohibited_actions_ref": "domains/road_automotive/safety/prohibited-actions.yaml",
+    "human_review_required": true,
+    "safety_approval_status": "not_assessed"
+  },
+  "rights_profile": {
+    "third_party_materials_present": false,
+    "rights_status": "no_third_party_materials",
+    "rights_register_ref": "domains/road_automotive/rights/data-and-software-rights.yaml"
+  },
+  "acceptance": {
+    "criteria_refs": [
+      "domains/road_automotive/tests/acceptance/acceptance-criteria.yaml"
+    ],
+    "test_status": "not_run",
+    "test_run_refs": [],
+    "validation_status": "not_validated",
+    "reviewer_role": null,
+    "review_evidence_ref": null
+  },
+  "battery_energy_relationship": {
+    "applicable": true,
+    "applicability_basis": "Battery & Energy capabilities may be used for supported EV, hybrid, charging and stationary-energy contexts only when asset configuration, chemistry, data authority and use-case limits are explicit.",
+    "skill_refs": []
+  }
+}
