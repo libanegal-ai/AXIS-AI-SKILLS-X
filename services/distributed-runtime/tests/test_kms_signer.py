@@ -23,11 +23,13 @@ class KmsSignerTests(unittest.TestCase):
   sig=self.signer.sign(b"payload"); self.assertFalse(self.signer.verify(b"changed",sig))
  def test_unknown_key_fails_closed(self):
   sig=self.signer.sign(b"payload"); parts=sig.split(":",2)
-  self.assertFalse(self.signer.verify(b"payload",parts[0]+":unknown:"+parts[2]))
+  unknown=base64.urlsafe_b64encode(b"unknown").decode().rstrip("=")
+  self.assertFalse(self.signer.verify(b"payload",parts[0]+":"+unknown+":"+parts[2]))
  def test_retained_key_rotation(self):
   old="arn:aws:kms:region:acct:key/old"
   raw=hmac.new(old.encode(),hashlib.sha256(b"payload").digest(),hashlib.sha256).digest()
-  sig="axis-kms-v1:"+old+":"+base64.urlsafe_b64encode(raw).decode().rstrip("=")
+  old_token=base64.urlsafe_b64encode(old.encode()).decode().rstrip("=")
+  sig="axis-kms-v1:"+old_token+":"+base64.urlsafe_b64encode(raw).decode().rstrip("=")
   rotated=KmsEnvelopeSigner(self.kms,key_id="new",verify_keys={old:old})
   self.assertTrue(rotated.verify(b"payload",sig)); self.assertEqual(rotated.active_key_id,"new")
  def test_malformed_signature_fails_closed(self): self.assertFalse(self.signer.verify(b"x","bad"))
