@@ -27,6 +27,8 @@ This implementation organises evidence against a maintained, versioned obligatio
 - GHG Protocol Product Life Cycle Accounting and Reporting Standard.
 - OECD Due Diligence Guidance for Responsible Supply Chains of Minerals from Conflict-Affected and High-Risk Areas.
 - ISO 14067 reference: https://www.iso.org/standard/71206.html
+- GHG Protocol Product Standard: https://ghgprotocol.org/product-standard
+- OECD Minerals Due Diligence Guidance: https://www.oecd.org/en/publications/oecd-due-diligence-guidance-for-responsible-supply-chains-of-minerals-from-conflict-affected-and-high-risk-areas_9789264252479-en.html
 
 There is no single global battery law. Other destination markets require their own legal register, official source, territory, battery category and effective dates. Standards are references, not automatically mandatory legislation; legal incorporation and contract requirements must be checked.
 
