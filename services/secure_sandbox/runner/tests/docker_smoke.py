@@ -13,8 +13,6 @@ def run(*args,**kwargs):
 def main():
     package=make_package()
     payload=b'{"value":"runner-smoke-ok"}'
-    open("/tmp/axis-package.zip","wb").write(package)
-    open("/tmp/axis-input.json","wb").write(payload)
     cid=run("docker","create","--entrypoint","/bin/sleep","--network","none","--read-only",
         "--user","10001:10001","--cap-drop","ALL","--security-opt","no-new-privileges:true",
         "--pids-limit","128","--memory","256m","--cpus","1",
@@ -22,8 +20,8 @@ def main():
         "axis-skill-runner:ci","60",stdout=subprocess.PIPE,text=True).stdout.strip()
     try:
         run("docker","start",cid,stdout=subprocess.PIPE)
-        run("docker","cp","/tmp/axis-package.zip",cid+":/workspace/package.zip")
-        run("docker","cp","/tmp/axis-input.json",cid+":/workspace/input.json")
+        run("docker","exec","-i",cid,"/bin/sh","-c","cat > /workspace/package.zip",input=package)
+        run("docker","exec","-i",cid,"/bin/sh","-c","cat > /workspace/input.json",input=payload)
         logs=run("docker","exec",cid,"/axis/runner","--package","/workspace/package.zip",
             "--input","/workspace/input.json","--skill-id","axis.smoke","--skill-version","0.1.0",
             "--package-sha256",hashlib.sha256(package).hexdigest(),
