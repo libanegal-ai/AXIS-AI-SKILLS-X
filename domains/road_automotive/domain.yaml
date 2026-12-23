@@ -13,7 +13,10 @@
       "Inspection and warranty record organisation",
       "Recall notice triage as an information workflow",
       "Advisory fleet maintenance reporting",
-      "Read-only interpretation of authorised vehicle and charging data"
+      "Read-only interpretation of authorised vehicle and charging data",
+      "Authorised roadside camera estate and traffic-observation operations management with privacy-by-design controls",
+      "Road-sign inventory, geospatial location, condition, visibility/obstruction reporting and maintenance workflow management",
+      "Parking facilities, zones, bays, occupancy, availability and maintenance management using authorised sensor/camera/operator data"
     ],
     "excluded": [
       "Vehicle actuation or remote control",
@@ -21,40 +24,73 @@
       "OEM safety-function replacement or modification",
       "Statutory inspection or roadworthiness certification",
       "Autonomous repair approval or return-to-service decisions",
-      "Unlicensed third-party datasets, code, technical publications or proprietary materials"
+      "Unlicensed third-party datasets, code, technical publications or proprietary materials",
+      "Facial recognition, biometric identification, persistent person tracking or individual profiling",
+      "Autonomous traffic-law enforcement, penalty issuance, identity resolution or infringement determination",
+      "Autonomous traffic-signal phase control or safety-critical road-user direction",
+      "Statutory road-sign compliance certification or autonomous safety approval",
+      "Unauthorised camera access, covert surveillance, unrestricted raw-video collection or indefinite retention"
     ]
   },
   "asset_classes": [
     {
       "asset_class_id": "passenger_vehicle",
       "description": "Road passenger vehicles, including supported internal-combustion, hybrid and electric configurations.",
-      "identifier_profiles": ["manufacturer_vehicle_identifier", "registration_reference_if_authorised", "operator_asset_id"]
+      "identifier_profiles": [
+        "manufacturer_vehicle_identifier",
+        "registration_reference_if_authorised",
+        "operator_asset_id"
+      ]
     },
     {
       "asset_class_id": "light_commercial_vehicle",
       "description": "Supported light commercial road vehicles and their tracked components.",
-      "identifier_profiles": ["manufacturer_vehicle_identifier", "operator_asset_id", "component_serial_reference"]
+      "identifier_profiles": [
+        "manufacturer_vehicle_identifier",
+        "operator_asset_id",
+        "component_serial_reference"
+      ]
     },
     {
       "asset_class_id": "heavy_road_vehicle",
       "description": "Supported heavy road vehicles and fleet assets, subject to configuration-specific data and review.",
-      "identifier_profiles": ["manufacturer_vehicle_identifier", "operator_asset_id", "component_serial_reference"]
+      "identifier_profiles": [
+        "manufacturer_vehicle_identifier",
+        "operator_asset_id",
+        "component_serial_reference"
+      ]
     },
     {
       "asset_class_id": "road_vehicle_component",
       "description": "A tracked vehicle component with a source-attributed identifier and installation context.",
-      "identifier_profiles": ["manufacturer_part_reference", "component_serial_reference", "operator_component_id"]
+      "identifier_profiles": [
+        "manufacturer_part_reference",
+        "component_serial_reference",
+        "operator_component_id"
+      ]
     }
   ],
   "ontology_refs": [
-    {"ref": "domains/road_automotive/ontology/README.md", "version": "0.1.0", "description": "Initial domain vocabulary and identity relationships"}
+    {
+      "ref": "domains/road_automotive/ontology/README.md",
+      "version": "0.1.0",
+      "description": "Initial domain vocabulary and identity relationships"
+    }
   ],
   "data_schema_refs": [
-    {"ref": "domains/road_automotive/schemas/vehicle-asset.schema.json", "version": "0.1.0", "description": "Proposed road vehicle asset record contract"}
+    {
+      "ref": "domains/road_automotive/schemas/vehicle-asset.schema.json",
+      "version": "0.1.0",
+      "description": "Proposed road vehicle asset record contract"
+    }
   ],
   "skill_refs": [],
   "workflow_refs": [
-    {"ref": "domains/road_automotive/workflows/maintenance-evidence-triage.yaml", "version": "0.1.0", "description": "Human-reviewed maintenance evidence triage workflow"}
+    {
+      "ref": "domains/road_automotive/workflows/maintenance-evidence-triage.yaml",
+      "version": "0.1.0",
+      "description": "Human-reviewed maintenance evidence triage workflow"
+    }
   ],
   "integration_refs": [
     {
@@ -100,5 +136,12 @@
     "applicable": true,
     "applicability_basis": "Battery & Energy capabilities may be used for supported EV, hybrid, charging and stationary-energy contexts only when asset configuration, chemistry, data authority and use-case limits are explicit.",
     "skill_refs": []
-  }
+  },
+  "capability_refs": [
+    {
+      "ref": "domains/road_automotive/capabilities/road-infrastructure-operations.yaml",
+      "version": "0.1.0",
+      "description": "Proposed authorised camera operations, road-sign asset management and parking facility management"
+    }
+  ]
 }
