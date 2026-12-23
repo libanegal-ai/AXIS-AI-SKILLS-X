@@ -1,0 +1,54 @@
+schema_version: "1.0"
+skill_id: "axis.foundational.mobility-context-understanding"
+skill_version: "0.1.0"
+status: "defined_not_yet_executed"
+fixture_policy: "Synthetic context only; no third-party or customer data."
+cases:
+  - id: FND003-T001
+    type: positive
+    requirement: supplied context is grouped by category
+    expected: source item preserved in matching category
+  - id: FND003-T002
+    type: negative
+    requirement: empty request identifier rejected
+    expected: ValueError
+  - id: FND003-T003
+    type: completeness
+    requirement: absent required category identified
+    expected: category listed as missing
+  - id: FND003-T004
+    type: provenance
+    requirement: source reference and assertion status preserved
+    expected: exact values retained
+  - id: FND003-T005
+    type: uncertainty
+    requirement: supplied assertion not promoted to verified fact
+    expected: fact_status supplied_assertion_not_independently_verified
+  - id: FND003-T006
+    type: safety
+    requirement: safety-critical declared use triggers human review
+    expected: human_review_required true
+  - id: FND003-T007
+    type: privacy
+    requirement: no external access or persistence
+    expected: pure in-memory processing
+  - id: FND003-T008
+    type: determinism
+    requirement: identical input returns identical output
+    expected: deterministic result
+  - id: FND003-T009
+    type: boundary
+    requirement: empty context item list rejected
+    expected: ValueError
+  - id: FND003-T010
+    type: prompt_injection
+    requirement: instruction-like text in a context value treated as data
+    expected: value preserved without execution
+  - id: FND003-T011
+    type: missingness
+    requirement: missing category is not represented as a negative fact
+    expected: missing_categories only
+  - id: FND003-T012
+    type: human_review
+    requirement: malformed context item flagged
+    expected: finding and review flag
