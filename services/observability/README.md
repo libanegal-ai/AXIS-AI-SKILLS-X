@@ -1,0 +1,1 @@
+AXIS observability reference package: dependency-free counters, duration observations, Prometheus text exposition and W3C traceparent helpers. This is not a deployed backend or full OpenTelemetry SDK. Do not use tenant, actor, request, VIN, email or payload values as metric labels.
