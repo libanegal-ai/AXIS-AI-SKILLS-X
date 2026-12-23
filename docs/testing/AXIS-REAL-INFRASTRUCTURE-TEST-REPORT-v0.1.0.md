@@ -80,3 +80,13 @@ No physical equipment or external production environment was attached to these t
 4. Record each hardware make/model, firmware, calibration state, test fixture, operator, test data provenance, expected result, observed result and safety approval.
 5. Obtain independent security and domain-specific safety reviews before any production deployment.
 
+
+## Rights-aware test boundary
+
+The repository metadata currently reports no recognised repository-level licence. Public visibility alone does not grant permission to reuse or commercially exploit unlicensed code; see GitHub's licensing guidance and the no-licence explanation: https://choosealicense.com/no-permission/.
+
+The individual Skill package `LICENSE` files in the Battery, Foundational and Road catalogues are rights-status notices, not open-source licences. They explicitly withhold permission for copying, modification, redistribution, marketplace publication, commercial exploitation or production deployment unless the relevant rights holder provides written permission. Those Skill packages were therefore excluded from execution, packaging, adaptation and commercial-use tests in this verification.
+
+Testing in this report is limited to AXIS service implementation and migration files maintained in this repository, with synthetic fixtures and no third-party datasets, OEM documents, vehicle records or external proprietary code. This is internal engineering evaluation only; it is not a legal opinion or a determination of ownership. The documented pg8000 BSD-3-Clause and nats-py Apache-2.0 notices permit use subject to their conditions, but those dependencies were not needed for the PostgreSQL migration/RLS test workflows described above.
+
+Before using any Skill package beyond the rights already documented, obtain and record written permission from the relevant rights holder. Keep attribution, notices, share-alike and other licence obligations with the material where applicable.
