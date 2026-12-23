@@ -1,0 +1,25 @@
+name: AXIS Live Finance Integration Conformance
+on:
+  push:
+    paths:
+      - "services/finance_integration/**"
+      - "services/finance_api/**"
+      - ".github/workflows/live-finance-integration-conformance.yml"
+  pull_request:
+    paths:
+      - "services/finance_integration/**"
+      - ".github/workflows/live-finance-integration-conformance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration-contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test HTTP and PostgreSQL integration contracts
+        working-directory: services/finance_integration
+        run: python -m unittest discover -s tests -p "test_*.py" -v
