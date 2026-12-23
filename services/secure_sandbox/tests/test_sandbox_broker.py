@@ -44,6 +44,13 @@ class BrokerTests(unittest.TestCase):
     def test_cleanup_must_be_confirmed(self):
         self.backend.result["cleanup_confirmed"]=False
         with self.assertRaisesRegex(SandboxRejected,"cleanup"): self.broker.execute(**self.request)
+    def test_unconfirmed_cleanup_remains_non_terminal_for_reconciliation(self):
+        self.backend.result["cleanup_confirmed"]=False
+        with self.assertRaises(SandboxRejected):
+            self.broker.execute(**self.request)
+        job=self.jobs.items[(TENANT,"request-0001")]
+        self.assertEqual(job["status"],"running")
+        self.assertEqual(self.events[-1]["event_type"],"sandbox.execution.reconciliation_required")
     def test_isolation_profile_required(self):
         self.backend.result["isolation_profile"]="process"
         with self.assertRaisesRegex(SandboxRejected,"isolation profile"): self.broker.execute(**self.request)
