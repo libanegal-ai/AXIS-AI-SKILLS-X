@@ -30,6 +30,10 @@ class Cursor:
             self.conn.outbox.append(params)
         elif q.startswith("INSERT INTO axis_sandbox_backend_executions"):
             self.one=("record-id",)
+        elif q.startswith("UPDATE axis_sandbox_backend_executions SET status"):
+            self.one=("record-id",)
+        elif q.startswith("SELECT backend_record_id::text,backend_execution_id,status"):
+            self.one=("record-id","docker-exec","succeeded",SPEC,{"result":1},"d"*64,True)
         elif q.startswith("WITH candidates AS"):
             payload={"job_id":"33333333-3333-4333-8333-333333333333"}
             self.all=[("outbox-id","33333333-3333-4333-8333-333333333333",payload,1)]
@@ -97,6 +101,28 @@ class ExecutionControllerTests(unittest.TestCase):
             job_id=result["job_id"],backend_execution_id="docker-job-123",
             execution_spec_sha256=result["execution_spec_sha256"])
         self.assertEqual(self.events[-1]["event_type"],"sandbox.backend.accepted")
+    def test_terminal_backend_result_is_persisted_with_digest(self):
+        result=self.reserve()
+        self.store.record_backend_acceptance(tenant_id=TENANT,actor_id=ACTOR,
+            job_id=result["job_id"],backend_execution_id="docker-exec",
+            execution_spec_sha256=result["execution_spec_sha256"])
+        self.store.record_backend_result(tenant_id=TENANT,actor_id=ACTOR,
+            job_id=result["job_id"],backend_execution_id="docker-exec",
+            execution_spec_sha256=result["execution_spec_sha256"],
+            status="succeeded",output={"answer":42},cleanup_confirmed=True)
+        sql=[q for q,_ in self.conn.calls if q.startswith("UPDATE axis_sandbox_backend_executions")]
+        self.assertTrue(sql)
+        self.assertEqual(self.events[-1]["event_type"],"sandbox.backend.result_recorded")
+    def test_terminal_result_requires_cleanup_confirmation(self):
+        result=self.reserve()
+        self.store.record_backend_acceptance(tenant_id=TENANT,actor_id=ACTOR,
+            job_id=result["job_id"],backend_execution_id="docker-exec",
+            execution_spec_sha256=result["execution_spec_sha256"])
+        with self.assertRaises(ExecutionControllerStoreError):
+            self.store.record_backend_result(tenant_id=TENANT,actor_id=ACTOR,
+                job_id=result["job_id"],backend_execution_id="docker-exec",
+                execution_spec_sha256=result["execution_spec_sha256"],
+                status="succeeded",output={"answer":42},cleanup_confirmed=False)
     def test_bad_input_digest_is_rejected(self):
         with self.assertRaises(ExecutionControllerStoreError):
             self.store.reserve_and_enqueue(tenant_id=TENANT,actor_id=ACTOR,
