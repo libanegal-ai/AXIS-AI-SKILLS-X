@@ -3,6 +3,7 @@ from pathlib import Path
 MIG=Path(__file__).resolve().parents[1]/"migrations"
 SQL=(MIG/"001_execution_queue.sql").read_text()
 LIVE=(MIG/"002_postgres-live-adapter.sql").read_text()
+CONTEXT=(Path(__file__).resolve().parents[3]/"services"/"identity"/"migrations"/"003_signed_tenant_context.sql").read_text()
 class ExecutionMigrationContractTests(unittest.TestCase):
  def test_job_idempotency_is_tenant_scoped(self):
   self.assertIn("UNIQUE (tenant_id,idempotency_key)",SQL)
@@ -31,4 +32,14 @@ class ExecutionMigrationContractTests(unittest.TestCase):
   self.assertIn("axis_execution_dead_letters_tenant_job_fk",LIVE)
  def test_retry_attempt_evidence_has_outcome_uniqueness(self):
   self.assertIn("axis_execution_attempts_tenant_job_attempt_outcome_uq",LIVE)
+ def test_signed_context_key_registry_is_not_public(self):
+  self.assertIn("axis_context_signing_keys",CONTEXT)
+  self.assertIn("REVOKE ALL ON axis_context_signing_keys FROM PUBLIC",CONTEXT)
+ def test_unsigned_context_fails_closed(self):
+  self.assertIn("axis_context_is_valid()",CONTEXT)
+  self.assertIn("RETURN FALSE",CONTEXT)
+  self.assertIn("IF NOT axis_context_is_valid() THEN RETURN NULL",CONTEXT)
+ def test_rls_context_signature_uses_hmac(self):
+  self.assertIn("hmac(convert_to(v_material,'UTF8'),v_secret,'sha256')",CONTEXT)
+  self.assertIn("axis.context_signature",CONTEXT)
 if __name__=="__main__": unittest.main()
