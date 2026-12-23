@@ -37,6 +37,9 @@ class DockerBackendTests(unittest.TestCase):
         self.assertTrue(kw["network_disabled"]); self.assertTrue(kw["read_only"])
         self.assertFalse(kw["privileged"]); self.assertEqual(kw["cap_drop"],["ALL"])
         self.assertEqual(kw["user"],"10001:10001"); self.assertEqual(kw["environment"],{})
+        self.assertIn("--skill-id",kw["command"])
+        self.assertIn("--package-sha256",kw["command"])
+        self.assertIn("--input-sha256",kw["command"])
         self.assertTrue(self.c.removed)
     def test_requires_digest_pinned_image(self):
         with self.assertRaises(ValueError):
