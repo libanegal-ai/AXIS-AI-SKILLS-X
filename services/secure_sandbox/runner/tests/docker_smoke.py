@@ -6,7 +6,7 @@ def make_package():
     b=io.BytesIO()
     with zipfile.ZipFile(b,"w",zipfile.ZIP_DEFLATED) as z:
         z.writestr("manifest.json",json.dumps(manifest))
-        z.writestr("skill.py","def run(input_data):\\n    return {'received': input_data.get('value')}\\n")
+        z.writestr("skill.py","def run(input_data):\n    return {'received': input_data.get('value')}\n")
     return b.getvalue()
 def run(*args,**kwargs):
     return subprocess.run(args,check=True,**kwargs)
