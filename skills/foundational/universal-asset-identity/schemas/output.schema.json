@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/fnd-002/output/v0.1.0",
+  "title": "FND-002 Universal Asset Identity Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "skill_id", "skill_version", "domain", "status", "asset_count", "identities", "findings", "human_review_required", "verification_status", "limitations"],
+  "properties": {
+    "request_id": { "type": "string" },
+    "skill_id": { "const": "axis.foundational.universal-asset-identity" },
+    "skill_version": { "const": "0.1.0" },
+    "domain": { "type": "string" },
+    "status": { "type": "string", "enum": ["completed", "partial", "needs_review", "rejected"] },
+    "asset_count": { "type": "integer", "minimum": 0 },
+    "identities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["axis_asset_id", "asset_type", "manufacturer", "model", "identifiers", "source"],
+        "properties": {
+          "axis_asset_id": { "type": "string" },
+          "asset_type": { "type": ["string", "null"] },
+          "manufacturer": { "type": ["string", "null"] },
+          "model": { "type": ["string", "null"] },
+          "identifiers": { "type": "array", "items": { "type": "object" } },
+          "source": { "type": "object" }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "severity", "message", "asset_ids", "evidence_references", "kind"],
+        "properties": {
+          "code": { "type": "string" },
+          "severity": { "type": "string", "enum": ["info", "warning", "error"] },
+          "message": { "type": "string" },
+          "asset_ids": { "type": "array", "items": { "type": "string" } },
+          "evidence_references": { "type": "array", "items": { "type": "string" } },
+          "kind": { "type": "string", "enum": ["observation", "limitation"] }
+        }
+      }
+    },
+    "human_review_required": { "type": "boolean" },
+    "verification_status": { "const": "not_independently_verified" },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}
