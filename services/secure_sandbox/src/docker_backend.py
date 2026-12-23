@@ -102,8 +102,9 @@ class DockerSandboxBackend:
                 try: container.wait(timeout=10)
                 except Exception: pass
                 status="timed_out"
+                cleanup=self._remove(container)
                 return {"status":status,"execution_id":execution_id,"output":None,
-                    "cleanup_confirmed":self._remove(container),"isolation_profile":"container_or_vm"}
+                    "cleanup_confirmed":cleanup,"isolation_profile":"container_or_vm"}
             exit_code=wait_result.get("StatusCode") if isinstance(wait_result,Mapping) else None
             logs=container.logs(stdout=True,stderr=False)
             if not isinstance(logs,(bytes,bytearray)) or len(logs)>self.max_output_bytes:
