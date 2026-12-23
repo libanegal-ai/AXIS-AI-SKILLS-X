@@ -27,17 +27,26 @@ DROP POLICY IF EXISTS axis_membership_roles_tenant_scope ON axis_membership_role
 CREATE POLICY axis_membership_roles_tenant_scope ON axis_membership_roles USING (EXISTS (SELECT 1 FROM axis_tenant_memberships m WHERE m.id = membership_id AND m.tenant_id = axis_current_tenant_id())) WITH CHECK (EXISTS (SELECT 1 FROM axis_tenant_memberships m WHERE m.id = membership_id AND m.tenant_id = axis_current_tenant_id()));
 
 ALTER TABLE axis_sessions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE axis_sessions FORCE ROW LEVEL SECURITY;
+-- Deliberately not FORCE: trusted SECURITY DEFINER identity functions must retain
+-- account-wide recovery/audit semantics. The application role remains subject to RLS.
+-- Keep table ownership and SECURITY DEFINER grants tightly restricted.
+
 DROP POLICY IF EXISTS axis_sessions_actor_tenant_scope ON axis_sessions;
 CREATE POLICY axis_sessions_actor_tenant_scope ON axis_sessions USING (account_id = axis_current_actor_id() AND (tenant_id IS NULL OR tenant_id = axis_current_tenant_id())) WITH CHECK (account_id = axis_current_actor_id() AND (tenant_id IS NULL OR tenant_id = axis_current_tenant_id()));
 
 ALTER TABLE axis_password_reset_events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE axis_password_reset_events FORCE ROW LEVEL SECURITY;
+-- Deliberately not FORCE: trusted SECURITY DEFINER identity functions must retain
+-- account-wide recovery/audit semantics. The application role remains subject to RLS.
+-- Keep table ownership and SECURITY DEFINER grants tightly restricted.
+
 DROP POLICY IF EXISTS axis_password_reset_actor_scope ON axis_password_reset_events;
 CREATE POLICY axis_password_reset_actor_scope ON axis_password_reset_events USING (account_id = axis_current_actor_id()) WITH CHECK (account_id = axis_current_actor_id());
 
 ALTER TABLE axis_identity_audit_events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE axis_identity_audit_events FORCE ROW LEVEL SECURITY;
+-- Deliberately not FORCE: trusted SECURITY DEFINER identity functions must retain
+-- account-wide recovery/audit semantics. The application role remains subject to RLS.
+-- Keep table ownership and SECURITY DEFINER grants tightly restricted.
+
 DROP POLICY IF EXISTS axis_identity_audit_tenant_actor_scope ON axis_identity_audit_events;
 CREATE POLICY axis_identity_audit_tenant_actor_scope ON axis_identity_audit_events USING ((tenant_id IS NOT NULL AND tenant_id = axis_current_tenant_id()) OR (tenant_id IS NULL AND actor_account_id = axis_current_actor_id())) WITH CHECK ((tenant_id IS NOT NULL AND tenant_id = axis_current_tenant_id()) OR (tenant_id IS NULL AND actor_account_id = axis_current_actor_id()));
 
