@@ -66,6 +66,7 @@ def screen(p):
     if any(j=="OTHER" for j in js): flags.append("other_market_requires_country_specific_legal_register")
     if not results: flags.append("no_matching_obligations_in_supplied_register")
     if not p["legal_register"]: flags.append("legal_register_missing")
+    if "carbon_data" in p and not isinstance(p["carbon_data"],dict): raise ValueError("carbon_data must be object")
     if p.get("carbon_data"):
         c=p["carbon_data"]
         if not isinstance(c,dict): raise ValueError("carbon_data must be object")
