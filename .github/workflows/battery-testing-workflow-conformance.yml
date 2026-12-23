@@ -1,0 +1,28 @@
+name: Battery testing workflow conformance
+on:
+  push:
+    paths:
+      - 'skills/battery-energy/battery-testing-workflow-evidence-management/**'
+      - '.github/workflows/battery-testing-workflow-conformance.yml'
+  pull_request:
+    paths:
+      - 'skills/battery-energy/battery-testing-workflow-evidence-management/**'
+      - '.github/workflows/battery-testing-workflow-conformance.yml'
+  workflow_dispatch:
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSON
+        run: |
+          python -m json.tool skills/battery-energy/battery-testing-workflow-evidence-management/manifest.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-testing-workflow-evidence-management/schemas/input.schema.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-testing-workflow-evidence-management/schemas/output.schema.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-testing-workflow-evidence-management/examples/synthetic-example.json >/dev/null
+      - name: Run unit tests
+        working-directory: skills/battery-energy/battery-testing-workflow-evidence-management
+        run: python -m unittest discover -s tests -v
