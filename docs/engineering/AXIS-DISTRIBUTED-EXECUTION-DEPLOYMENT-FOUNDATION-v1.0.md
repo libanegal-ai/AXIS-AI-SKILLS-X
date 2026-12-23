@@ -59,3 +59,14 @@ Kubernetes templates under `deploy/kubernetes/` specify non-root execution, read
 9. Clear Skill commercial permissions and lifecycle release gates.
 
 No broker, database, KMS, container cluster, CNI, production image, deployment or external integration is claimed as live. Passing CI tests validate only the reference code and static contracts.
+
+
+## 9. Automated validation evidence
+
+GitHub Actions run `51238703172` completed successfully at commit `c83c91f797dc0639486c0d82afb74b75cefa8005` with **17/17 jobs successful** across the full AXIS Foundational 10 conformance workflow.
+
+The dedicated distributed-runtime job executed **25 tests**: 18 dispatcher/envelope/worker behavioural tests and 7 static PostgreSQL migration contract tests. Coverage includes policy denial before enqueue, transactional outbox adapter contract, TTL boundaries, envelope tampering/signature/expiry, tenant-bound idempotency, duplicate delivery, audit-before-ack, retry and DLQ paths, and RLS/append-only migration clauses.
+
+Run: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51238703172
+
+These tests use in-memory test doubles and static SQL inspection. They do not execute PostgreSQL migration, connect to a broker, prove transactional outbox atomicity, establish live tenant isolation, run a container sandbox or deploy a worker cluster.
