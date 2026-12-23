@@ -97,6 +97,12 @@ class PostgresAdapterIntegrationTests(unittest.TestCase):
    cur.execute("SELECT count(*),min(sequence),max(sequence) FROM axis_tenant_audit_events WHERE tenant_id=%s AND request_id=%s",(self.tenant_a,request))
    count,lo,hi=cur.fetchone()
    self.assertEqual(count,1); self.assertEqual(lo,hi)
+   cur.execute("""SELECT h.last_sequence,h.last_hash,e.event_hash
+    FROM axis_tenant_audit_heads h JOIN axis_tenant_audit_events e
+      ON e.tenant_id=h.tenant_id AND e.sequence=h.last_sequence
+    WHERE h.tenant_id=%s""",(self.tenant_a,))
+   head_sequence,head_hash,event_hash=cur.fetchone()
+   self.assertEqual(head_sequence,hi); self.assertEqual(head_hash,event_hash)
  def test_retry_re_signs_envelope_and_increments_attempt(self):
   env=self.envelope()
   self.queue_a.publish_with_outbox(env,{"event_type":"execution.requested","message_id":env.message_id})
