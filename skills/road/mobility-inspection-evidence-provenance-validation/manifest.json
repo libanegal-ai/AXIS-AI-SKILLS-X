@@ -1,0 +1,82 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.mobility.inspection-evidence-provenance-validation",
+    "name": "AXIS Mobility Inspection Evidence & Provenance Validation",
+    "version": "0.1.0",
+    "summary": "Checks the presence, format and internal consistency of supplied inspection-evidence provenance metadata without authenticating evidence.",
+    "description": "Draft, read-only metadata review Skill for road and electric mobility inspection evidence. It identifies missing, malformed or inconsistent provenance fields and routes unresolved issues to human review. It does not verify authenticity, cryptographic integrity, custody, accuracy, admissibility or safety.",
+    "domain": "road_electric_mobility",
+    "category": "evidence-provenance-review",
+    "tags": ["evidence", "provenance", "metadata", "chain-of-custody", "human-review"]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": ["provenance.review_completed", "provenance.requires_human_review"]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "unspecified-reference-runtime",
+    "entrypoint": "provenance review specification in SKILL.md",
+    "timeoutSeconds": 30,
+    "memoryMb": 128,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": ["internal"],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Checks supplied metadata only; does not inspect or authenticate underlying evidence files.",
+      "Does not recompute hashes or verify signatures, certificates, identity, authority, or chain of custody.",
+      "Presence or format of a field does not establish that its value is true.",
+      "Initial scope is limited to road and electric mobility inspection evidence.",
+      "Consequential use requires qualified human review."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Pending-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Placeholder rights status only. No licence or permission to copy, modify, distribute, sublicense, or commercially use this package is granted by this manifest.",
+      "Do not include third-party material unless documented permission covers the intended use."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  },
+  "verification": {
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "packageStandard": "AXIS-USPT-001",
+    "executionStandard": "AXIS-USS-001",
+    "releaseGate": "not-approved-for-production"
+  }
+}
