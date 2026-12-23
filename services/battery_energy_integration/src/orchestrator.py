@@ -21,7 +21,7 @@ SKILLS = {
     "AX-BAT-15": "skills/battery-energy/battery-second-life-recycling-pathway-assessment",
     "AX-BAT-16": "skills/battery-energy/battery-compliance-carbon-sustainability-evidence",
 }
-ALLOWED_OUTPUT_STATES = {"INFORMATIONAL","ESTIMATED","PREDICTIVE","RECOMMENDATION","EVIDENCE_REFERENCED","HUMAN_REVIEW_REQUIRED","HUMAN_APPROVED","BLOCKED"}
+ALLOWED_OUTPUT_STATES = {"INFORMATIONAL","ESTIMATED","PREDICTIVE","RECOMMENDATION","EVIDENCE_REFERENCED","HUMAN_REVIEW_REQUIRED","BLOCKED"}
 
 @dataclass(frozen=True)
 class TenantContext:
@@ -67,7 +67,7 @@ class BatteryEnergyOrchestrator:
         result=self.adapters[skill_id](envelope)
         if not isinstance(result,SkillResult): raise TypeError("adapter must return SkillResult")
         if result.skill_id!=skill_id or result.tenant_id!=context.tenant_id or result.asset_ref!=asset_ref: raise PermissionError("adapter result scope mismatch")
-        if result.output_state not in ALLOWED_OUTPUT_STATES: raise ValueError("invalid output_state")
+        if result.output_state not in ALLOWED_OUTPUT_STATES: raise ValueError("invalid output_state; human approval is a separate host workflow")
         if result.verification_state!="not_verified": raise ValueError("reference integration cannot assert evidence verification")
         if result.human_review_required is not True: raise ValueError("human review must remain required")
         if not isinstance(result.evidence_refs,tuple): raise ValueError("result evidence_refs must be tuple")
