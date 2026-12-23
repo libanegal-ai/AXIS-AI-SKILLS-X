@@ -5,9 +5,7 @@ immutable registry manifest; callers cannot understate those requirements.
 """
 from __future__ import annotations
 from typing import Any, Callable, Mapping
-from policy_engine import SkillPolicyEngine, SkillPolicyError
-from execution_engine import SkillExecutionEngine, SkillExecutionError
-from manifest_validator import SkillManifestValidator, ManifestValidationError
+from manifest_validator import ManifestValidationError
 
 class SkillPipelineError(RuntimeError):
     """The policy-to-runtime execution pipeline rejected the request."""
@@ -16,9 +14,9 @@ class SkillExecutionPipeline:
     def __init__(self, *, registry_get: Callable, manifest_validator: SkillManifestValidator,
                  policy_engine: SkillPolicyEngine, runtime: SkillExecutionEngine):
         if not callable(registry_get): raise TypeError("trusted registry_get adapter is required")
-        if not isinstance(manifest_validator, SkillManifestValidator): raise TypeError("canonical manifest validator required")
-        if not isinstance(policy_engine, SkillPolicyEngine): raise TypeError("SkillPolicyEngine required")
-        if not isinstance(runtime, SkillExecutionEngine): raise TypeError("SkillExecutionEngine required")
+        if not callable(getattr(manifest_validator, "validate", None)): raise TypeError("manifest validator required")
+        if not callable(getattr(policy_engine, "evaluate", None)): raise TypeError("policy engine adapter required")
+        if not callable(getattr(runtime, "execute", None)): raise TypeError("runtime execution adapter required")
         self.registry_get,self.validator,self.policy,self.runtime=registry_get,manifest_validator,policy_engine,runtime
 
     def execute(self, *, principal: Any, now: int, skill_id: str, skill_version: str,
