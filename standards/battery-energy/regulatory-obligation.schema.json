@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Battery Regulatory Obligation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "obligation_id",
+    "jurisdiction",
+    "legal_instrument",
+    "source_uri",
+    "source_version",
+    "obligation_title",
+    "battery_categories",
+    "market_roles",
+    "applicability_status",
+    "effective_from",
+    "evidence_types_required",
+    "review_status",
+    "last_checked_at"
+  ],
+  "properties": {
+    "obligation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "jurisdiction": {
+      "enum": [
+        "UK-GB",
+        "UK-NI",
+        "EU",
+        "OTHER"
+      ]
+    },
+    "legal_instrument": {
+      "type": "string"
+    },
+    "article_or_section": {
+      "type": "string"
+    },
+    "source_uri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "source_publication_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "source_version": {
+      "type": "string"
+    },
+    "obligation_title": {
+      "type": "string"
+    },
+    "obligation_summary": {
+      "type": "string"
+    },
+    "battery_categories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "market_roles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "applicability_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "exemptions_and_thresholds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date"
+    },
+    "effective_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "transition_rule": {
+      "type": "string"
+    },
+    "dependent_instrument": {
+      "type": "string"
+    },
+    "evidence_types_required": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "responsible_role": {
+      "type": "string"
+    },
+    "review_owner": {
+      "type": "string"
+    },
+    "applicability_status": {
+      "enum": [
+        "unassessed",
+        "applicable",
+        "not_applicable",
+        "requires_review"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "draft",
+        "legal_review",
+        "approved",
+        "superseded",
+        "blocked"
+      ]
+    },
+    "last_checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "next_review_due": {
+      "type": "string",
+      "format": "date"
+    },
+    "supersedes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "change_reason": {
+      "type": "string"
+    },
+    "approval_reference": {
+      "type": "string"
+    }
+  }
+}
