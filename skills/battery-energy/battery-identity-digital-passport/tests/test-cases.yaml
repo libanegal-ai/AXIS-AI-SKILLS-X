@@ -1,0 +1,34 @@
+version: 1
+skill_id: axis.battery.identity-digital-passport
+status: draft
+cases:
+  - id: BATID-001
+    purpose: valid declared identifier produces provisional namespace-scoped reference
+    expected: completed; identity_state=provisional; human_review_required=true
+  - id: BATID-002
+    purpose: identical input produces identical reference
+    expected: deterministic reference
+  - id: BATID-003
+    purpose: identifier input order does not affect reference
+    expected: canonical ordering
+  - id: BATID-004
+    purpose: absent tenant namespace
+    expected: pending_namespace; no reference
+  - id: BATID-005
+    purpose: unknown input property
+    expected: reject input
+  - id: BATID-006
+    purpose: unsupported application context
+    expected: reject input
+  - id: BATID-007
+    purpose: timestamp without timezone
+    expected: reject input
+  - id: BATID-008
+    purpose: empty identifier value
+    expected: reject input
+  - id: BATID-009
+    purpose: duplicate identifier pair
+    expected: preserve both and emit warning
+  - id: BATID-010
+    purpose: ensure no authentication or ownership assertion
+    expected: explicit limitations and human review
