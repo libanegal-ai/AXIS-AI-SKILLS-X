@@ -108,3 +108,17 @@ tests run automatically; a real Docker build/smoke test is an explicit
 workflow-dispatch operation requiring that reviewed digest. No image build,
 container execution, registry push or production deployment is claimed until
 that workflow has been run successfully.
+
+
+## Durable Execution Controller Store v0.1.0
+
+- Migration: `migrations/006_execution_controller.sql`.
+- Adapter: `src/execution_controller.py`.
+- Adds tenant-scoped transactional dispatch outbox and backend execution ledger.
+- `reserve_and_enqueue` writes the job reservation, immutable execution binding, dispatch intent and pre-dispatch audit in one tenant transaction.
+- Duplicate idempotency requests reuse the same job only when actor, Skill/version and package/input digests match; changed bindings are rejected.
+- `claim_dispatch` uses `FOR UPDATE SKIP LOCKED` and a time-bounded lease.
+- `record_backend_acceptance` persists the backend execution ID before dispatch acknowledgement.
+- `acknowledge_dispatch` only marks an actively leased outbox item delivered.
+
+This is the durable database/control-plane foundation, not a complete running worker controller. A trusted dispatcher, idempotent backend `create_or_get`, durable backend result store, live PostgreSQL/RLS tests, fault-injection tests and production security review remain required. The unit tests use fake transaction/cursor adapters.
