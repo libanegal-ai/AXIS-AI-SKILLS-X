@@ -72,7 +72,7 @@ Corrective commits were pushed:
 - FND-006 calculation correction: `615d340b973133fde10a6c03bb68786ef2ae7df2`
 - FND-009 test fixture correction: `32f2756cb62a8924382cea487de8ec9163d294c4`
 
-The corrected workflow reruns were queued at the time this report revision was prepared. These changes are not counted as passing until the reruns finish successfully.
+A subsequent run verified the FND-005 and FND-009 corrections, but FND-006 exposed one remaining assertion wording mismatch: the test expected an older sentence while the implementation returned an equivalent, clearer statement that no calibrated prediction interval is provided. The assertion was aligned with the current output at commit `cc8725d9dd55f48be290840eec402a80accaa50e`. The latest full rerun is queued. No full-suite pass is claimed until that run completes successfully.
 
 ## 6. Findings and remaining gaps
 
