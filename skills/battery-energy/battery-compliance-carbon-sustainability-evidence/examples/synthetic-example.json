@@ -1,0 +1,54 @@
+{
+  "asset_ref": "SYNTHETIC-BATTERY-16",
+  "assessment_date": "2026-12-23",
+  "market_jurisdictions": [
+    "UK-GB",
+    "EU"
+  ],
+  "product_context": {
+    "battery_category": "industrial",
+    "chemistry": "LFP",
+    "market_role": "manufacturer",
+    "capacity_kwh": 5
+  },
+  "legal_register": [
+    {
+      "obligation_id": "SYN-UK-01",
+      "jurisdiction": "UK-GB",
+      "source_title": "Synthetic producer obligation",
+      "source_reference": "Synthetic register reference",
+      "version": "1.0",
+      "effective_from": "2026-01-01",
+      "applicability": "applicable",
+      "required_evidence": [
+        "producer_registration"
+      ]
+    },
+    {
+      "obligation_id": "SYN-EU-01",
+      "jurisdiction": "EU",
+      "source_title": "Synthetic battery information obligation",
+      "source_reference": "Synthetic register reference",
+      "version": "1.0",
+      "effective_from": "2024-02-18",
+      "applicability": "applicable",
+      "required_evidence": [
+        "technical_documentation"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "SYN-E1",
+      "evidence_type": "producer_registration",
+      "source_ref": "SYN-DOC1",
+      "status": "provided"
+    },
+    {
+      "evidence_id": "SYN-E2",
+      "evidence_type": "technical_documentation",
+      "source_ref": "SYN-DOC2",
+      "status": "provided"
+    }
+  ]
+}
