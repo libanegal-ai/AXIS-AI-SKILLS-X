@@ -86,6 +86,7 @@ class FND009Tests(unittest.TestCase):
 
     def test_unmapped_target_required_field_reported(self):
         p = payload(mapping=[{"source_field":"asset_ref","target_field":"asset_id"}])
+        p["target_contract"]["fields"][1]["required"] = True
         result = map_contract_record(p)
         self.assertIn("TARGET_REQUIRED_FIELD_UNMAPPED", [f["code"] for f in result["findings"]])
 
