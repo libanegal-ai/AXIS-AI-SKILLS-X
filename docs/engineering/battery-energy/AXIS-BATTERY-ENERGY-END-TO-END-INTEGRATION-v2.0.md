@@ -25,3 +25,7 @@ The 16 Skills now have an executable, allowlisted adapter route into the shared 
 
 ## Safety, regulatory and rights boundaries
 No Skill controls battery hardware, BMS, charging, thermal protection or safety circuits. No AI output certifies compliance, verifies evidence authenticity, approves installation, authorises reuse/recycling or replaces qualified human review. All 16 packages remain subject to their documented rights status; commercial use is not granted by this integration.
+
+
+## CI verification
+GitHub Actions run 51253774302 completed successfully. The unified integration workflow validated both JSON schemas and ran 22 automated tests successfully, including allowlist loading for all 16 Skill modules, native Skill function invocation through the shared result envelope, tenant-derived identity namespace handling, asset-scope mismatch rejection, evidence authorization, tenant scoping, audit correlation and human-approval separation. This validates the reference code under CI test conditions only; it does not validate production infrastructure or all domain scenarios.
