@@ -1,0 +1,22 @@
+{
+  "skill_id": "AX-BAT-06",
+  "name": "Battery Diagnostic & Fault-Triage Structuring",
+  "version": "0.1.0",
+  "status": "draft",
+  "domain": "battery-energy",
+  "entrypoint": "src/triage.py",
+  "commercialUseAllowed": false,
+  "execution": {
+    "mode": "local-reference",
+    "readOnly": true,
+    "network": false,
+    "persistence": false,
+    "deviceControl": false
+  },
+  "limitations": [
+    "No physical root-cause diagnosis",
+    "No universal fault-code dictionary or severity thresholds",
+    "No safety or release-to-service decision"
+  ],
+  "rights_status": "No commercial licence grant; verify permissions before use"
+}
