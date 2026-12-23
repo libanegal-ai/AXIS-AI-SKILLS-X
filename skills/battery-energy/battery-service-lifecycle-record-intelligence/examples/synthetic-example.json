@@ -1,0 +1,18 @@
+{
+  "asset_ref": "AX-SYNTHETIC-BATTERY-011",
+  "events": [
+    {
+      "event_ref": "SYNTHETIC-SERVICE-001",
+      "event_type": "maintenance",
+      "occurred_at": "2026-01-01T10:00:00Z",
+      "recorded_at": "2026-01-01T11:00:00Z",
+      "source_ref": "SYNTHETIC-SERVICE-DOC",
+      "provider_ref": "SYNTHETIC-WORKSHOP",
+      "description": "Synthetic routine maintenance record",
+      "component_ref": "SYNTHETIC-PACK",
+      "evidence_refs": [
+        "SYNTHETIC-EVIDENCE-1"
+      ]
+    }
+  ]
+}
