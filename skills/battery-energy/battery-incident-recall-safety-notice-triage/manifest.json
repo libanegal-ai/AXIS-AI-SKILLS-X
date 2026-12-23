@@ -1,0 +1,17 @@
+{
+  "skill_id": "AX-BAT-12",
+  "name": "Battery Incident, Recall & Safety Notice Triage",
+  "version": "0.1.0",
+  "status": "draft",
+  "domain": "battery-energy",
+  "entrypoint": "src/triage.py",
+  "commercialUseAllowed": false,
+  "execution": {
+    "mode": "local-reference",
+    "readOnly": true,
+    "network": false,
+    "persistence": false,
+    "deviceControl": false
+  },
+  "rights_status": "No commercial licence grant; verify documented permissions before use"
+}
