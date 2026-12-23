@@ -1,0 +1,49 @@
+version: 1
+skill_id: axis.battery.data-quality-evidence-assessment
+status: draft
+cases:
+  - id: BATQ-001
+    purpose: clean structured observations
+    expected: descriptive checks passed; verification remains not verified
+  - id: BATQ-002
+    purpose: missing source provenance
+    expected: reject payload
+  - id: BATQ-003
+    purpose: unsupported normalisation
+    expected: warning and review required
+  - id: BATQ-004
+    purpose: exact duplicate observation
+    expected: flag duplicate; retain all observations
+  - id: BATQ-005
+    purpose: conflicting values at same parameter and timestamp
+    expected: flag conflict; do not select a winner
+  - id: BATQ-006
+    purpose: stale observation with caller policy
+    expected: flag only against explicit max_age_seconds
+  - id: BATQ-007
+    purpose: future observation timestamp
+    expected: flag against explicit future-skew policy
+  - id: BATQ-008
+    purpose: sensor reference completeness
+    expected: enforce only when caller requires it
+  - id: BATQ-009
+    purpose: observation source reference mismatch
+    expected: provenance warning
+  - id: BATQ-010
+    purpose: generic source type
+    expected: insufficient evidence status
+  - id: BATQ-011
+    purpose: unknown input fields
+    expected: reject payload
+  - id: BATQ-012
+    purpose: timezone-free timestamp
+    expected: reject payload
+  - id: BATQ-013
+    purpose: NaN/infinite measurement
+    expected: reject payload
+  - id: BATQ-014
+    purpose: caller policy quality requirements
+    expected: findings reflect supplied policy
+  - id: BATQ-015
+    purpose: missing per-observation source reference
+    expected: reject payload
