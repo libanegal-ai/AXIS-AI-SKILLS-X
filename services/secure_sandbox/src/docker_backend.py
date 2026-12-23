@@ -42,7 +42,7 @@ class DockerSandboxBackend:
                  runner_path: str = "/axis/runner", uid: int = 10001,
                  gid: int = 10001, cpu_limit: float = 1.0,
                  pids_limit: int = 128, workspace_mb: int = 64,
-                 max_output_bytes: int = 1_048_576):
+                 max_output_bytes: int = 1_048_576, execution_recorder: Any = None):
         if not callable(getattr(getattr(docker_client,"containers",None),"create",None)):
             raise TypeError("Docker SDK compatible client is required")
         if not isinstance(runner_image,str) or not _DIGEST_IMAGE.fullmatch(runner_image):
@@ -59,6 +59,9 @@ class DockerSandboxBackend:
         self.uid,self.gid=uid,gid; self.cpu_limit=cpu_limit
         self.pids_limit,self.workspace_mb=pids_limit,workspace_mb
         self.max_output_bytes=max_output_bytes
+        if execution_recorder is not None and any(not callable(getattr(execution_recorder,n,None)) for n in ("record_created","record_result")):
+            raise TypeError("execution_recorder must provide record_created and record_result")
+        self.recorder=execution_recorder
 
     def _labels(self,spec):
         return {_LABEL_PREFIX+"tenant":spec.tenant_id,
@@ -69,7 +72,7 @@ class DockerSandboxBackend:
             _LABEL_PREFIX+"package-sha256":spec.package_sha256}
 
     def run(self,spec):
-        container=None; execution_id=None; cleanup=False; status="failed"; output=None
+        container=None; execution_id=None; cleanup=False; status="failed"; output=None; preserve_container=False
         labels=self._labels(spec)
         payload=_json_bytes(dict(spec.input_payload))
         if len(payload)>1_048_576 or len(spec.package_bytes)>50*1024*1024:
@@ -93,6 +96,8 @@ class DockerSandboxBackend:
             execution_id=str(container.id)
             if not execution_id:
                 raise DockerBackendError("Docker did not return container ID")
+            if self.recorder is not None:
+                self.recorder.record_created(execution_id=execution_id,labels=labels)
             if container.put_archive("/workspace",_archive(spec.package_bytes,payload)) is not True:
                 raise DockerBackendError("Docker rejected workspace archive")
             container.start()
@@ -105,7 +110,13 @@ class DockerSandboxBackend:
                 try: container.wait(timeout=10)
                 except Exception: pass
                 status="timed_out"
+                if self.recorder is not None:
+                    self.recorder.record_result(status="cleanup_pending",output=None,cleanup_confirmed=False)
                 cleanup=self._remove(container)
+                if self.recorder is not None and cleanup:
+                    self.recorder.record_result(status=status,output=None,cleanup_confirmed=True)
+                elif not cleanup:
+                    status="cleanup_pending"
                 return {"status":status,"execution_id":execution_id,"output":None,
                     "cleanup_confirmed":cleanup,"isolation_profile":"container_or_vm"}
             exit_code=wait_result.get("StatusCode") if isinstance(wait_result,Mapping) else None
@@ -125,8 +136,22 @@ class DockerSandboxBackend:
             status="failed"
             output={"error":"runner_failed","error_type":type(exc).__name__}
         finally:
-            if container is not None and not cleanup:
-                cleanup=self._remove(container)
+            if container is not None and not cleanup and not preserve_container:
+                try:
+                    if self.recorder is not None and status in {"succeeded","failed"}:
+                        # Persist the bounded result before deleting the only
+                        # remaining execution artefact.
+                        self.recorder.record_result(status="cleanup_pending",output=output,cleanup_confirmed=False)
+                    cleanup=self._remove(container)
+                    if self.recorder is not None and cleanup and status in {"succeeded","failed"}:
+                        self.recorder.record_result(status=status,output=output,cleanup_confirmed=True)
+                    elif not cleanup and status in {"succeeded","failed"}:
+                        status="cleanup_pending"
+                except Exception:
+                    # Keep the stopped container available for trusted
+                    # reconciliation if durable result persistence fails.
+                    preserve_container=True
+                    cleanup=False
         return {"status":status,"execution_id":execution_id or "unavailable",
             "output":output if status=="succeeded" else None,
             "cleanup_confirmed":cleanup,"isolation_profile":"container_or_vm"}
