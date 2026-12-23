@@ -269,3 +269,62 @@ class PostgresExecutionControllerStore:
                     "status":status,"output_sha256":output_hash,
                     "cleanup_confirmed":cleanup_confirmed})
             finally: cur.close()
+
+
+    def record_container_created(self, *, tenant_id: str, actor_id: str,
+                                 job_id: str, backend_execution_id: str,
+                                 container_id: str) -> None:
+        tenant=_uuid(tenant_id,"tenant_id"); actor=_uuid(actor_id,"actor_id")
+        job=_uuid(job_id,"job_id")
+        if not isinstance(container_id,str) or not container_id or len(container_id)>256:
+            raise ExecutionControllerStoreError("invalid container_id")
+        with self.tx(tenant) as conn:
+            cur=conn.cursor()
+            try:
+                cur.execute("""UPDATE axis_sandbox_backend_executions
+                    SET container_id=%s,status='running',updated_at=now()
+                    WHERE tenant_id=%s AND job_id=%s::uuid
+                      AND backend_execution_id=%s
+                      AND status IN ('accepted','running')
+                    RETURNING backend_record_id::text""",
+                    (container_id,tenant,job,backend_execution_id))
+                row=cur.fetchone()
+                if row is None:
+                    cur.execute("""SELECT container_id,status FROM axis_sandbox_backend_executions
+                        WHERE tenant_id=%s AND job_id=%s::uuid
+                          AND backend_execution_id=%s""",(tenant,job,backend_execution_id))
+                    old=cur.fetchone()
+                    if old is None or old[0]!=container_id or old[1] not in {"running","cleanup_pending","succeeded","failed","timed_out"}:
+                        raise ExecutionControllerStoreError("container identity conflicts with durable backend record")
+                self.audit(conn,tenant,actor,{"event_type":"sandbox.backend.container_created",
+                    "job_id":job,"backend_execution_id":backend_execution_id,
+                    "container_id":container_id})
+            finally: cur.close()
+
+
+class PostgresDockerExecutionRecorder:
+    """Bind Docker lifecycle callbacks to one immutable tenant/job execution."""
+    def __init__(self, *, store: PostgresExecutionControllerStore,
+                 tenant_id: str, actor_id: str, job_id: str,
+                 backend_execution_id: str, execution_spec_sha256: str):
+        self.store=store
+        self.tenant_id=_uuid(tenant_id,"tenant_id")
+        self.actor_id=_uuid(actor_id,"actor_id")
+        self.job_id=_uuid(job_id,"job_id")
+        self.backend_execution_id=backend_execution_id
+        self.execution_spec_sha256=execution_spec_sha256
+
+    def record_created(self, *, execution_id: str, labels: Mapping[str,str]) -> None:
+        if labels.get("io.axis.sandbox.tenant")!=self.tenant_id or labels.get("io.axis.sandbox.idempotency") is None:
+            raise ExecutionControllerStoreError("Docker labels do not match trusted tenant execution")
+        self.store.record_container_created(tenant_id=self.tenant_id,
+            actor_id=self.actor_id,job_id=self.job_id,
+            backend_execution_id=self.backend_execution_id,container_id=execution_id)
+
+    def record_result(self, *, status: str, output: Any,
+                      cleanup_confirmed: bool) -> None:
+        self.store.record_backend_result(tenant_id=self.tenant_id,
+            actor_id=self.actor_id,job_id=self.job_id,
+            backend_execution_id=self.backend_execution_id,
+            execution_spec_sha256=self.execution_spec_sha256,
+            status=status,output=output,cleanup_confirmed=cleanup_confirmed)
