@@ -1,0 +1,80 @@
+package: road_automotive
+version: 0.1.0
+status: proposed
+assessment_status: not_assessed
+hazards:
+  - hazard_id: RA-HZ-001
+    title: Incorrect vehicle or component identity match
+    initiating_conditions:
+      - duplicate_or_reused_identifier
+      - incomplete_source_record
+      - conflicting_manufacturer_and_operator_identifiers
+    potential_consequence: Incorrect maintenance or lifecycle information associated with an asset
+    initial_controls:
+      - preserve_identifier_namespace_and_source
+      - retain_match_method_and_uncertainty
+      - prohibit_automatic_merge_of_ambiguous_records
+      - require_human_review_for_conflicts
+    residual_risk: not_assessed
+    owner_role: automotive domain safety reviewer
+  - hazard_id: RA-HZ-002
+    title: Stale or inaccurate maintenance evidence
+    initiating_conditions:
+      - delayed_source_sync
+      - manual_entry_error
+      - incomplete_service_history
+    potential_consequence: Misleading advisory maintenance summary
+    initial_controls:
+      - timestamp_and_freshness_metadata
+      - distinguish_reported_observed_and_verified_states
+      - disclose_missing_and_conflicting_records
+      - require technician review for consequential interpretation
+    residual_risk: not_assessed
+    owner_role: automotive domain safety reviewer
+  - hazard_id: RA-HZ-003
+    title: Advisory output misinterpreted as safety approval
+    initiating_conditions:
+      - ambiguous_user_interface_language
+      - missing_limitations
+      - inappropriate downstream automation
+    potential_consequence: User relies on AXIS as a substitute for qualified inspection or OEM safeguards
+    initial_controls:
+      - explicit_advisory_status
+      - prohibit_safety_certification_claims
+      - separate human approval workflow
+      - block control-system write permissions
+    residual_risk: not_assessed
+    owner_role: automotive domain safety reviewer
+  - hazard_id: RA-HZ-004
+    title: Unauthorised access or cross-tenant disclosure
+    initiating_conditions:
+      - incorrect_tenant_scope
+      - excessive_connector_permissions
+      - insecure evidence reference
+    potential_consequence: Disclosure or misuse of vehicle/fleet information
+    initial_controls:
+      - deny_by_default_authorisation
+      - tenant_asset_actor_scope_checks
+      - least_privilege_read_only_integrations
+      - access_audit_and_revocation_tests
+    residual_risk: not_assessed
+    owner_role: AXIS security reviewer
+  - hazard_id: RA-HZ-005
+    title: Battery-related output outside supported chemistry or configuration
+    initiating_conditions:
+      - unknown_chemistry
+      - unknown_pack_configuration
+      - stale_or_unverified_measurements
+    potential_consequence: Misleading battery condition or risk interpretation
+    initial_controls:
+      - chemistry_and_application_specific_inputs
+      - block_when_required_context_is_missing
+      - preserve_measurement_uncertainty
+      - human_escalation_for_safety_relevant_outputs
+      - never_override_bms_or_protection_electronics
+    residual_risk: not_assessed
+    owner_role: Battery & Energy domain reviewer
+review_note: >
+  This is an initial hazard identification register, not a completed hazard
+  analysis or safety case. Severity, likelihood, risk acceptance and controls
+  require competent domain review against a defined pilot and jurisdiction.
