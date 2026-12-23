@@ -1,0 +1,28 @@
+name: Battery warranty insurance evidence conformance
+on:
+  push:
+    paths:
+      - 'skills/battery-energy/battery-warranty-insurance-evidence-preparation/**'
+      - '.github/workflows/battery-warranty-insurance-conformance.yml'
+  pull_request:
+    paths:
+      - 'skills/battery-energy/battery-warranty-insurance-evidence-preparation/**'
+      - '.github/workflows/battery-warranty-insurance-conformance.yml'
+  workflow_dispatch:
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSON
+        run: |
+          python -m json.tool skills/battery-energy/battery-warranty-insurance-evidence-preparation/manifest.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-warranty-insurance-evidence-preparation/schemas/input.schema.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-warranty-insurance-evidence-preparation/schemas/output.schema.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-warranty-insurance-evidence-preparation/examples/synthetic-example.json >/dev/null
+      - name: Run unit tests
+        working-directory: skills/battery-energy/battery-warranty-insurance-evidence-preparation
+        run: python -m unittest discover -s tests -v
