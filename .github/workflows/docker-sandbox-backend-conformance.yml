@@ -18,3 +18,5 @@ jobs:
           python-version: "3.12"
       - name: Run Docker backend adapter contract tests
         run: PYTHONPATH=services/secure_sandbox/src python -m unittest discover -s services/secure_sandbox/tests -p 'test_docker_backend.py' -v
+      - name: Run durable Docker controller tests
+        run: PYTHONPATH=services/secure_sandbox/src python -m unittest discover -s services/secure_sandbox/tests -p 'test_durable_docker_controller.py' -v
