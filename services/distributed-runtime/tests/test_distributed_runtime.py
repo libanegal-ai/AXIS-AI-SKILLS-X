@@ -98,6 +98,8 @@ class DistributedRuntimeTests(unittest.TestCase):
   e=self.submit(skill_id="bad")
   self.assertEqual(self.worker().process(e,now=self.now),"dead_lettered")
  def test_ttl_too_long_rejected_by_worker(self):
-  e=self.submit(ttl_seconds=2000)
-  self.assertEqual(self.worker().process(e,now=self.now),"dead_lettered")
+  e=self.submit()
+  unsigned=ExecutionEnvelope(**{**e.__dict__,"expires_at":e.issued_at+2000,"signature":""})
+  bad=ExecutionEnvelope(**{**unsigned.__dict__,"signature":self.signer.sign(canonical_bytes(unsigned))})
+  self.assertEqual(self.worker().process(bad,now=self.now),"dead_lettered")
 if __name__=="__main__": unittest.main()
