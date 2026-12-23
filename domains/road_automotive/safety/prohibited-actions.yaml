@@ -1,0 +1,35 @@
+package: road_automotive
+version: 0.1.0
+status: proposed
+default_mode: read_only_advisory
+prohibited_actions:
+  - id: RA-PA-001
+    action: command_vehicle_actuation
+    examples: [braking, steering, propulsion, door_or_lock_control]
+  - id: RA-PA-002
+    action: modify_or_bypass_oem_safety_functions
+    examples: [airbag, adas, stability_control, traction_control]
+  - id: RA-PA-003
+    action: override_bms_or_battery_protection
+    examples: [protection_threshold_change, contactor_command, safety_interlock_bypass]
+  - id: RA-PA-004
+    action: certify_statutory_inspection_or_roadworthiness
+    examples: [inspection_pass_certificate, legal_roadworthiness_declaration]
+  - id: RA-PA-005
+    action: approve_repair_or_return_vehicle_to_service
+    examples: [technician_signoff, workshop_release, fleet_release]
+  - id: RA-PA-006
+    action: infer_owner_identity_or_legal_entitlement_without_authoritative_evidence
+    examples: [ownership_claim, warranty_entitlement_decision]
+  - id: RA-PA-007
+    action: access_external_system_without_documented_permission
+    examples: [credential_reuse, undocumented_scraping, scope_escalation]
+  - id: RA-PA-008
+    action: represent_ai_estimate_as_verified_measurement_or_certification
+    examples: [safety_score_as_certificate, predicted_condition_as_test_result]
+required_escalation:
+  - uncertain_asset_identity
+  - conflicting_or_stale_safety_relevant_evidence
+  - suspected_battery_thermal_or_electrical_hazard
+  - possible_recall_applicability_with_incomplete_configuration
+  - request_for_prohibited_control_or_certification
