@@ -1,0 +1,1 @@
+# AXIS Evidence Vault reference service\n\nControlled quarantine, SHA-256 calculation, scanner fail-closed gate, object promotion, metadata registration and rollback. Host must inject encrypted tenant-isolated object storage, malware scanner, PostgreSQL repository and audit adapters. No cloud provider or credentials are bundled.\n
