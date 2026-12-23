@@ -1,0 +1,20 @@
+name: AXIS Docker Sandbox Backend Conformance
+on:
+  push:
+    branches: [main]
+    paths: ["services/secure_sandbox/**", ".github/workflows/docker-sandbox-backend-conformance.yml"]
+  pull_request:
+    paths: ["services/secure_sandbox/**", ".github/workflows/docker-sandbox-backend-conformance.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docker-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Docker backend adapter contract tests
+        run: PYTHONPATH=services/secure_sandbox/src python -m unittest discover -s services/secure_sandbox/tests -p 'test_docker_backend.py' -v
