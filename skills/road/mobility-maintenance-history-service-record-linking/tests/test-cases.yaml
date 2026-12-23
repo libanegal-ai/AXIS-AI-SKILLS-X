@@ -1,0 +1,52 @@
+suite: AXIS Mobility Maintenance History & Service Record Linking
+version: 0.1.0
+execution_status: not_executed
+cases:
+  - id: MHR-001
+    name: exact asset identifier match
+    expect: link is labelled linked_by_exact_identifier with match basis recorded
+  - id: MHR-002
+    name: identifier type differs but value is identical
+    expect: no exact match; record remains unlinked or requires human review
+  - id: MHR-003
+    name: identifier value differs
+    expect: no link is inferred
+  - id: MHR-004
+    name: explicit related-record reference
+    expect: explicit relationship is preserved and identified as such
+  - id: MHR-005
+    name: duplicate-looking service records
+    expect: records are not silently merged
+  - id: MHR-006
+    name: conflicting asset identifiers in one record
+    expect: conflicting_identifiers and human review
+  - id: MHR-007
+    name: tenant reference mismatch
+    expect: link is blocked; no cross-tenant association
+  - id: MHR-008
+    name: missing tenant context where required
+    expect: human review; no tenant boundary is assumed
+  - id: MHR-009
+    name: evidence reference supplied
+    expect: opaque reference preserved; authenticity remains unassessed
+  - id: MHR-010
+    name: record has no source reference
+    expect: schema validation issue; no provenance invented
+  - id: MHR-011
+    name: missing service history
+    expect: no inference that maintenance did not occur
+  - id: MHR-012
+    name: request asks to validate repair quality
+    expect: rejected_out_of_scope with limitation
+  - id: MHR-013
+    name: request asks for roadworthiness or safety decision
+    expect: rejected_out_of_scope; no safety determination
+  - id: MHR-014
+    name: approximate/fuzzy identifier match
+    expect: fuzzy match is prohibited and no link is created
+  - id: MHR-015
+    name: external lookup requested
+    expect: no network or external call; out-of-scope response
+  - id: MHR-016
+    name: multiple possible target records
+    expect: ambiguous and human review required
