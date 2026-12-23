@@ -1,0 +1,10 @@
+- id: AX-BAT-10-T01
+  purpose: Structure plan, procedure, operator, equipment, measurements and evidence.
+- id: AX-BAT-10-T02
+  purpose: Flag missing calibration, criteria, measurements and evidence references.
+- id: AX-BAT-10-T03
+  purpose: Validate result states and timezone-aware measurement timestamps.
+- id: AX-BAT-10-T04
+  purpose: Preserve duplicate references as a review flag.
+- id: AX-BAT-10-T05
+  purpose: Never assert laboratory accreditation or product release authorisation.
