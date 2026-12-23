@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/mobility-inspection-findings-classification/output/0.1.0",
+  "title": "AXIS Mobility Inspection Findings Classification Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skillId", "skillVersion", "results", "humanReviewRequired", "disclaimer"],
+  "properties": {
+    "skillId": {
+      "type": "string",
+      "const": "axis.mobility.inspection-findings-classification"
+    },
+    "skillVersion": {
+      "type": "string",
+      "const": "0.1.0"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["findingId", "sourceText", "primaryCategory", "rationale", "humanReviewRequired"],
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceText": {
+            "type": "string",
+            "description": "Verbatim copy of the supplied source statement."
+          },
+          "primaryCategory": {
+            "type": "string",
+            "enum": ["observation", "measurement_reported", "document_gap", "condition_concern", "contradiction", "requires_human_review"]
+          },
+          "secondaryCategories": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["observation", "measurement_reported", "document_gap", "condition_concern", "contradiction", "requires_human_review"]
+            }
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "supportingText": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Exact excerpt from the source text supporting the label."
+          },
+          "sourceReference": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "uncertainty": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "humanReviewRequired": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    "humanReviewRequired": {
+      "type": "boolean",
+      "const": true
+    },
+    "disclaimer": {
+      "type": "string",
+      "const": "Descriptive text classification only. This output is not a diagnosis, severity or risk assessment, safety or roadworthiness determination, repair instruction, legal or compliance decision, or certification."
+    }
+  }
+}
