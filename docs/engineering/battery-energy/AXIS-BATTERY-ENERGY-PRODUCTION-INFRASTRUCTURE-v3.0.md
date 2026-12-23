@@ -26,3 +26,6 @@ Passport data remains provisional; this repository does not authenticate OEM ide
 
 ## Acceptance status
 CI validates Python repository contract behaviour against a fake DB-API connection and JSON schema syntax. It is not a substitute for integration testing against a supported PostgreSQL version, real RLS roles, storage provider or production identity system.
+
+## CI verification
+GitHub Actions run 51254163864 completed successfully. The workflow compiled the repository module and ran 7 automated repository/service contract tests. Tests use a fake DB-API connection and injected orchestration/repository doubles; no live PostgreSQL, RLS, object storage or identity provider was exercised.
