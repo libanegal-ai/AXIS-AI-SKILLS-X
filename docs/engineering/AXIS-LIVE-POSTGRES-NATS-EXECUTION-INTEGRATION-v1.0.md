@@ -17,8 +17,8 @@ A failed execution is recorded in PostgreSQL, its attempt is closed, and a new s
 
 ## 3. PostgreSQL
 
-- Migration order: identity 001, identity 002, execution 001, execution 002.
-- The runtime role must be non-owner and `NOBYPASSRLS`; tenant context is set transaction-locally from verified envelope claims.
+- Migration order: identity 001, identity 002, signed context 003, execution 001, execution 002.
+- The runtime role must be non-owner and `NOBYPASSRLS`. Tenant/actor GUCs are signed per transaction with a host-provisioned 256-bit+ context key; database RLS helper functions verify the HMAC against a protected key registry. Unsigned or manually spoofed GUCs resolve to NULL and fail closed. The runtime role receives no SELECT access to the signing-key table.
 - Job, outbox, inbox, attempt and dead-letter records are tenant-scoped.
 - Composite tenant/job foreign keys prevent cross-tenant references.
 - Transactional dispatch writes the job and outbox event in one transaction.
@@ -48,7 +48,8 @@ CI provisions PostgreSQL 16 and NATS JetStream as service containers, applies th
 
 Live tests cover:
 - PostgreSQL job + outbox atomic transaction and duplicate idempotency rollback.
-- Real RLS isolation between two tenant contexts.
+- Real RLS isolation between two tenant contexts, including audit-chain heads.
+- Unsigned custom-GUC spoofing is rejected by signed transaction-context verification.
 - Durable audit chain insertion and event replay idempotency.
 - Worker completion and acknowledgement state.
 - Retry attempt increment, re-signing and delayed outbox event.
