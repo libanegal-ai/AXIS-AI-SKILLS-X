@@ -17,12 +17,16 @@ class KmsEnvelopeSigner:
         response=self._kms.sign(KeyId=self._active_key_id,Message=hashlib.sha256(canonical).digest(),
             MessageType="DIGEST",SigningAlgorithm="ECDSA_SHA_256")
         encoded=base64.urlsafe_b64encode(response["Signature"]).decode("ascii").rstrip("=")
-        return f"{_PREFIX}:{self._active_key_id}:{encoded}"
+        key_token=base64.urlsafe_b64encode(self._active_key_id.encode("utf-8")).decode("ascii").rstrip("=")
+        return f"{_PREFIX}:{key_token}:{encoded}"
     def verify(self, canonical: bytes, signature: str) -> bool:
         if not isinstance(canonical,bytes) or not isinstance(signature,str): return False
         parts=signature.split(":",2)
         if len(parts)!=3 or parts[0]!=_PREFIX: return False
-        key_arn=self._verify_keys.get(parts[1])
+        try:
+            key_id=base64.urlsafe_b64decode(parts[1]+"="*(-len(parts[1])%4)).decode("utf-8")
+        except Exception: return False
+        key_arn=self._verify_keys.get(key_id)
         if key_arn is None: return False
         try:
             raw=base64.urlsafe_b64decode(parts[2]+"="*(-len(parts[2])%4))
