@@ -23,10 +23,9 @@ class ExecutionDispatcher:
    skill_id,skill_version,environment,now,now+ttl_seconds,1,idempotency_key,dict(payload),"")
   signature=self.signer.sign(canonical_bytes(unsigned))
   envelope=ExecutionEnvelope(**{**unsigned.__dict__,"signature":signature})
-  # Durable audit is written before enqueue; host should use a transactional outbox
-  # adapter so audit and publish intent commit atomically.
-  self.audit.append(tenant_id=tenant_id,actor_id=actor_id,request_id=request_id,
-   correlation_id=correlation_id,event_type="execution.requested",
-   payload={"message_id":envelope.message_id,"skill_id":skill_id,"skill_version":skill_version})
-  self.queue.publish(envelope)
+  # Host adapter must commit the job and outbox event in one database transaction.
+  self.queue.publish_with_outbox(envelope,{"event_type":"execution.requested",
+   "tenant_id":tenant_id,"actor_id":actor_id,"request_id":request_id,
+   "correlation_id":correlation_id,"message_id":envelope.message_id,
+   "skill_id":skill_id,"skill_version":skill_version})
   return envelope
