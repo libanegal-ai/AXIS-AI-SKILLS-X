@@ -1,0 +1,46 @@
+version: 1
+skill_id: axis.battery.data-ingestion-normalisation
+status: draft
+cases:
+  - id: BATING-001
+    purpose: supported unit conversions
+    expected: canonical values and units returned
+  - id: BATING-002
+    purpose: preserve original value and unit
+    expected: source fields unchanged in meaning
+  - id: BATING-003
+    purpose: retain source timestamp and add UTC timestamp
+    expected: timezone-aware ISO-8601 conversion
+  - id: BATING-004
+    purpose: unsupported parameter/unit
+    expected: preserved and flagged; no guessed conversion
+  - id: BATING-005
+    purpose: duplicate observation
+    expected: both records preserved and duplicate flagged
+  - id: BATING-006
+    purpose: observation order
+    expected: source order retained
+  - id: BATING-007
+    purpose: boolean numeric value
+    expected: reject input
+  - id: BATING-008
+    purpose: NaN or infinity
+    expected: reject input
+  - id: BATING-009
+    purpose: timestamp without timezone
+    expected: reject input
+  - id: BATING-010
+    purpose: unsupported application context
+    expected: reject input
+  - id: BATING-011
+    purpose: unknown payload field
+    expected: reject input
+  - id: BATING-012
+    purpose: state of charge fraction
+    expected: convert fraction to percent
+  - id: BATING-013
+    purpose: kelvin temperature
+    expected: convert to degrees Celsius
+  - id: BATING-014
+    purpose: missing source reference
+    expected: reject input
