@@ -102,12 +102,19 @@ class PostgresQueueAdapter(PostgresTenantAdapter):
    cur.execute("""INSERT INTO axis_execution_attempts(tenant_id,job_id,attempt,worker_id,outcome,error_code,finished_at)
     SELECT tenant_id,id,attempt,%s,'retry_scheduled',%s,now() FROM axis_execution_jobs
     WHERE tenant_id=%s AND id=%s""",(self.worker_id,reason_code[:64],self.tenant_id,job_id))
-   cur.execute("""UPDATE axis_execution_jobs SET status='retry_wait',attempt=%s,
+   data["message_id"]=str(uuid.uuid4()); data["signature"]=""
+   unsigned=ExecutionEnvelope(**data); signature=self.signer.sign(canonical_bytes(unsigned))
+   data["signature"]=signature
+   cur.execute("""UPDATE axis_execution_jobs SET status='retry_wait',attempt=%s,message_id=%s,
     available_at=now()+(%s * interval '1 second'),lease_owner=NULL,lease_expires_at=NULL,
     envelope_json=%s::jsonb,signature=%s,updated_at=now()
     WHERE tenant_id=%s AND id=%s""",
-    (data["attempt"],delay_seconds,json.dumps(data,sort_keys=True,allow_nan=False),
+    (data["attempt"],data["message_id"],delay_seconds,json.dumps(data,sort_keys=True,allow_nan=False),
      signature,self.tenant_id,job_id))
+   cur.execute("""INSERT INTO axis_execution_outbox(tenant_id,job_id,event_type,event_payload)
+    VALUES (%s,%s,%s,%s::jsonb)""",
+    (self.tenant_id,job_id,"execution.retry."+str(data["attempt"]),
+     json.dumps({"message_id":data["message_id"],"reason_code":reason_code[:64]},sort_keys=True)))
  def dead_letter(self,message_id:str,*,reason_code:str)->None:
   with self.transaction() as (_,cur):
    cur.execute("""SELECT id,payload_sha256 FROM axis_execution_jobs
@@ -160,6 +167,46 @@ class PostgresIdempotencyStore(PostgresTenantAdapter):
     WHERE tenant_id=%s AND idempotency_key=%s AND message_id=%s AND state='in_progress'""",
     (reason_code,self.tenant_id,key,message_id))
    if cur.rowcount!=1: raise RuntimeError("idempotency failure transition rejected")
+
+
+class PostgresOutboxStore(PostgresTenantAdapter):
+ def __init__(self,connection_factory,*,tenant_id,actor_id,relay_id):
+  super().__init__(connection_factory,tenant_id=tenant_id,actor_id=actor_id)
+  if not relay_id or len(relay_id)>128: raise ValueError("invalid relay id")
+  self.relay_id=relay_id
+ def claim_next(self,*,lease_seconds:int=30):
+  if isinstance(lease_seconds,bool) or not isinstance(lease_seconds,int) or not 1<=lease_seconds<=600:
+   raise ValueError("invalid outbox lease")
+  with self.transaction() as (_,cur):
+   cur.execute("""SELECT o.id,j.envelope_json,o.event_type FROM axis_execution_outbox o
+    JOIN axis_execution_jobs j ON j.id=o.job_id AND j.tenant_id=o.tenant_id
+    WHERE o.tenant_id=%s AND o.published_at IS NULL AND o.next_attempt_at<=now()
+      AND (o.lease_expires_at IS NULL OR o.lease_expires_at<=now())
+    ORDER BY o.created_at LIMIT 1 FOR UPDATE OF o SKIP LOCKED""",(self.tenant_id,))
+   row=cur.fetchone()
+   if row is None: return None
+   event_id,raw,event_type=row
+   cur.execute("""UPDATE axis_execution_outbox SET lease_owner=%s,
+    lease_expires_at=now()+(%s * interval '1 second'),publish_attempts=publish_attempts+1
+    WHERE tenant_id=%s AND id=%s""",(self.relay_id,lease_seconds,self.tenant_id,event_id))
+   data=raw if isinstance(raw,dict) else json.loads(raw)
+   return {"event_id":str(event_id),"event_type":event_type,"envelope":data}
+ def mark_published(self,event_id:str)->None:
+  with self.transaction() as (_,cur):
+   cur.execute("""UPDATE axis_execution_outbox SET published_at=now(),lease_owner=NULL,
+    lease_expires_at=NULL,last_error_code=NULL
+    WHERE tenant_id=%s AND id=%s AND lease_owner=%s AND published_at IS NULL""",
+    (self.tenant_id,event_id,self.relay_id))
+   if cur.rowcount!=1: raise LeaseLost("outbox lease lost before publish confirmation")
+ def release(self,event_id:str,*,delay_seconds:int,error_code:str)->None:
+  if isinstance(delay_seconds,bool) or not isinstance(delay_seconds,int) or not 1<=delay_seconds<=3600:
+   raise ValueError("invalid outbox retry delay")
+  with self.transaction() as (_,cur):
+   cur.execute("""UPDATE axis_execution_outbox SET lease_owner=NULL,lease_expires_at=NULL,
+    next_attempt_at=now()+(%s * interval '1 second'),last_error_code=%s
+    WHERE tenant_id=%s AND id=%s AND lease_owner=%s AND published_at IS NULL""",
+    (delay_seconds,error_code[:64],self.tenant_id,event_id,self.relay_id))
+   if cur.rowcount!=1: raise LeaseLost("outbox lease lost before release")
 
 class PostgresDurableAudit(PostgresTenantAdapter):
  def append(self,*,tenant_id:str,actor_id:str,request_id:str,correlation_id:str,
