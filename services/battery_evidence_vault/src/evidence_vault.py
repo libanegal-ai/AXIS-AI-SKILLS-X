@@ -22,7 +22,7 @@ class EvidenceVault:
   digest=hashlib.sha256(data).hexdigest()
   key="quarantine/"+context.tenant_id+"/"+asset_ref+"/"+str(uuid.uuid4())
   meta={"tenant_id":context.tenant_id,"asset_ref":asset_ref,"evidence_ref":evidence_ref,"sha256":digest,"content_type":content_type,"size_bytes":len(data)}
-  stored=False
+  stored=False; active_key=key
   try:
    self.store.put_quarantined(key,data,content_type,meta); stored=True
    verdict=self.scanner(key,content_type,len(data),digest)
