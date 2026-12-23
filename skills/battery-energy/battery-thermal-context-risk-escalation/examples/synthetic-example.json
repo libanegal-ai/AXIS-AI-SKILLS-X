@@ -1,0 +1,25 @@
+{
+  "asset_ref": "AX-SYNTHETIC-THERMAL-001",
+  "chemistry": "LFP",
+  "application": "stationary_storage",
+  "caller_policy": {
+    "policy_ref": "synthetic-policy-only",
+    "applicable_chemistry": "LFP",
+    "applicable_application": "stationary_storage",
+    "sensor_locations": [
+      "module-surface"
+    ],
+    "review_threshold_c": 45
+  },
+  "observations": [
+    {
+      "temperature": 46,
+      "unit": "C",
+      "observed_at": "2026-01-01T12:00:00Z",
+      "source_ref": "synthetic-source-a",
+      "sensor_ref": "synthetic-sensor-1",
+      "location": "module-surface",
+      "operating_state": "idle"
+    }
+  ]
+}
