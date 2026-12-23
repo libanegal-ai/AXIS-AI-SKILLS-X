@@ -122,3 +122,14 @@ that workflow has been run successfully.
 - `acknowledge_dispatch` only marks an actively leased outbox item delivered.
 
 This is the durable database/control-plane foundation, not a complete running worker controller. A trusted dispatcher, idempotent backend `create_or_get`, durable backend result store, live PostgreSQL/RLS tests, fault-injection tests and production security review remain required. The unit tests use fake transaction/cursor adapters.
+
+
+## Trusted Execution Dispatcher & Persistent Backend Result Capture v0.1.0
+
+- Dispatcher: `src/trusted_dispatcher.py`; tests: `tests/test_trusted_dispatcher.py`.
+- `TrustedExecutionDispatcher.dispatch_once` claims tenant-scoped outbox events, calls backend `create_or_get`, persists the backend execution identity, then acknowledges the outbox lease.
+- If the dispatcher crashes after backend acceptance but before acknowledgement, the lease may be retried. The backend MUST implement idempotent `create_or_get` keyed by tenant + AXIS job ID and return the same execution rather than launching a second Skill run.
+- `capture_result` reads the authoritative backend result by tenant, job and execution ID, then persists status, bounded output JSON, SHA-256 and cleanup confirmation in the backend execution ledger. The backend result read must continue to work after the container is removed.
+- Terminal results are accepted by the store only when cleanup is confirmed; a different result cannot overwrite an already recorded state.
+
+**Important boundary:** this is the AXIS dispatcher and persistence adapter contract, not a concrete production Docker controller. The actual trusted backend must durably record dispatch intent before container creation, recover a container by immutable job labels after a controller crash, persist bounded output and terminal status before cleanup, and expose that record independently of container lifetime. A Docker daemon, live PostgreSQL, durable object store, encryption/key management, scheduler, rootless host configuration, seccomp/AppArmor profile and real crash/fault-injection environment are not configured or verified here. The backend adapter must not report `not_found` as proof that execution never occurred and must never create a second execution for the same tenant/job key.
