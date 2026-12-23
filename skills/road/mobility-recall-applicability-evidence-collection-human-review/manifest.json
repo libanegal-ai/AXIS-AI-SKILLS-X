@@ -1,0 +1,79 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.mobility.recall-applicability-evidence-collection-human-review",
+    "name": "AXIS Mobility Recall Applicability Evidence Collection & Human Review",
+    "version": "0.1.0",
+    "summary": "Organises caller-supplied evidence for a qualified human to review a possible recall-to-asset match; makes no applicability or safety determination.",
+    "description": "Road and electric mobility evidence intake and review-packet structuring. Preserves evidence provenance and records review status without deciding whether an asset is affected.",
+    "domain": "road_electric_mobility",
+    "category": "recall_evidence_human_review",
+    "tags": [
+      "recall",
+      "evidence-intake",
+      "human-review",
+      "vehicle-identity",
+      "provenance"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": []
+  },
+  "execution": {
+    "mode": "human_in_the_loop",
+    "timeoutSeconds": 15,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": [
+      "internal",
+      "confidential",
+      "personal",
+      "safety_critical"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "high",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Evidence completeness indicators do not prove authenticity, accuracy, legal sufficiency or vehicle applicability.",
+      "No VIN decoding, fuzzy matching, external recall lookup, manufacturer contact or regulator integration.",
+      "No safety, roadworthiness, defect severity, urgency or operational decision."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-Pending-Owner-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "No licence grant. Written rights-holder approval is required before reuse, redistribution, adaptation or commercial use."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  }
+}
