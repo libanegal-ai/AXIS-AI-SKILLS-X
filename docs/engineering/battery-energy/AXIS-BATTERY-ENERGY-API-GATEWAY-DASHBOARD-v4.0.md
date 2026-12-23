@@ -26,3 +26,6 @@ Skill results remain unverified and require human review. The API cannot certify
 
 ## Production gates
 No OIDC provider, live PostgreSQL, object store, production deployment, TLS, WAF, rate limiting, API gateway policy, monitoring or independent security assessment is claimed. CI tests use injected test doubles. Production release requires real PostgreSQL/RLS integration tests, threat modelling, security review, data protection review, deployment runbook and operational acceptance.
+
+## CI verification
+GitHub Actions run 51254601740 completed successfully. The workflow compiled the API and WSGI modules and ran 5 automated API contract tests covering passport read/write, evidence metadata registration, Skill payload validation and execution dispatch, authentication/tenant mismatch rejection, permission denial and unknown routes. The workflow also confirmed the dashboard artifact exists. These tests use injected test doubles; they do not exercise a deployed WSGI server, real OIDC, PostgreSQL, RLS, cloud object storage or browser end-to-end behaviour.
