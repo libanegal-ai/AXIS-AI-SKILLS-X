@@ -117,6 +117,70 @@ jobs:
           PYTHONPATH: ../secure-runtime/src:src
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
+
+  postgres-live-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: axis_test_admin_password
+          POSTGRES_DB: axis_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d axis_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: axis_test_admin_password
+      AXIS_PG_HOST: 127.0.0.1
+      AXIS_PG_PORT: "5432"
+      AXIS_PG_DATABASE: axis_test
+      AXIS_PG_USER: axis_runtime
+      AXIS_PG_PASSWORD: axis_test_runtime_password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Apply reviewed identity and execution migrations to PostgreSQL 16
+        env:
+          PGUSER: postgres
+          PGDATABASE: axis_test
+        run: |
+          psql -v ON_ERROR_STOP=1 -f services/identity/migrations/001_initial_identity_registry.sql
+          psql -v ON_ERROR_STOP=1 -f services/identity/migrations/002_rls_and_durable_audit.sql
+          psql -v ON_ERROR_STOP=1 -f services/distributed-runtime/migrations/001_execution_queue.sql
+          psql -v ON_ERROR_STOP=1 -f services/distributed-runtime/migrations/002_postgres-live-adapter.sql
+      - name: Create least-privilege runtime role and synthetic tenant fixtures
+        env:
+          PGUSER: postgres
+          PGDATABASE: axis_test
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE axis_runtime LOGIN PASSWORD 'axis_test_runtime_password' NOSUPERUSER NOBYPASSRLS;
+          GRANT USAGE ON SCHEMA public TO axis_runtime;
+          GRANT SELECT,INSERT,UPDATE ON axis_execution_jobs,axis_execution_outbox,axis_execution_inbox TO axis_runtime;
+          GRANT SELECT,INSERT ON axis_execution_attempts,axis_execution_dead_letters,axis_tenant_audit_events TO axis_runtime;
+          INSERT INTO axis_accounts(id,email,display_name,password_hash) VALUES
+           ('20000000-0000-4000-8000-000000000001','axis-a@example.invalid','Synthetic Actor A','test-only-not-a-password-hash'),
+           ('20000000-0000-4000-8000-000000000002','axis-b@example.invalid','Synthetic Actor B','test-only-not-a-password-hash');
+          INSERT INTO axis_tenants(id,tenant_key,name) VALUES
+           ('10000000-0000-4000-8000-000000000001','axis-test-a','Synthetic Tenant A'),
+           ('10000000-0000-4000-8000-000000000002','axis-test-b','Synthetic Tenant B');
+          SQL
+      - name: Install BSD-3-Clause PostgreSQL DB-API driver
+        working-directory: services/distributed-runtime
+        run: python -m pip install -r requirements-postgres.txt
+      - name: Execute real PostgreSQL adapter and tenant RLS integration tests
+        working-directory: services/distributed-runtime
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_postgres_adapter.py" -v
+
   distributed-runtime-tests:
     runs-on: ubuntu-latest
     steps:
