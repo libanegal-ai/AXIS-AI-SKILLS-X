@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/warranty-service-entitlement/input-v0.1.0",
+  "title": "AXIS Warranty Service Entitlement Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestId", "assetReference", "warrantyRecords"],
+  "properties": {
+    "requestId": {"type": "string", "minLength": 1, "maxLength": 128},
+    "assetReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assetReferenceId"],
+      "properties": {
+        "assetReferenceId": {"type": "string", "minLength": 1, "maxLength": 128},
+        "identifierType": {"type": "string", "enum": ["caller_asset_id", "vin_supplied", "fleet_asset_id", "manufacturer_serial_supplied", "other"]},
+        "identifierValue": {"type": "string", "maxLength": 256},
+        "tenantReference": {"type": "string", "maxLength": 128}
+      }
+    },
+    "warrantyRecords": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["warrantyRecordId", "sourceReference", "issuerReference", "recordedTerms"],
+        "properties": {
+          "warrantyRecordId": {"type": "string", "minLength": 1, "maxLength": 128},
+          "sourceReference": {"type": "string", "minLength": 1, "maxLength": 256},
+          "issuerReference": {"type": "string", "minLength": 1, "maxLength": 128},
+          "productOrPlanReference": {"type": "string", "maxLength": 128},
+          "coverageStartDate": {"type": "string", "format": "date"},
+          "coverageEndDate": {"type": "string", "format": "date"},
+          "durationDescriptionAsSupplied": {"type": "string", "maxLength": 2000},
+          "coveredItemsAsSupplied": {"type": "array", "items": {"type": "string", "maxLength": 500}, "maxItems": 100},
+          "exclusionsAsSupplied": {"type": "array", "items": {"type": "string", "maxLength": 500}, "maxItems": 100},
+          "serviceConditionsAsSupplied": {"type": "array", "items": {"type": "string", "maxLength": 500}, "maxItems": 100},
+          "geographicLimitationsAsSupplied": {"type": "string", "maxLength": 2000},
+          "transferabilityAsSupplied": {"type": "string", "maxLength": 1000},
+          "claimProcessAsSupplied": {"type": "string", "maxLength": 3000},
+          "recordedTerms": {"type": "string", "minLength": 1, "maxLength": 10000},
+          "documentReference": {"type": "string", "maxLength": 256},
+          "evidenceReferences": {"type": "array", "items": {"type": "string", "maxLength": 256}, "uniqueItems": true},
+          "issuerDecision": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["decisionAsSupplied", "decisionReference"],
+            "properties": {
+              "decisionAsSupplied": {"type": "string", "enum": ["accepted", "declined", "pending", "withdrawn", "other"]},
+              "decisionReference": {"type": "string", "minLength": 1, "maxLength": 256},
+              "decisionDate": {"type": "string", "format": "date-time"},
+              "issuerActorReference": {"type": "string", "maxLength": 128}
+            }
+          },
+          "tenantReference": {"type": "string", "maxLength": 128}
+        }
+      }
+    },
+    "claimContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claimReference": {"type": "string", "maxLength": 128},
+        "claimDate": {"type": "string", "format": "date-time"},
+        "reportedIssueAsSupplied": {"type": "string", "maxLength": 4000},
+        "serviceHistoryReferences": {"type": "array", "items": {"type": "string", "maxLength": 128}, "uniqueItems": true},
+        "requestedStructuring": {"type": "array", "items": {"type": "string", "enum": ["summarise_terms", "list_coverage_fields", "list_exclusions", "structure_service_conditions", "record_issuer_decision", "identify_missing_fields"]}, "uniqueItems": true}
+      }
+    }
+  }
+}
