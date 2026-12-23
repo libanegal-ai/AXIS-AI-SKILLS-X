@@ -57,7 +57,7 @@ The repository now includes:
 - `tools/audit_foundational10.py` — standard-library static audit of expected package IDs, manifest sections, schema references, JSON syntax, entrypoints, unit-test files, acceptance catalogues, network restrictions and commercial-use flags.
 - `.github/workflows/foundational-conformance.yml` — GitHub Actions workflow configured to run the static audit and execute each of the ten Skill test suites plus the integration runtime tests on matching pushes, pull requests and manual dispatches.
 
-The workflow uses read-only repository permissions. Run `51235248301` completed with 11/11 jobs successful: one static audit job, ten Skill unit-test jobs and one integration-runtime test job.
+The workflow uses read-only repository permissions. Run `51235248301` completed with 12/12 jobs successful: one static audit job, ten Skill unit-test jobs and one integration-runtime test job.
 
 ## 5. First CI execution and corrective commits
 
@@ -72,7 +72,7 @@ Corrective commits were pushed:
 - FND-006 calculation correction: `615d340b973133fde10a6c03bb68786ef2ae7df2`
 - FND-009 test fixture correction: `32f2756cb62a8924382cea487de8ec9163d294c4`
 
-A subsequent run verified the FND-005 and FND-009 corrections, but FND-006 exposed one remaining assertion wording mismatch: the test expected an older sentence while the implementation returned an equivalent, clearer statement that no calibrated prediction interval is provided. The assertion was aligned with the current output at commit `cc8725d9dd55f48be290840eec402a80accaa50e`. The latest full rerun, GitHub Actions run `51235248301`, completed successfully. All ten Skill unit-test jobs, the integration-runtime test job and the static audit job passed.
+A subsequent run verified the FND-005 and FND-009 corrections, but FND-006 exposed one remaining assertion wording mismatch: the test expected an older sentence while the implementation returned an equivalent, clearer statement that no calibrated prediction interval is provided. The assertion was aligned with the current output at commit `cc8725d9dd55f48be290840eec402a80accaa50e`. The latest full rerun, GitHub Actions run `51235248301`, completed successfully. All 12 jobs passed: ten Skill unit-test jobs, one integration-runtime test job and one static audit job.
 
 ## 6. Findings and remaining gaps
 
