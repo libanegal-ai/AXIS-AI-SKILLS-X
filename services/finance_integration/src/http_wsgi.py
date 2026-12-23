@@ -43,7 +43,10 @@ class FinanceWSGIApplication:
             requested_tenant = environ.get("HTTP_X_TENANT_ID", "")
             if not isinstance(requested_tenant, str) or not _ID.fullmatch(requested_tenant):
                 return self._send(start_response, 400, {"error":{"code":"tenant_context_required","message":"Tenant context required"}}, request_id)
-            principal = self.authenticate(token, requested_tenant, request_id)
+            try:
+                principal = self.authenticate(token, requested_tenant, request_id)
+            except Exception:
+                return self._send(start_response, 401, {"error":{"code":"unauthenticated","message":"Bearer token or tenant membership rejected"}}, request_id)
             if not isinstance(principal, FinancePrincipal):
                 raise PermissionError("authentication adapter returned invalid principal")
             if principal.tenant_id != requested_tenant:
