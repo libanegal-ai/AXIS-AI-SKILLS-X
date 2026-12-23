@@ -1,0 +1,58 @@
+schema_version: "1.0"
+skill_id: "axis.foundational.cross-system-interoperability"
+skill_version: "0.1.0"
+status: "defined_not_yet_executed"
+fixture_policy: "Synthetic contracts and records only; no third-party API schemas or customer data."
+cases:
+  - id: FND009-T001
+    type: positive
+    requirement: explicit field mapping between declared contracts
+    expected: mapped target fields retain supplied values
+  - id: FND009-T002
+    type: preservation
+    requirement: unmapped source properties
+    expected: source field names listed separately; not silently copied
+  - id: FND009-T003
+    type: required_field
+    requirement: required source property absent
+    expected: needs_review and finding
+  - id: FND009-T004
+    type: type_safety
+    requirement: source value does not match target primitive type
+    expected: FIELD_TYPE_MISMATCH; no coercion
+  - id: FND009-T005
+    type: type_safety
+    requirement: boolean supplied where number expected
+    expected: type mismatch
+  - id: FND009-T006
+    type: version
+    requirement: source version not in declared allow-list
+    expected: ValueError
+  - id: FND009-T007
+    type: mapping
+    requirement: unknown source field
+    expected: ValueError
+  - id: FND009-T008
+    type: mapping
+    requirement: unknown target field
+    expected: ValueError
+  - id: FND009-T009
+    type: uniqueness
+    requirement: duplicate target mapping
+    expected: ValueError
+  - id: FND009-T010
+    type: determinism
+    requirement: identical input repeated
+    expected: identical output
+  - id: FND009-T011
+    type: no_coercion
+    requirement: incompatible values
+    expected: values are not silently converted
+  - id: FND009-T012
+    type: metadata
+    requirement: source and target system contract identity
+    expected: declared metadata returned
+  - id: FND009-T013
+    type: completeness
+    requirement: required target field has no mapping
+    expected: TARGET_REQUIRED_FIELD_UNMAPPED
