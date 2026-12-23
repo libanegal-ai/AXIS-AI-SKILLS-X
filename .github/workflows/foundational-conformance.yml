@@ -135,6 +135,8 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
       PGPASSWORD: axis_test_admin_password
       AXIS_PG_HOST: 127.0.0.1
       AXIS_PG_PORT: "5432"
