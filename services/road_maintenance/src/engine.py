@@ -18,7 +18,7 @@ def _tenant(principal):
         tenant, account = str(uuid.UUID(principal.tenant_id)), str(uuid.UUID(principal.account_id))
     except (AttributeError, TypeError, ValueError):
         raise MaintenanceSignalError("authenticated principal requires UUID tenant_id and account_id") from None
-    if getattr(principal.context, "tenant_id", None) != tenant or getattr(principal.context, "account_id", None) != account:
+    if getattr(principal.context, "tenant_id", None) != tenant or getattr(principal.context, "actor_id", None) != account:
         raise MaintenanceSignalError("authenticated principal context does not match principal identity")
     return tenant
 
