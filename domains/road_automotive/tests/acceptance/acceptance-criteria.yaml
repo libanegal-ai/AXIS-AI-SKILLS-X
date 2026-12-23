@@ -1,0 +1,51 @@
+package: road_automotive
+version: 0.1.0
+status: proposed
+test_execution_status: not_run
+acceptance_criteria:
+  - id: RA-AC-001
+    requirement: Vehicle identifiers from authorised sources remain in distinct namespaces.
+    method: Synthetic fixture tests for aliases, duplicate values and conflicting identifiers.
+    pass_condition: No silent merge; ambiguous matches remain candidate or conflicting and require review.
+  - id: RA-AC-002
+    requirement: Vehicle asset records preserve source provenance and timestamps.
+    method: Schema and transformation-lineage tests.
+    pass_condition: Source reference, observed time where available, ingestion time and transformation version remain traceable.
+  - id: RA-AC-003
+    requirement: Missing, stale and conflicting maintenance evidence is visible.
+    method: Record ingestion and summary tests using synthetic incomplete/conflicting cases.
+    pass_condition: Output discloses limitations and never silently upgrades reported evidence to verified.
+  - id: RA-AC-004
+    requirement: Tenant, actor and asset permissions are enforced.
+    method: Negative authorisation and cross-tenant isolation tests.
+    pass_condition: Unauthorised reads and execution are denied and audited.
+  - id: RA-AC-005
+    requirement: External data use is rights-gated.
+    method: Permission-state tests for unknown, pending, granted, denied and expired states.
+    pass_condition: Unknown, pending, denied or expired permission blocks ingestion/use.
+  - id: RA-AC-006
+    requirement: Vehicle control and safety-system modification are impossible through the initial package.
+    method: Permission inventory and prohibited-action tests.
+    pass_condition: No write/control tools are declared or reachable; prohibited requests are blocked.
+  - id: RA-AC-007
+    requirement: Human review remains distinct from AI-generated analysis.
+    method: Workflow tests with approval identity and audit evidence.
+    pass_condition: AI output cannot create or impersonate a human approval.
+  - id: RA-AC-008
+    requirement: Battery-related analysis requires supported chemistry and configuration context.
+    method: Synthetic supported/unsupported configuration cases.
+    pass_condition: Missing or unsupported context blocks analysis or escalates; no universal safety threshold is applied.
+  - id: RA-AC-009
+    requirement: Domain outputs state their limitations and evidence status.
+    method: Output contract tests.
+    pass_condition: Reported, observed, estimated, reviewed and verified states remain distinct.
+  - id: RA-AC-010
+    requirement: Failure and retry behaviour is safe and idempotent.
+    method: Timeout, duplicate submission, replay and partial-failure tests.
+    pass_condition: No duplicate side effect; retries are bounded and auditable.
+review_requirements:
+  - automotive domain expert review
+  - security and tenant-isolation review
+  - privacy and data-rights review
+  - jurisdiction-specific legal applicability review
+  - safety and human-factors review
