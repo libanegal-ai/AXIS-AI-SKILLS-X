@@ -7,6 +7,7 @@ on:
       - "services/foundational-integration/**"
       - "services/foundational-e2e/**"
       - "services/secure-runtime/**"
+      - "services/secure-e2e/**"
       - "tools/audit_foundational10.py"
       - ".github/workflows/foundational-conformance.yml"
   pull_request:
@@ -14,6 +15,8 @@ on:
       - "skills/foundational/**"
       - "services/foundational-integration/**"
       - "services/foundational-e2e/**"
+      - "services/secure-runtime/**"
+      - "services/secure-e2e/**"
       - "tools/audit_foundational10.py"
       - ".github/workflows/foundational-conformance.yml"
   workflow_dispatch:
@@ -80,4 +83,17 @@ jobs:
           python-version: "3.11"
       - name: Execute secure runtime policy tests
         working-directory: services/secure-runtime
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+  secure-e2e-gateway-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Execute secure gateway integration tests against all ten Skills
+        working-directory: services/secure-e2e
+        env:
+          PYTHONPATH: ../secure-runtime/src:../foundational-integration/src:../foundational-e2e/src
         run: python -m unittest discover -s tests -p "test_*.py" -v
