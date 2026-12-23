@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 from typing import Callable
+from .orchestrator import SkillResult
 
 # Fixed, reviewed allowlist: skill ID -> package source file and public function.
 ADAPTER_SPECS = {
@@ -56,7 +57,16 @@ def build_skill_adapters(repository_root: str | Path) -> dict[str, Callable]:
             result = _fn(payload)
             if not isinstance(result, dict):
                 raise TypeError("Skill reference function must return an object")
-            return result
+            return SkillResult(
+                skill_id=_skill,
+                tenant_id=envelope["tenant_id"],
+                asset_ref=envelope["asset_ref"],
+                output_state="HUMAN_REVIEW_REQUIRED",
+                payload=result,
+                evidence_refs=tuple(envelope.get("evidence_refs", ())),
+                verification_state="not_verified",
+                human_review_required=True,
+            )
         adapters[skill_id] = adapter
     if set(adapters) != set(ADAPTER_SPECS):
         raise RuntimeError("Battery Skill adapter registry is incomplete")
