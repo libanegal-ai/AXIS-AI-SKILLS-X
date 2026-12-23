@@ -4,6 +4,44 @@ BEGIN;
 CREATE OR REPLACE FUNCTION axis_current_tenant_id() RETURNS UUID LANGUAGE sql STABLE AS $$ SELECT NULLIF(current_setting('axis.tenant_id', true), '')::uuid $$;
 CREATE OR REPLACE FUNCTION axis_current_actor_id() RETURNS UUID LANGUAGE sql STABLE AS $$ SELECT NULLIF(current_setting('axis.actor_id', true), '')::uuid $$;
 
+-- External OIDC subject is mapped to a local AXIS account; never assume sub is an AXIS UUID.
+CREATE TABLE IF NOT EXISTS axis_external_identities (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ issuer TEXT NOT NULL,
+ subject TEXT NOT NULL,
+ account_id UUID NOT NULL REFERENCES axis_accounts(id) ON DELETE RESTRICT,
+ status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended','revoked')),
+ created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ last_authenticated_at TIMESTAMPTZ,
+ UNIQUE (issuer, subject)
+);
+CREATE INDEX IF NOT EXISTS axis_external_identities_account_idx ON axis_external_identities(account_id);
+
+-- Account and organisation reads are limited to self or the selected active tenant.
+ALTER TABLE axis_accounts ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS axis_accounts_tenant_read ON axis_accounts;
+CREATE POLICY axis_accounts_tenant_read ON axis_accounts FOR SELECT
+ USING (id = axis_current_actor_id() OR EXISTS (
+   SELECT 1 FROM axis_tenant_memberships m
+   WHERE m.account_id = axis_accounts.id AND m.tenant_id = axis_current_tenant_id() AND m.status = 'active'
+ ));
+DROP POLICY IF EXISTS axis_accounts_self_update ON axis_accounts;
+CREATE POLICY axis_accounts_self_update ON axis_accounts FOR UPDATE
+ USING (id = axis_current_actor_id()) WITH CHECK (id = axis_current_actor_id());
+
+ALTER TABLE axis_organisations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE axis_organisations FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS axis_organisations_tenant_read ON axis_organisations;
+CREATE POLICY axis_organisations_tenant_read ON axis_organisations FOR SELECT
+ USING (EXISTS (SELECT 1 FROM axis_tenants t WHERE t.organisation_id = axis_organisations.id AND t.id = axis_current_tenant_id()));
+
+ALTER TABLE axis_role_permissions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE axis_role_permissions FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS axis_role_permissions_tenant_scope ON axis_role_permissions;
+CREATE POLICY axis_role_permissions_tenant_scope ON axis_role_permissions
+ USING (EXISTS (SELECT 1 FROM axis_roles r WHERE r.id = role_id AND (r.tenant_id = axis_current_tenant_id() OR r.tenant_id IS NULL)))
+ WITH CHECK (EXISTS (SELECT 1 FROM axis_roles r WHERE r.id = role_id AND r.tenant_id = axis_current_tenant_id()));
+
 ALTER TABLE axis_tenants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE axis_tenants FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS axis_tenants_tenant_scope ON axis_tenants;
