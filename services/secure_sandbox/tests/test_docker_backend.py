@@ -74,6 +74,34 @@ class DockerBackendTests(unittest.TestCase):
         result=self.backend.lookup(tenant_id="tenant-1",idempotency_key="request-0001")
         self.assertTrue(result["cleanup_confirmed"])
         self.assertTrue(self.c.removed)
+
+    def test_result_is_persisted_before_container_removal(self):
+        events=[]
+        class Recorder:
+            def record_created(self,**kwargs): events.append(("created",kwargs["execution_id"]))
+            def record_result(self,**kwargs):
+                events.append((kwargs["status"],kwargs["cleanup_confirmed"],kwargs["output"]))
+        backend=DockerSandboxBackend(docker_client=SimpleNamespace(containers=self.containers),
+            runner_image=IMAGE,execution_recorder=Recorder())
+        result=backend.run(self.spec)
+        self.assertEqual(result["status"],"succeeded")
+        self.assertEqual(events[0],("created","container-123"))
+        self.assertEqual(events[1][0],"cleanup_pending")
+        self.assertFalse(events[1][1])
+        self.assertEqual(events[2][0],"succeeded")
+        self.assertTrue(events[2][1])
+        self.assertTrue(self.c.removed)
+    def test_result_persistence_failure_preserves_container(self):
+        class Recorder:
+            def record_created(self,**kwargs): pass
+            def record_result(self,**kwargs): raise RuntimeError("ledger unavailable")
+        backend=DockerSandboxBackend(docker_client=SimpleNamespace(containers=self.containers),
+            runner_image=IMAGE,execution_recorder=Recorder())
+        result=backend.run(self.spec)
+        self.assertFalse(result["cleanup_confirmed"])
+        self.assertFalse(self.c.removed)
+        self.assertEqual(result["status"],"succeeded")
+
     def test_network_disabled_and_no_mounts(self):
         self.backend.run(self.spec); kw=self.containers.kw
         self.assertEqual(kw["network_disabled"],True)
