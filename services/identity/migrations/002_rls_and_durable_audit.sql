@@ -98,6 +98,13 @@ CREATE TABLE IF NOT EXISTS axis_tenant_audit_heads (
  last_sequence BIGINT NOT NULL DEFAULT 0 CHECK (last_sequence >= 0),
  last_hash TEXT NOT NULL DEFAULT repeat('0',64)
 );
+ALTER TABLE axis_tenant_audit_heads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE axis_tenant_audit_heads FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS axis_tenant_audit_heads_scope ON axis_tenant_audit_heads;
+CREATE POLICY axis_tenant_audit_heads_scope ON axis_tenant_audit_heads
+ USING (tenant_id = axis_current_tenant_id())
+ WITH CHECK (tenant_id = axis_current_tenant_id());
+
 CREATE TABLE IF NOT EXISTS axis_tenant_audit_events (
  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
  tenant_id UUID NOT NULL REFERENCES axis_tenants(id) ON DELETE RESTRICT,
