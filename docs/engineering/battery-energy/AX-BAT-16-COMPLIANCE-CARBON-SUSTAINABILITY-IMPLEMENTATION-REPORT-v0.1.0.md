@@ -8,8 +8,8 @@ Status: Draft reference implementation; GitHub Actions conformance passed.
 This implementation organises evidence against a maintained, versioned obligation register. It does not independently decide whether a law applies or certify compliance.
 
 ### United Kingdom
-- Great Britain: Batteries and Accumulators (Placing on the Market) Regulations 2008, as amended; Waste Batteries and Accumulators Regulations 2009, as amended; current producer-responsibility and market-placement guidance.
-- Northern Ireland: assess the EU Batteries Regulation and applicable NI implementing rules separately from Great Britain.
+- Great Britain: Batteries and Accumulators (Placing on the Market) Regulations 2008, as amended, and Waste Batteries and Accumulators Regulations 2009, as amended; current producer-responsibility and market-placement guidance.
+- Northern Ireland: Regulation (EU) 2023/1542 applies under the Windsor Framework. The Batteries (Placing on the Market) (Northern Ireland) Regulations 2026 (S.I. 2026/1053) establish NI-specific implementation and enforcement. The 2008 placing-on-market regulations were revoked in NI subject to transitional provisions. Track NI waste-related implementation separately.
 - Official guidance: https://www.gov.uk/guidance/batteries
 - Producer responsibility: https://www.gov.uk/guidance/waste-batteries-producer-responsibility
 
@@ -31,6 +31,12 @@ This implementation organises evidence against a maintained, versioned obligatio
 - OECD Minerals Due Diligence Guidance: https://www.oecd.org/en/publications/oecd-due-diligence-guidance-for-responsible-supply-chains-of-minerals-from-conflict-affected-and-high-risk-areas_9789264252479-en.html
 
 There is no single global battery law. Other destination markets require their own legal register, official source, territory, battery category and effective dates. Standards are references, not automatically mandatory legislation; legal incorporation and contract requirements must be checked.
+
+### Regulatory date controls
+- Regulation (EU) 2025/1561 amended the specified battery due-diligence application date in Article 48 to 18 August 2027.
+- The EU battery passport applies from 18 February 2027 to each LMT battery, each industrial battery above 2 kWh and each EV battery placed on the market or put into service.
+- Passport launch does not make all carbon-footprint, recycled-content or due-diligence data points mandatory on that date. Each data point and category must follow the latest Commission guidance and the applicable legal timetable.
+- Carbon-footprint declarations and performance classes have separate category-specific schedules and dependencies on delegated/implementing acts; no single universal date is assumed.
 
 ## Implemented capabilities
 - Jurisdiction-aware screening for UK-GB, UK-NI, EU and OTHER.
