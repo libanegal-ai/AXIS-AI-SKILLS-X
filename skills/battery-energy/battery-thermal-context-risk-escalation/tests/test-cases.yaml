@@ -1,0 +1,10 @@
+- id: AX-BAT-07-T01
+  purpose: Apply caller-provided contextual review threshold.
+- id: AX-BAT-07-T02
+  purpose: Convert C, F and K deterministically.
+- id: AX-BAT-07-T03
+  purpose: Reject mismatched policy chemistry/application and sensor location.
+- id: AX-BAT-07-T04
+  purpose: Validate timestamps, sensor identity and source provenance.
+- id: AX-BAT-07-T05
+  purpose: Flag conflicting same-sensor same-time readings and require human review.
