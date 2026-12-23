@@ -13,7 +13,8 @@ class Ctx:
 class Store:
  def __init__(self): self.items={}
  def put_quarantined(self,k,d,t,m): self.items[k]=(d,t,m)
- def promote_quarantined(self,k,tenant):\n  final="vault/"+tenant+"/"+k.split("/")[-1]; self.items[final]=self.items.pop(k); return final
+ def promote_quarantined(self,k,tenant):
+  final="vault/"+tenant+"/"+k.split("/")[-1]; self.items[final]=self.items.pop(k); return final
  def delete(self,k): self.items.pop(k,None)
 class Repo:
  def evidence_register(self,*a,**kw): self.kw=kw; return kw["evidence_ref"]
