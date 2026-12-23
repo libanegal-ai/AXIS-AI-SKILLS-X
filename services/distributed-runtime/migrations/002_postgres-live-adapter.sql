@@ -38,6 +38,10 @@ ALTER TABLE axis_execution_dead_letters ADD CONSTRAINT axis_execution_dead_lette
  FOREIGN KEY (tenant_id,job_id) REFERENCES axis_execution_jobs(tenant_id,id) ON DELETE RESTRICT;
 
 ALTER TABLE axis_execution_inbox ADD COLUMN IF NOT EXISTS lease_expires_at TIMESTAMPTZ;
+ALTER TABLE axis_execution_attempts DROP CONSTRAINT IF EXISTS axis_execution_attempts_tenant_id_job_id_attempt_key;
+ALTER TABLE axis_execution_attempts ADD CONSTRAINT axis_execution_attempts_tenant_job_attempt_outcome_uq
+ UNIQUE (tenant_id,job_id,attempt,outcome);
+
 CREATE INDEX IF NOT EXISTS axis_execution_jobs_lease_idx ON axis_execution_jobs(tenant_id,lease_expires_at) WHERE status='leased';
 
 -- Idempotent audit event key makes replay of the same message/event safe.
