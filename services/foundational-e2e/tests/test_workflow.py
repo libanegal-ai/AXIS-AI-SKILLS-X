@@ -158,8 +158,11 @@ class FoundationalE2ETests(unittest.TestCase):
         case["approval_requests"][0]["decision"] = "approve"
         case["approval_requests"][0]["approver_id"] = "reviewer-demo"
         case["approval_requests"][0]["approver_role"] = "qualified_reviewer"
-        with self.assertRaises(PermissionError):
-            run_mobility_evidence_workflow(case, SKILLS)
+        result = run_mobility_evidence_workflow(case, SKILLS)
+        approval_step = result["steps"][7]
+        self.assertEqual(approval_step["status"], "failed")
+        self.assertEqual(approval_step["error_type"], "PermissionError")
+        self.assertEqual(result["status"], "needs_review")
 
     def test_host_authorizer_is_called_for_approval(self):
         case = sample_case()
@@ -188,8 +191,11 @@ class FoundationalE2ETests(unittest.TestCase):
     def test_handler_identity_mismatch_is_rejected(self):
         broken = dict(SKILLS)
         broken[SKILL_ORDER[0]] = lambda payload: {"skill_id": "unregistered.skill"}
-        with self.assertRaises(ValueError):
-            run_mobility_evidence_workflow(sample_case(), broken)
+        result = run_mobility_evidence_workflow(sample_case(), broken)
+        first_step = result["steps"][0]
+        self.assertEqual(first_step["status"], "failed")
+        self.assertEqual(first_step["error_type"], "ValueError")
+        self.assertEqual(result["status"], "needs_review")
 
 
 if __name__ == "__main__":
