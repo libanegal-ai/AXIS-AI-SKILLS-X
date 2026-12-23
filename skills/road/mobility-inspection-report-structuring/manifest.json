@@ -1,0 +1,74 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.mobility.inspection-report-structuring",
+    "name": "AXIS Mobility Inspection Report Structuring",
+    "version": "0.1.0",
+    "summary": "Structures supplied road and electric mobility inspection notes into a draft report for human review.",
+    "description": "A read-only text transformation Skill. It preserves supplied observations, identifies missing information and contradictions, and prepares a draft report without diagnosing assets or making safety or compliance determinations.",
+    "domain": "road_electric_mobility",
+    "category": "inspection-documentation",
+    "tags": [
+      "inspection",
+      "report-structuring",
+      "read-only",
+      "human-review"
+    ],
+    "documentationUrl": "https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/tree/main/skills/road/mobility-inspection-report-structuring"
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    }
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "instruction-based assistant runtime; adapter compatibility not yet tested",
+    "entrypoint": "SKILL.md",
+    "timeoutSeconds": 30,
+    "networkAccess": false,
+    "idempotency": true,
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": [
+      "internal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "low",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Draft report structuring only; not inspection, diagnosis, safety assessment or certification.",
+      "Initial pilot scope is road and electric mobility only.",
+      "Human review is required before operational use."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-UNLICENSED-PENDING-REVIEW",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": true,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "No third-party datasets, standards text, code or external content are included in this package.",
+      "No permission for commercial redistribution or reuse is granted by this manifest. Obtain an explicit approved licence before external distribution."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  }
+}
