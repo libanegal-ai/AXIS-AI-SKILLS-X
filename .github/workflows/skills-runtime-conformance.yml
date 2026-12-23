@@ -29,4 +29,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run Skills Runtime unit tests
-        run: PYTHONPATH=services/identity/src:services/skills_registry/src:services/skills_runtime/src python -m unittest discover -s services/skills_runtime/tests -v
+        run: PYTHONPATH=services/secure-runtime/src:services/identity/src:services/skills_registry/src:services/skills_runtime/src python -m unittest discover -s services/skills_runtime/tests -v
