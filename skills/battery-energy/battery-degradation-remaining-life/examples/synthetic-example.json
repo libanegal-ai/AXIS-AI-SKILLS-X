@@ -1,0 +1,25 @@
+{
+  "asset_ref": "AX-SYNTHETIC-001",
+  "chemistry": "LFP",
+  "application": "stationary_storage",
+  "rated_capacity_kwh": 100,
+  "minimum_span_days": 30,
+  "end_of_life_retention_fraction": 0.8,
+  "observations": [
+    {
+      "timestamp": "2025-01-01T00:00:00Z",
+      "measured_capacity_kwh": 100,
+      "source_ref": "synthetic-source-a"
+    },
+    {
+      "timestamp": "2025-03-02T00:00:00Z",
+      "measured_capacity_kwh": 98,
+      "source_ref": "synthetic-source-b"
+    },
+    {
+      "timestamp": "2025-05-01T00:00:00Z",
+      "measured_capacity_kwh": 96,
+      "source_ref": "synthetic-source-c"
+    }
+  ]
+}
