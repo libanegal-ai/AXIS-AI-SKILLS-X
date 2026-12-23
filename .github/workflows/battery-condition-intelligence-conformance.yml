@@ -1,0 +1,36 @@
+name: Battery Condition Intelligence Conformance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'skills/battery-energy/battery-condition-intelligence/**'
+      - '.github/workflows/battery-condition-intelligence-conformance.yml'
+  pull_request:
+    paths:
+      - 'skills/battery-energy/battery-condition-intelligence/**'
+      - '.github/workflows/battery-condition-intelligence-conformance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSON
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('skills/battery-energy/battery-condition-intelligence')
+          for path in [root/'manifest.json', root/'schemas/input.schema.json', root/'schemas/output.schema.json', root/'examples/synthetic-example.json']:
+              json.loads(path.read_text())
+              print(f'VALID {path}')
+          PY
+      - name: Run unit tests
+        run: |
+          cd skills/battery-energy/battery-condition-intelligence
+          python -m unittest discover -s tests -v
