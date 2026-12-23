@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/mobility-inspection-action-follow-up/output-v0.1.0",
+  "title": "AXIS Mobility Inspection Action Follow-up Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "result",
+    "tasks",
+    "validationIssues",
+    "limitations"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string"
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "structured",
+        "structured_with_issues",
+        "human_review_required",
+        "rejected_out_of_scope"
+      ]
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "actionId",
+          "sourceFindingReference",
+          "actionDescription",
+          "workflowStatus",
+          "statusIsHumanConfirmed",
+          "evidenceReferences"
+        ],
+        "properties": {
+          "actionId": {
+            "type": "string"
+          },
+          "sourceFindingReference": {
+            "type": "string"
+          },
+          "actionDescription": {
+            "type": "string"
+          },
+          "ownerReference": {
+            "type": "string"
+          },
+          "teamReference": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "workflowStatus": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "awaiting_human_approval",
+              "approved",
+              "assigned",
+              "in_progress",
+              "blocked",
+              "awaiting_completion_review",
+              "completed_human_confirmed",
+              "cancelled"
+            ]
+          },
+          "statusIsHumanConfirmed": {
+            "type": "boolean"
+          },
+          "lastDecision": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "actorReference",
+              "timestamp",
+              "decision"
+            ],
+            "properties": {
+              "actorReference": {
+                "type": "string"
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "decision": {
+                "type": "string"
+              },
+              "evidenceReferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "evidenceReferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "validationIssues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "actionId": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
