@@ -23,7 +23,7 @@ from identity import structure_identities
 from context import structure_context
 from evidence import analyse_evidence
 from events import reason_about_events
-from predictive import forecast_trend
+from predictive import analyse_series
 from scenario import compare_scenarios
 from approval import process_approvals
 from interoperability import map_contract_record
@@ -36,7 +36,7 @@ SKILLS = {
     "axis.foundational.mobility-context-understanding": structure_context,
     "axis.foundational.multi-source-evidence-analysis": analyse_evidence,
     "axis.foundational.mobility-event-reasoning": reason_about_events,
-    "axis.foundational.predictive-intelligence": forecast_trend,
+    "axis.foundational.predictive-intelligence": analyse_series,
     "axis.foundational.simulation-scenario-intelligence": compare_scenarios,
     "axis.foundational.human-approval-escalation": process_approvals,
     "axis.foundational.cross-system-interoperability": map_contract_record,
