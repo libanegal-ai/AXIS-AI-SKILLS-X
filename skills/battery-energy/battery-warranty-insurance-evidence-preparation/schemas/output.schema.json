@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "claim_ref",
+    "claim_type",
+    "asset_ref",
+    "evidence_items",
+    "missing_evidence_types",
+    "summary",
+    "flags",
+    "human_review_required",
+    "verification_state",
+    "coverage_determined",
+    "claim_validity_determined"
+  ],
+  "properties": {
+    "claim_ref": {
+      "type": "string"
+    },
+    "claim_type": {
+      "type": "string"
+    },
+    "asset_ref": {
+      "type": "string"
+    },
+    "evidence_items": {
+      "type": "array"
+    },
+    "missing_evidence_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "summary": {
+      "type": "object"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "verification_state": {
+      "const": "not_verified"
+    },
+    "coverage_determined": {
+      "const": false
+    },
+    "claim_validity_determined": {
+      "const": false
+    }
+  },
+  "additionalProperties": false
+}
