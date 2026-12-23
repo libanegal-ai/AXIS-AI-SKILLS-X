@@ -1,0 +1,35 @@
+# TEMPLATE ONLY: namespace labels, broker/database pod selectors and ports must
+# match the deployed infrastructure. This policy does not create those services.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: axis-worker-default-deny
+  namespace: axis-system
+spec:
+  podSelector:
+    matchLabels:
+      axis.io/role: worker
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              axis.io/role: dispatcher
+      ports:
+        - protocol: TCP
+          port: 8443
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              axis.io/role: broker
+      ports:
+        - protocol: TCP
+          port: 9092
+    - to:
+        - podSelector:
+            matchLabels:
+              axis.io/role: database
+      ports:
+        - protocol: TCP
+          port: 5432
