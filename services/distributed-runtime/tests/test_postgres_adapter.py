@@ -124,7 +124,10 @@ class PostgresAdapterIntegrationTests(unittest.TestCase):
   conn=self.runtime_connect()
   try:
    cur=conn.cursor()
-   cur.execute("SELECT set_config('axis.tenant_id',%s,true),set_config('axis.actor_id',%s,true)",(self.tenant_a,self.actor_a))
+   cur.execute("""SELECT set_config('axis.tenant_id',%s,true),
+    set_config('axis.actor_id',%s,true),set_config('axis.context_id','forged-context',true),
+    set_config('axis.context_key_id','axis-ci',true),set_config('axis.context_signature',%s,true)""",
+    (self.tenant_a,self.actor_a,"0"*64))
    cur.execute("SELECT axis_current_tenant_id(),axis_current_actor_id()")
    tenant,actor=cur.fetchone()
    self.assertIsNone(tenant); self.assertIsNone(actor)
@@ -132,6 +135,10 @@ class PostgresAdapterIntegrationTests(unittest.TestCase):
    self.assertEqual(cur.fetchone()[0],0)
   finally:
    conn.rollback(); conn.close()
+  with self.queue_a.transaction() as (_,cur):
+   cur.execute("SELECT axis_current_tenant_id(),axis_current_actor_id()")
+   tenant,actor=cur.fetchone()
+   self.assertEqual(str(tenant),self.tenant_a); self.assertEqual(str(actor),self.actor_a)
  def test_wrong_tenant_context_cannot_publish_envelope(self):
   tenant_b,actor_b=self.create_identity()
   env=self.envelope(tenant_b,actor_b)
