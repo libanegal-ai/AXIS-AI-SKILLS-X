@@ -1,0 +1,20 @@
+# AX-BAT-08 — Charging & Energy Performance Intelligence
+Implementation report v0.1.0  
+Date: 23 December 2026  
+Status: Draft reference implementation; CI verification pending.
+
+## Implemented
+- Session duration and average delivered power arithmetic.
+- Optional energy input/output ratio only where caller declares matching measurement boundaries.
+- Cost per delivered kWh from supplied minor-unit amount and currency.
+- Timezone, non-negative energy, currency and provenance validation.
+- Human-review and unverified status.
+
+## Validation
+Workflow: `.github/workflows/battery-charging-energy-conformance.yml`. The suite contains 12 unit tests; verify the workflow result before treating CI as passed.
+
+## Limitations
+No meter verification, tariff validation, charger or battery efficiency model, battery-health assessment, safety conclusion, live integration, persistence or device control. Descriptive calculations only.
+
+## Rights
+Synthetic example only. Use authorised data and tariff materials. No commercial-use permission is granted.
