@@ -20,7 +20,7 @@ class Repo:
  def evidence_register(self,*a,**kw): self.kw=kw; return kw["evidence_ref"]
 class Tests(unittest.TestCase):
  def setUp(self):
-  self.s=Store(); self.r=Repo(); self.v=EvidenceVault(object_store=self.s,repository=self.r,scanner=lambda *a:"clean",audit_append=lambda e:None)
+  self.s=Store(); self.r=Repo(); self.v=EvidenceVault(object_store=self.s,repository=self.r,scanner=lambda *a:"clean")
  def upload(self,**kw):
   args=dict(context=Ctx(),asset_ref="asset-1",evidence_ref="ev-1",evidence_type="test",source_ref="source-1",content_type="application/pdf",data=b"pdf-content",provenance={}); args.update(kw); return self.v.upload(**args)
  def test_upload_hashes_and_promotes(self):
