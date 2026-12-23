@@ -1,0 +1,26 @@
+name: AXIS Skills Policy Conformance
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/skills_policy/**"
+      - "services/identity/src/**"
+      - ".github/workflows/skills-policy-conformance.yml"
+  pull_request:
+    paths:
+      - "services/skills_policy/**"
+      - "services/identity/src/**"
+      - ".github/workflows/skills-policy-conformance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  skills-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Skills policy unit tests
+        run: PYTHONPATH=services/identity/src:services/skills_policy/src python -m unittest discover -s services/skills_policy/tests -v
