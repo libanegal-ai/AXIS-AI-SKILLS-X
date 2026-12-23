@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "services" / "secure-runtime" / "src"))
 sys.path.insert(0, str(ROOT / "services" / "foundational-integration" / "src"))
 sys.path.insert(0, str(ROOT / "services" / "foundational-e2e" / "src"))
+sys.path.insert(0, str(ROOT / "services" / "foundational-e2e" / "tests"))
 sys.path.insert(0, str(ROOT / "services" / "secure-e2e" / "src"))
 for package in (
     "mobility-data-interpretation", "universal-asset-identity",
