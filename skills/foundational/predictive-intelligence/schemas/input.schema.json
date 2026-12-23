@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/fnd-006/input/v0.1.0",
+  "title": "FND-006 Predictive Intelligence Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "entity_id", "metric", "observations", "forecast_steps", "declared_use"],
+  "properties": {
+    "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "entity_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "metric": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "unit": { "type": "string", "maxLength": 32 },
+    "forecast_steps": { "type": "integer", "minimum": 1, "maximum": 24 },
+    "declared_use": { "type": "string", "enum": ["informational", "planning", "operational_support", "safety_critical"] },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["observation_id", "timestamp", "value", "source_reference"],
+        "properties": {
+          "observation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "value": { "type": "number" },
+          "source_reference": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "quality_status": { "type": "string", "enum": ["unknown", "raw", "checked", "human_reviewed"] }
+        }
+      }
+    }
+  }
+}
