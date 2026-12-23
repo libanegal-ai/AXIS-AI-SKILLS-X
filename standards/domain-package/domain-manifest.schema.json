@@ -1,0 +1,448 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/domain-manifest.schema.json",
+  "title": "AXIS Domain Package Manifest",
+  "description": "Proposed manifest contract for an AXIS mobility domain package. Schema validity does not establish implementation, permission, safety, legal compliance or validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "domain_id",
+    "name",
+    "version",
+    "status",
+    "owner_role",
+    "purpose",
+    "scope",
+    "asset_classes",
+    "ontology_refs",
+    "data_schema_refs",
+    "skill_refs",
+    "workflow_refs",
+    "integration_refs",
+    "regulatory_profiles",
+    "safety_profile",
+    "rights_profile",
+    "acceptance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "domain_id": {
+      "enum": [
+        "road_automotive",
+        "aviation",
+        "maritime",
+        "railway",
+        "heavy_equipment",
+        "public_transport",
+        "micromobility"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "specified",
+        "implemented",
+        "tested",
+        "reviewed",
+        "validated",
+        "deployed"
+      ]
+    },
+    "owner_role": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 2000
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supported",
+        "excluded"
+      ],
+      "properties": {
+        "supported": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "asset_classes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_class_id",
+          "description",
+          "identifier_profiles"
+        ],
+        "properties": {
+          "asset_class_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3
+          },
+          "identifier_profiles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "ontology_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reference"
+      },
+      "uniqueItems": true
+    },
+    "data_schema_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reference"
+      },
+      "uniqueItems": true
+    },
+    "skill_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "skill_id",
+          "version",
+          "manifest_ref",
+          "status"
+        ],
+        "properties": {
+          "skill_id": {
+            "type": "string",
+            "minLength": 3
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "manifest_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "specified",
+              "implemented",
+              "tested",
+              "reviewed",
+              "validated",
+              "deployed"
+            ]
+          }
+        }
+      }
+    },
+    "workflow_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reference"
+      }
+    },
+    "integration_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "integration_id",
+          "system_owner_role",
+          "interface_ref",
+          "permission_status",
+          "status"
+        ],
+        "properties": {
+          "integration_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+          },
+          "system_owner_role": {
+            "type": "string",
+            "minLength": 3
+          },
+          "interface_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "permission_status": {
+            "enum": [
+              "not_requested",
+              "pending",
+              "granted",
+              "denied",
+              "expired",
+              "unknown"
+            ]
+          },
+          "permission_evidence_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "specified",
+              "implemented",
+              "tested",
+              "reviewed",
+              "validated",
+              "deployed"
+            ]
+          }
+        }
+      }
+    },
+    "regulatory_profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "jurisdiction",
+          "applicability_status",
+          "review_status"
+        ],
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "minLength": 2
+          },
+          "applicability_status": {
+            "enum": [
+              "applicable",
+              "not_applicable",
+              "partially_applicable",
+              "undetermined"
+            ]
+          },
+          "review_status": {
+            "enum": [
+              "not_assessed",
+              "legal_review",
+              "reviewed",
+              "approved_for_scoped_use"
+            ]
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "review_evidence_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "safety_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hazard_register_ref",
+        "prohibited_actions_ref",
+        "human_review_required",
+        "safety_approval_status"
+      ],
+      "properties": {
+        "hazard_register_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prohibited_actions_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "human_review_required": {
+          "type": "boolean"
+        },
+        "safety_approval_status": {
+          "enum": [
+            "not_assessed",
+            "review_required",
+            "reviewed_for_scoped_use",
+            "not_approved"
+          ]
+        }
+      }
+    },
+    "rights_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "third_party_materials_present",
+        "rights_status",
+        "rights_register_ref"
+      ],
+      "properties": {
+        "third_party_materials_present": {
+          "type": "boolean"
+        },
+        "rights_status": {
+          "enum": [
+            "not_assessed",
+            "pending_permission",
+            "restricted",
+            "cleared_for_declared_scope",
+            "no_third_party_materials"
+          ]
+        },
+        "rights_register_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criteria_refs",
+        "test_status",
+        "validation_status"
+      ],
+      "properties": {
+        "criteria_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "test_status": {
+          "enum": [
+            "not_run",
+            "in_progress",
+            "passed",
+            "failed",
+            "blocked"
+          ]
+        },
+        "test_run_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "validation_status": {
+          "enum": [
+            "not_validated",
+            "in_review",
+            "validated_for_scoped_use",
+            "rejected"
+          ]
+        },
+        "reviewer_role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "review_evidence_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "battery_energy_relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applicable",
+        "applicability_basis"
+      ],
+      "properties": {
+        "applicable": {
+          "type": "boolean"
+        },
+        "applicability_basis": {
+          "type": "string",
+          "minLength": 3
+        },
+        "skill_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "version"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
