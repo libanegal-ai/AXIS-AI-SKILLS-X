@@ -1,7 +1,7 @@
 # AX-BAT-05 — Battery Degradation & Remaining-Life Analysis
 Implementation report v0.1.0  
 Date: 23 December 2026  
-Status: Proposed reference implementation; CI verification pending at publication.
+Status: Proposed reference implementation; GitHub Actions conformance passed.
 
 ## Implemented
 - Provenance-aware capacity observation input.
@@ -12,7 +12,7 @@ Status: Proposed reference implementation; CI verification pending at publicatio
 - JSON schemas, synthetic example, tests, rights notice and limitations.
 
 ## Validation
-A GitHub Actions conformance workflow was added at `.github/workflows/battery-degradation-conformance.yml`. Run: 51249142995. Its final result must be checked before treating CI as passed. Unit test suite contains 12 tests.
+A GitHub Actions conformance workflow was added at `.github/workflows/battery-degradation-conformance.yml`. Run [51249142995](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51249142995) completed successfully. JSON validation passed and all 12 unit tests passed (12/12).
 
 ## Important limitations
 This is not a validated electrochemical degradation model. OLS is descriptive and does not account for nonlinear ageing, calendar ageing, thermal history, duty cycle, charging regime, measurement uncertainty or chemistry-specific effects. RUL is a conditional mathematical scenario, not a prediction guarantee. No default threshold is embedded. Human/domain expert review is mandatory. No BMS/device control, network, persistence or production integration is included.
