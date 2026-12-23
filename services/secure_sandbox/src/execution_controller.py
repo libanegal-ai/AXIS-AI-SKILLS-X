@@ -328,3 +328,48 @@ class PostgresDockerExecutionRecorder:
             backend_execution_id=self.backend_execution_id,
             execution_spec_sha256=self.execution_spec_sha256,
             status=status,output=output,cleanup_confirmed=cleanup_confirmed)
+
+
+    def claim_backend_work(self, *, tenant_id: str, limit: int = 1,
+                           lease_seconds: int = 300) -> list[dict]:
+        tenant=_uuid(tenant_id,"tenant_id")
+        if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=20:
+            raise ExecutionControllerStoreError("limit must be 1..20")
+        if isinstance(lease_seconds,bool) or not isinstance(lease_seconds,int) or not 10<=lease_seconds<=3600:
+            raise ExecutionControllerStoreError("lease_seconds must be 10..3600")
+        with self.tx(tenant) as conn:
+            cur=conn.cursor()
+            try:
+                cur.execute("""WITH candidates AS (
+                    SELECT backend_record_id FROM axis_sandbox_backend_executions
+                    WHERE tenant_id=%s AND status='accepted'
+                      AND (worker_lease_until IS NULL OR worker_lease_until<now())
+                    ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT %s
+                )
+                UPDATE axis_sandbox_backend_executions b SET
+                    worker_lease_until=now()+(%s * interval '1 second'),
+                    worker_attempts=worker_attempts+1,updated_at=now()
+                FROM candidates c WHERE b.backend_record_id=c.backend_record_id
+                RETURNING b.job_id::text,b.backend_execution_id,
+                    b.execution_spec_sha256,b.worker_attempts""",
+                    (tenant,limit,lease_seconds))
+                return [{"job_id":r[0],"execution_id":r[1],
+                         "execution_spec_sha256":r[2].strip(),"attempts":r[3]}
+                        for r in cur.fetchall()]
+            finally: cur.close()
+
+    def release_backend_lease(self, *, tenant_id: str, job_id: str,
+                              backend_execution_id: str, error: str | None = None) -> None:
+        tenant=_uuid(tenant_id,"tenant_id"); job=_uuid(job_id,"job_id")
+        safe_error=(error[:256] if isinstance(error,str) else None)
+        with self.tx(tenant) as conn:
+            cur=conn.cursor()
+            try:
+                cur.execute("""UPDATE axis_sandbox_backend_executions
+                    SET worker_lease_until=NULL,last_worker_error=%s,updated_at=now()
+                    WHERE tenant_id=%s AND job_id=%s::uuid
+                      AND backend_execution_id=%s AND status IN ('accepted','running','cleanup_pending')
+                    RETURNING backend_record_id""",(safe_error,tenant,job,backend_execution_id))
+                if cur.fetchone() is None:
+                    raise ExecutionControllerStoreError("backend lease cannot be released for this state")
+            finally: cur.close()
