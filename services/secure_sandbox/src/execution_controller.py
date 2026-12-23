@@ -302,34 +302,6 @@ class PostgresExecutionControllerStore:
             finally: cur.close()
 
 
-class PostgresDockerExecutionRecorder:
-    """Bind Docker lifecycle callbacks to one immutable tenant/job execution."""
-    def __init__(self, *, store: PostgresExecutionControllerStore,
-                 tenant_id: str, actor_id: str, job_id: str,
-                 backend_execution_id: str, execution_spec_sha256: str):
-        self.store=store
-        self.tenant_id=_uuid(tenant_id,"tenant_id")
-        self.actor_id=_uuid(actor_id,"actor_id")
-        self.job_id=_uuid(job_id,"job_id")
-        self.backend_execution_id=backend_execution_id
-        self.execution_spec_sha256=execution_spec_sha256
-
-    def record_created(self, *, execution_id: str, labels: Mapping[str,str]) -> None:
-        if labels.get("io.axis.sandbox.tenant")!=self.tenant_id or labels.get("io.axis.sandbox.idempotency") is None:
-            raise ExecutionControllerStoreError("Docker labels do not match trusted tenant execution")
-        self.store.record_container_created(tenant_id=self.tenant_id,
-            actor_id=self.actor_id,job_id=self.job_id,
-            backend_execution_id=self.backend_execution_id,container_id=execution_id)
-
-    def record_result(self, *, status: str, output: Any,
-                      cleanup_confirmed: bool) -> None:
-        self.store.record_backend_result(tenant_id=self.tenant_id,
-            actor_id=self.actor_id,job_id=self.job_id,
-            backend_execution_id=self.backend_execution_id,
-            execution_spec_sha256=self.execution_spec_sha256,
-            status=status,output=output,cleanup_confirmed=cleanup_confirmed)
-
-
     def claim_backend_work(self, *, tenant_id: str, limit: int = 1,
                            lease_seconds: int = 300) -> list[dict]:
         tenant=_uuid(tenant_id,"tenant_id")
@@ -373,3 +345,31 @@ class PostgresDockerExecutionRecorder:
                 if cur.fetchone() is None:
                     raise ExecutionControllerStoreError("backend lease cannot be released for this state")
             finally: cur.close()
+
+
+class PostgresDockerExecutionRecorder:
+    """Bind Docker lifecycle callbacks to one immutable tenant/job execution."""
+    def __init__(self, *, store: PostgresExecutionControllerStore,
+                 tenant_id: str, actor_id: str, job_id: str,
+                 backend_execution_id: str, execution_spec_sha256: str):
+        self.store=store
+        self.tenant_id=_uuid(tenant_id,"tenant_id")
+        self.actor_id=_uuid(actor_id,"actor_id")
+        self.job_id=_uuid(job_id,"job_id")
+        self.backend_execution_id=backend_execution_id
+        self.execution_spec_sha256=execution_spec_sha256
+
+    def record_created(self, *, execution_id: str, labels: Mapping[str,str]) -> None:
+        if labels.get("io.axis.sandbox.tenant")!=self.tenant_id or labels.get("io.axis.sandbox.idempotency") is None:
+            raise ExecutionControllerStoreError("Docker labels do not match trusted tenant execution")
+        self.store.record_container_created(tenant_id=self.tenant_id,
+            actor_id=self.actor_id,job_id=self.job_id,
+            backend_execution_id=self.backend_execution_id,container_id=execution_id)
+
+    def record_result(self, *, status: str, output: Any,
+                      cleanup_confirmed: bool) -> None:
+        self.store.record_backend_result(tenant_id=self.tenant_id,
+            actor_id=self.actor_id,job_id=self.job_id,
+            backend_execution_id=self.backend_execution_id,
+            execution_spec_sha256=self.execution_spec_sha256,
+            status=status,output=output,cleanup_confirmed=cleanup_confirmed)
