@@ -134,12 +134,6 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
-      nats:
-        image: nats:2.11-alpine
-        command: ["-js", "-m", "8222"]
-        ports:
-          - 4222:4222
-          - 8222:8222
     env:
       PGPASSWORD: axis_test_admin_password
       AXIS_PG_HOST: 127.0.0.1
@@ -179,6 +173,8 @@ jobs:
            ('10000000-0000-4000-8000-000000000001','axis-test-a','Synthetic Tenant A'),
            ('10000000-0000-4000-8000-000000000002','axis-test-b','Synthetic Tenant B');
           SQL
+      - name: Start NATS JetStream service container
+        run: docker run -d --name axis-nats -p 4222:4222 -p 8222:8222 nats:2.11-alpine -js -m 8222
       - name: Wait for NATS JetStream
         run: |
           for i in $(seq 1 40); do
