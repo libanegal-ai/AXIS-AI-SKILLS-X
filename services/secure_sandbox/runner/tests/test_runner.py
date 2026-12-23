@@ -31,7 +31,7 @@ class RunnerTests(unittest.TestCase):
             data=package(entry="missing.py")
             p=pathlib.Path(tmp)/"p.zip"; p.write_bytes(data)
             root=pathlib.Path(tmp)/"skill"; root.mkdir()
-            with self.assertRaises(RunnerError): extract_package(p,root)
+            with self.assertRaises(RunnerError): extract_package(p,root,"axis.demo","0.1.0")
     def test_rejects_traversal_archive(self):
         buf=io.BytesIO()
         with zipfile.ZipFile(buf,"w") as z:
@@ -40,7 +40,7 @@ class RunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p=pathlib.Path(tmp)/"p.zip"; p.write_bytes(buf.getvalue())
             root=pathlib.Path(tmp)/"skill"; root.mkdir()
-            with self.assertRaises(RunnerError): extract_package(p,root)
+            with self.assertRaises(RunnerError): extract_package(p,root,"axis.demo","0.1.0")
     def test_rejects_duplicate_names(self):
         buf=io.BytesIO()
         with zipfile.ZipFile(buf,"w") as z:
@@ -48,7 +48,7 @@ class RunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p=pathlib.Path(tmp)/"p.zip"; p.write_bytes(buf.getvalue())
             root=pathlib.Path(tmp)/"skill"; root.mkdir()
-            with self.assertRaises(RunnerError): extract_package(p,root)
+            with self.assertRaises(RunnerError): extract_package(p,root,"axis.demo","0.1.0")
     def test_rejects_identity_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=pathlib.Path(tmp)/"p.zip"; p.write_bytes(package())
