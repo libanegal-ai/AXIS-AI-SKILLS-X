@@ -1,0 +1,33 @@
+name: AXIS Road Asset Identity Conformance
+
+on:
+  push:
+    paths:
+      - "services/road_asset_identity/**"
+      - "services/identity/src/authorization.py"
+      - "services/identity/src/oidc_context.py"
+      - "services/secure-runtime/src/security.py"
+      - ".github/workflows/road-asset-identity-conformance.yml"
+  pull_request:
+    paths:
+      - "services/road_asset_identity/**"
+      - "services/identity/src/authorization.py"
+      - "services/identity/src/oidc_context.py"
+      - "services/secure-runtime/src/security.py"
+      - ".github/workflows/road-asset-identity-conformance.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  road-asset-identity-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run tenant-scoped road identity tests
+        env:
+          PYTHONPATH: services/secure-runtime/src:services/identity/src:services/road_asset_identity/src
+        run: python -m unittest discover -s services/road_asset_identity/tests -p "test_*.py" -v
