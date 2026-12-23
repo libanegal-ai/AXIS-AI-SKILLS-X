@@ -1,0 +1,24 @@
+{
+  "asset_ref": "AX-SYNTHETIC-002",
+  "application": "EV",
+  "mapping_rules": [
+    {
+      "fault_code": "SYNTHETIC-CODE-01",
+      "triage_label": "investigate",
+      "evidence_required": [
+        "OEM diagnostic procedure",
+        "qualified technician inspection"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "fault_code": "SYNTHETIC-CODE-01",
+      "observed_at": "2026-01-01T12:00:00Z",
+      "source_ref": "synthetic-source-a",
+      "description": "synthetic diagnostic observation",
+      "severity_label": "caller-supplied-label",
+      "subsystem": "battery-pack"
+    }
+  ]
+}
