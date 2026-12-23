@@ -313,10 +313,10 @@ class PostgresExecutionControllerStore:
             cur=conn.cursor()
             try:
                 cur.execute("""WITH candidates AS (
-                    SELECT backend_record_id FROM axis_sandbox_backend_executions
-                    WHERE tenant_id=%s AND status='accepted'
-                      AND (worker_lease_until IS NULL OR worker_lease_until<now())
-                    ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT %s
+                    SELECT b.backend_record_id FROM axis_sandbox_backend_executions b
+                    WHERE b.tenant_id=%s AND b.status='accepted'
+                      AND (b.worker_lease_until IS NULL OR b.worker_lease_until<now())
+                    ORDER BY b.created_at FOR UPDATE SKIP LOCKED LIMIT %s
                 )
                 UPDATE axis_sandbox_backend_executions b SET
                     worker_lease_until=now()+(%s * interval '1 second'),
@@ -325,9 +325,21 @@ class PostgresExecutionControllerStore:
                 RETURNING b.job_id::text,b.backend_execution_id,
                     b.execution_spec_sha256,b.worker_attempts""",
                     (tenant,limit,lease_seconds))
-                return [{"job_id":r[0],"execution_id":r[1],
-                         "execution_spec_sha256":r[2].strip(),"attempts":r[3]}
-                        for r in cur.fetchall()]
+                rows=cur.fetchall()
+                result=[]
+                for row in rows:
+                    cur.execute("""SELECT actor_id::text,idempotency_key,skill_id,skill_version,
+                        input_sha256,package_sha256 FROM axis_sandbox_jobs
+                        WHERE tenant_id=%s AND job_id=%s::uuid""",(tenant,row[0]))
+                    identity=cur.fetchone()
+                    if identity is None:
+                        raise ExecutionControllerStoreError("claimed backend job has no tenant-local job identity")
+                    result.append({"job_id":row[0],"execution_id":row[1],
+                        "execution_spec_sha256":row[2].strip(),"attempts":row[3],
+                        "actor_id":identity[0],"idempotency_key":identity[1],
+                        "skill_id":identity[2],"skill_version":identity[3],
+                        "input_sha256":identity[4].strip(),"package_sha256":identity[5].strip()})
+                return result
             finally: cur.close()
 
     def release_backend_lease(self, *, tenant_id: str, job_id: str,
