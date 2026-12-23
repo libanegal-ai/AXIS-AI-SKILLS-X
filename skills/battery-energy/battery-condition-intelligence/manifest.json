@@ -1,0 +1,16 @@
+{
+  "skill_id": "AX-BAT-04",
+  "name": "Battery Condition Intelligence (SOC / SOH / SOP Context)",
+  "version": "0.1.0",
+  "domain": "battery-energy",
+  "status": "draft",
+  "execution_mode": "deterministic_reference",
+  "entrypoint": "src/condition.py:evaluate_condition",
+  "read_only": true,
+  "human_review_required": true,
+  "commercialUseAllowed": false,
+  "rights_status": "pending_documented_permission",
+  "safety_class": "informational_only",
+  "inputs": "schemas/input.schema.json",
+  "outputs": "schemas/output.schema.json"
+}
