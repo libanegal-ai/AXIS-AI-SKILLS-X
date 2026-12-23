@@ -1,0 +1,58 @@
+workflow_id: road_maintenance_evidence_triage
+version: 0.1.0
+status: proposed
+purpose: >
+  Organise authorised maintenance evidence, identify missing or conflicting
+  records, and prepare a human-review queue. This workflow does not approve
+  repairs, certify work, or release a vehicle to service.
+trigger:
+  type: authorised_record_submission
+  required_context:
+    - tenant_id_from_trusted_identity_context
+    - actor_authorisation
+    - vehicle_asset_reference
+    - source_reference
+steps:
+  - id: validate_authority
+    action: verify_actor_tenant_asset_scope
+    on_failure: block
+  - id: validate_rights
+    action: verify_declared_source_permission_and_intended_use
+    on_failure: block
+  - id: validate_record
+    action: validate_schema_timestamp_units_and_required_fields
+    on_failure: quarantine_for_review
+  - id: preserve_provenance
+    action: record_source_ingestion_and_transformation_lineage
+  - id: compare_existing_records
+    action: identify_duplicates_conflicts_and_missing_context
+    automatic_merge: false
+  - id: prepare_summary
+    action: produce_advisory_evidence_summary
+    output_states:
+      - reported
+      - observed
+      - estimated
+      - conflicting
+      - incomplete
+  - id: human_review
+    action: request_authorised_technician_or_fleet_reviewer
+    required: true
+  - id: record_decision
+    action: store_reviewer_identity_decision_and_evidence_reference
+    requires_separate_trusted_approval: true
+failure_handling:
+  retries: bounded
+  idempotency_key_required: true
+  duplicate_submission: detect_and_link_without_silent_overwrite
+  missing_permission: block
+  uncertain_asset_identity: hold_for_review
+  missing_or_conflicting_safety_context: escalate
+prohibited:
+  - vehicle_actuation
+  - safety_system_control
+  - repair_approval
+  - statutory_inspection_certification
+  - return_to_service_decision
+audit:
+  record_actor_tenant_asset_source_workflow_version_and_review_events: true
