@@ -24,3 +24,18 @@ Fake backend and in-memory job store are used only in unit tests. No Docker/Podm
 Runtime must be explicitly wired to SecureSandboxBroker.execute. Do not execute untrusted Skills until a real hardened backend, durable job store and audit integration have been configured and reviewed.
 
 Conformance workflow: .github/workflows/secure-sandbox-conformance.yml
+
+
+## Durable Job Store & Recovery v0.1.0
+
+Migration: `migrations/005_sandbox_jobs.sql`. Adapter:
+`src/postgres_job_store.py` (`PostgresSandboxJobStore`).
+
+- Tenant-scoped idempotency is enforced by a PostgreSQL unique constraint.
+- `reserve` uses one atomic INSERT ... ON CONFLICT operation.
+- Job result/status and audit are written through the same trusted tenant transaction adapter.
+- `claim_stale` uses `FOR UPDATE SKIP LOCKED` and a time-bounded reconciliation lease.
+- A stale `running` job becomes `reconciliation_required`; it is **never blindly re-executed**.
+- A trusted recovery worker must query the backend by its execution ID/idempotency key and call `complete` only after an authoritative terminal outcome is known.
+
+The migration requires the shared AXIS tenant function `axis_current_tenant_id()`. Deploy with a non-owner application role without BYPASSRLS and explicitly reviewed grants. Unit tests use fake cursor/transaction adapters; they do not prove PostgreSQL SQL behaviour, RLS enforcement, crash recovery against a real backend, or concurrent database correctness. No live migration or production database test is claimed.
