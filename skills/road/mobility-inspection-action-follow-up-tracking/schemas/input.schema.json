@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/mobility-inspection-action-follow-up/input-v0.1.0",
+  "title": "AXIS Mobility Inspection Action Follow-up Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "inspectionReference",
+    "proposedActions"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "inspectionReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "referenceId"
+      ],
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sourceSystem": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "inspectionDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "findingReferences": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "proposedActions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "actionId",
+          "sourceFindingReference",
+          "actionDescription"
+        ],
+        "properties": {
+          "actionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "sourceFindingReference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "actionDescription": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "ownerReference": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "teamReference": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "initialStatus": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "awaiting_human_approval",
+              "approved",
+              "assigned",
+              "in_progress",
+              "blocked",
+              "awaiting_completion_review",
+              "completed_human_confirmed",
+              "cancelled"
+            ]
+          },
+          "statusDecision": {
+            "$ref": "#/$defs/humanDecision"
+          },
+          "evidenceReferences": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "statusUpdates": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "actionId",
+          "newStatus",
+          "decision"
+        ],
+        "properties": {
+          "actionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "newStatus": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "awaiting_human_approval",
+              "approved",
+              "assigned",
+              "in_progress",
+              "blocked",
+              "awaiting_completion_review",
+              "completed_human_confirmed",
+              "cancelled"
+            ]
+          },
+          "decision": {
+            "$ref": "#/$defs/humanDecision"
+          }
+        }
+      }
+    },
+    "routingDirectoryReference": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 4000
+    }
+  },
+  "$defs": {
+    "humanDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actorReference",
+        "timestamp",
+        "decision"
+      ],
+      "properties": {
+        "actorReference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected",
+            "assigned",
+            "started",
+            "blocked",
+            "submitted_for_completion_review",
+            "completion_confirmed",
+            "cancelled",
+            "other"
+          ]
+        },
+        "evidenceReferences": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "uniqueItems": true
+        },
+        "commentReference": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    }
+  }
+}
