@@ -1,0 +1,8 @@
+- id: AX-BAT-16-T01
+  purpose: Assess evidence references against dated, versioned obligation registers.
+- id: AX-BAT-16-T02
+  purpose: Preserve jurisdiction and effective-date scope.
+- id: AX-BAT-16-T03
+  purpose: Flag missing, expired, unverified and carbon-methodology evidence.
+- id: AX-BAT-16-T04
+  purpose: Never issue legal compliance or certification conclusions.
