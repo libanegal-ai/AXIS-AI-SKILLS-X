@@ -7,7 +7,7 @@
 
 ## Purpose
 
-This package defines the first reference domain workspace on the shared AXIS Universal Mobility Platform. Its initial scope is deliberately narrow: authorised road-vehicle identity, configuration, maintenance, inspection and lifecycle evidence, with advisory reporting.
+This package defines the first reference domain workspace on the shared AXIS Universal Mobility Platform. Its scope covers authorised road-vehicle identity, configuration, maintenance, inspection and lifecycle evidence, plus camera-asset operations, road-sign inventory and parking-facility management, with advisory reporting.
 
 It reuses shared AXIS identity, tenant isolation, data-quality, Skills registry/runtime, evidence, policy, audit and workflow contracts. It is not a separate platform.
 
