@@ -8,8 +8,8 @@ from dispatcher import ExecutionDispatcher,DispatchDenied
 from worker import WorkerProcessor
 
 class FakeQueue:
- def __init__(self): self.items={}; self.acked=[]; self.retried=[]; self.dlq=[]
- def publish(self,e): self.items[e.message_id]=e
+ def __init__(self): self.items={}; self.acked=[]; self.retried=[]; self.dlq=[]; self.outbox=[]
+ def publish_with_outbox(self,e,event): self.items[e.message_id]=e; self.outbox.append(dict(event))
  def receive(self,visibility_timeout_seconds): return next(iter(self.items.values()),None)
  def acknowledge(self,m): self.acked.append(m); self.items.pop(m,None)
  def retry(self,m,delay_seconds,reason_code): self.retried.append((m,delay_seconds,reason_code))
@@ -32,7 +32,7 @@ class DistributedRuntimeTests(unittest.TestCase):
  def setUp(self):
   self.key=b"K"*32; self.signer=HMACEnvelopeSigner(self.key); self.queue=FakeQueue()
   self.audit=FakeAudit(); self.ids=FakeIdempotency(); self.now=10000
-  self.dispatcher=ExecutionDispatcher(self.queue,self.signer,self.audit,lambda req:True,clock=lambda:self.now)
+  self.dispatcher=ExecutionDispatcher(self.queue,self.signer,lambda req:True,clock=lambda:self.now)
  def submit(self,**kw):
   defaults=dict(tenant_id="tenant-a",actor_id="actor-a",request_id="req-a",correlation_id="corr-a",
    skill_id="axis.foundational.mobility-data-interpretation",skill_version="0.1.0",
@@ -42,11 +42,13 @@ class DistributedRuntimeTests(unittest.TestCase):
   return WorkerProcessor(self.queue,self.ids,self.audit,self.signer,
    execute or (lambda e:{"ok":True}),max_attempts=max_attempts,retry_delay_seconds=7)
  def test_dispatch_authorizes_before_publish(self):
-  e=self.submit(); self.assertIn(e.message_id,self.queue.items); self.assertEqual(self.audit.events[0]["event_type"],"execution.requested")
+  e=self.submit(); self.assertIn(e.message_id,self.queue.items); self.assertEqual(self.queue.outbox[0]["event_type"],"execution.requested")
  def test_dispatch_denied_does_not_publish(self):
-  d=ExecutionDispatcher(self.queue,self.signer,self.audit,lambda req:False,clock=lambda:self.now)
+  d=ExecutionDispatcher(self.queue,self.signer,lambda req:False,clock=lambda:self.now)
   with self.assertRaises(DispatchDenied): d.submit(tenant_id="t",actor_id="a",request_id="r",correlation_id="c",skill_id="axis.foundational.test-skill",skill_version="1.0.0",environment="test",idempotency_key="i",payload={})
   self.assertEqual(self.queue.items,{})
+ def test_dispatch_rejects_invalid_ttl(self):
+  with self.assertRaises(Exception): self.submit(ttl_seconds=901)
  def test_worker_executes_and_acknowledges_after_audit(self):
   e=self.submit(); self.assertEqual(self.worker().process(e,now=self.now),"completed")
   self.assertEqual(self.queue.acked,[e.message_id]); self.assertEqual(self.ids.states[("tenant-a","idem-a")],"completed")
