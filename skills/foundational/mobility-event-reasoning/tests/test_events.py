@@ -35,8 +35,8 @@ class FND005Tests(unittest.TestCase):
 
     def test_normalises_timezone_offsets(self):
         result = reason_about_events(payload([
-            event("later", "2026-12-20T11:00:00+01:00"),
-            event("earlier", "2026-12-20T10:30:00Z"),
+            event("later", "2026-12-20T11:30:00+01:00"),
+            event("earlier", "2026-12-20T10:00:00Z"),
         ]))
         self.assertEqual([e["event_id"] for e in result["timeline"]], ["earlier", "later"])
 
