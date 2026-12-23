@@ -136,7 +136,7 @@ def explain_assessment(payload: Mapping[str, Any]) -> Dict[str, Any]:
     uncertainty.extend(blocked)
 
     hard_errors = any(f["severity"] == "error" for f in findings)
-    review = hard_errors or bool(uncertainty) or bool(payload.get("human_review_requested", False))
+    review = bool(findings) or bool(uncertainty) or bool(payload.get("human_review_requested", False))
     if hard_errors:
         status = "needs_review"
     elif findings or uncertainty:
