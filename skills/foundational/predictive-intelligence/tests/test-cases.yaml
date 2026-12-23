@@ -1,0 +1,54 @@
+schema_version: "1.0"
+skill_id: "axis.foundational.predictive-intelligence"
+skill_version: "0.1.0"
+status: "defined_not_yet_executed"
+fixture_policy: "Synthetic numeric observations only; no customer or third-party data."
+cases:
+  - id: FND006-T001
+    type: baseline
+    requirement: three or more linear numeric observations
+    expected: deterministic OLS fit and forecast points
+  - id: FND006-T002
+    type: insufficiency
+    requirement: fewer than three observations
+    expected: no forecast and insufficient_data status
+  - id: FND006-T003
+    type: safety
+    requirement: declared_use is safety_critical
+    expected: blocked; forecast unavailable; human review required
+  - id: FND006-T004
+    type: validation
+    requirement: duplicate observation IDs
+    expected: ValueError
+  - id: FND006-T005
+    type: validation
+    requirement: duplicate timestamps
+    expected: ValueError
+  - id: FND006-T006
+    type: validation
+    requirement: non-finite numeric value
+    expected: ValueError
+  - id: FND006-T007
+    type: time
+    requirement: timezone-naive timestamp
+    expected: ValueError
+  - id: FND006-T008
+    type: determinism
+    requirement: same input repeated
+    expected: identical output
+  - id: FND006-T009
+    type: provenance
+    requirement: source references retained after chronological sorting
+    expected: source lineage retained
+  - id: FND006-T010
+    type: uncertainty
+    requirement: forecast is generated
+    expected: explicit statement that MAE is not a calibrated interval
+  - id: FND006-T011
+    type: bounds
+    requirement: forecast_steps outside 1..24
+    expected: ValueError
+  - id: FND006-T012
+    type: rights
+    requirement: Skill receives only caller-supplied observations
+    expected: no external data access
