@@ -1,0 +1,22 @@
+{
+  "skill_id": "AX-BAT-05",
+  "name": "Battery Degradation & Remaining-Life Analysis",
+  "version": "0.1.0",
+  "status": "draft",
+  "domain": "battery-energy",
+  "entrypoint": "src/degradation.py",
+  "commercialUseAllowed": false,
+  "execution": {
+    "mode": "local-reference",
+    "readOnly": true,
+    "network": false,
+    "persistence": false,
+    "deviceControl": false
+  },
+  "limitations": [
+    "Not a validated battery ageing model",
+    "RUL is a conditional linear scenario only",
+    "Human review required"
+  ],
+  "rights_status": "No commercial licence grant; verify permissions before use"
+}
