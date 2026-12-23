@@ -39,3 +39,26 @@ Migration: `migrations/005_sandbox_jobs.sql`. Adapter:
 - A trusted recovery worker must query the backend by its execution ID/idempotency key and call `complete` only after an authoritative terminal outcome is known.
 
 The migration requires the shared AXIS tenant function `axis_current_tenant_id()`. Deploy with a non-owner application role without BYPASSRLS and explicitly reviewed grants. Unit tests use fake cursor/transaction adapters; they do not prove PostgreSQL SQL behaviour, RLS enforcement, crash recovery against a real backend, or concurrent database correctness. No live migration or production database test is claimed.
+
+
+## Sandbox Execution Reconciliation Service v0.1.0
+
+Implementation: `src/sandbox_reconciler.py`; tests:
+`tests/test_sandbox_reconciler.py`; workflow:
+`.github/workflows/secure-sandbox-reconciliation.yml`.
+
+The reconciler claims stale tenant-scoped jobs and calls only the backend
+`lookup(tenant_id, idempotency_key, execution_id)` contract. It never calls
+`run`, never resubmits a Skill, and never treats a missing backend record as
+proof that execution did not happen. `running`, `not_found`, `unknown`, or
+backend lookup errors remain unresolved for a later lease/reconciliation pass.
+Terminal results are accepted only with matching execution identity, cleanup
+confirmation, the required isolation profile, and bounded finite-JSON output.
+
+A production backend must provide authoritative lookup semantics for both
+execution ID and idempotency key, including the uncertain window where the
+worker crashed after backend dispatch but before the execution ID was stored.
+A backend that cannot provide this contract must leave the job unresolved and
+must not be retried automatically. This service does not implement a real
+backend, PostgreSQL deployment, scheduler, or distributed worker lease itself.
+Unit tests use fake adapters and are not evidence of production recovery.
