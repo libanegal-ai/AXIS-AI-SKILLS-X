@@ -461,3 +461,39 @@ This matrix is an internal proposed engineering planning artefact. It is not a l
 All third-party material must be excluded unless a licence or documented permission clearly authorises the intended use, including commercial use where relevant. Where rights are unclear, obtain written permission or do not use the material. Preserve applicable attribution and share-alike requirements.
 
 **End of document.**
+
+
+---
+
+## 4. Road infrastructure operations capabilities (proposed addition)
+
+The Road & Automotive workspace is extended with three related capability groups. These are shared-platform-enabled domain packages, not new standalone platforms.
+
+| Capability group | Primary workspace | Additional relevance | Shared foundations | Principal gap links | Candidate functions |
+|---|---|---|---|---|---|
+| Authorised camera operations management | Road & Automotive | Public Transport; selected port, rail or airport asset estates only after separate domain review | Asset identity, authorised integration gateway, evidence ledger, privacy/retention policy, RBAC/ABAC, audit, incident workflow | GM-05, GM-08, GM-11, GM-13, GM-14, GM-17, GM-18 | Camera asset inventory, health/connectivity status, feed availability metadata, incident evidence references, maintenance, access/retention audit |
+| Road-sign asset management | Road & Automotive | Public Transport corridors and micromobility infrastructure where road-authority scope applies | Geospatial asset registry, ontology, evidence/provenance, maintenance workflow, human review | GM-02, GM-03, GM-08, GM-11, GM-14, GM-18 | Sign inventory/location, condition, damage/obstruction reporting, inspection and maintenance scheduling, repair evidence |
+| Parking facility and bay management | Road & Automotive | Public Transport depots/interchanges and authorised shared-mobility facilities | Asset/space identity, event ingestion, occupancy confidence, workflow, commercial/payment integration, audit | GM-01, GM-03, GM-04, GM-05, GM-10, GM-18, GM-19 | Facility/zone/bay registry, occupancy and availability estimates, reservations if authorised, maintenance, payment reconciliation if separately approved |
+
+### 4.1 Mandatory privacy, authority and safety boundaries
+
+- Camera access must have documented lawful authority, a specific purpose, role/case-based access, data minimisation, retention/deletion controls and auditable exports. A privacy impact assessment is required where applicable.
+- No facial recognition, biometric identification, persistent person tracking or individual profiling is included in this capability baseline.
+- Camera-derived observations are evidence candidates, not automatic legal determinations. Human review is required for incident evidence and any consequential action.
+- Road-sign recognition or condition analysis is advisory. Uncertain or safety-critical observations must be escalated to an authorised road authority or qualified reviewer.
+- AXIS does not autonomously change traffic signs, control signal phases, direct road users, issue penalties, determine infringements, authorise towing or certify statutory compliance.
+- Parking occupancy must expose source, timestamp, confidence and stale-data status. Probabilistic occupancy must not be presented as verified fact.
+- Reservations, payments, enforcement or third-party camera/sensor connections require separate written permissions, jurisdiction-specific review and dedicated security/compliance assessment.
+- No raw video, personal data, third-party datasets or proprietary software may be included without documented rights and lawful authority covering the intended use, including commercial use where relevant.
+
+### 4.2 Minimum evidence before pilot
+
+1. Written authority and data/API permissions for every camera, sign inventory, sensor, parking operator and payment interface.
+2. Privacy and data-protection assessment, purpose/retention schedule, access matrix and incident process.
+3. Road-authority and jurisdiction-specific review of sign classifications, location data and safety escalation.
+4. Tests for camera access denial, retention/deletion, export audit and no biometric/person-tracking capability.
+5. Tests for sign identity/location conflicts, uncertain recognition, damaged/obstructed sign escalation and human confirmation.
+6. Tests for parking occupancy staleness, sensor conflicts, accessible-bay restrictions, duplicate events and payment reconciliation boundaries.
+7. Demonstration that no autonomous penalty, towing, traffic control or statutory approval action can be triggered.
+
+The detailed package specification is maintained at `domains/road_automotive/capabilities/road-infrastructure-operations.yaml`. The package remains proposed and has no live camera, road-sign, parking, payment or enforcement integration.
