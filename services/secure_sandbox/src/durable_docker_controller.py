@@ -66,13 +66,13 @@ class DurableDockerBackendController:
                 spec=self.resolve(tenant_id=tenant_id,job_id=job["job_id"])
                 if getattr(spec,"tenant_id",None)!=tenant_id:
                     raise DurableDockerControllerError("resolved spec tenant mismatch")
-                if getattr(spec,"package_sha256",None) is None or getattr(spec,"input_sha256",None) is None:
-                    raise DurableDockerControllerError("resolved spec is missing digests")
-                if getattr(spec,"idempotency_key",None) is None:
-                    raise DurableDockerControllerError("resolved spec is missing idempotency key")
+                for field in ("idempotency_key","skill_id","skill_version",
+                              "input_sha256","package_sha256"):
+                    if getattr(spec,field,None)!=job[field]:
+                        raise DurableDockerControllerError("resolved spec "+field+" does not match durable job identity")
                 bound=_SpecProxy(spec,job["job_id"])
                 recorder=PostgresDockerExecutionRecorder(store=self.store,
-                    tenant_id=tenant_id,actor_id=getattr(spec,"actor_id"),
+                    tenant_id=tenant_id,actor_id=job["actor_id"],
                     job_id=job["job_id"],backend_execution_id=job["execution_id"],
                     execution_spec_sha256=job["execution_spec_sha256"])
                 backend=self.backend_factory(recorder)
