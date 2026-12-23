@@ -76,7 +76,7 @@ class FND006Tests(unittest.TestCase):
 
     def test_mae_not_described_as_prediction_interval(self):
         result = analyse_series(payload())
-        self.assertIn("not a calibrated future uncertainty interval", result["uncertainty_statement"])
+        self.assertIn("No calibrated prediction interval is provided", result["uncertainty_statement"])
 
     def test_forecast_steps_bounds(self):
         with self.assertRaises(ValueError):
