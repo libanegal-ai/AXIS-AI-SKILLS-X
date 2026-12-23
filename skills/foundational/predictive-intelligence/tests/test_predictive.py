@@ -70,7 +70,8 @@ class FND006Tests(unittest.TestCase):
     def test_provenance_survives_sorting(self):
         rows = [obs("later", 3, 3), obs("earlier", 1, 1), obs("middle", 2, 2)]
         result = analyse_series(payload(rows))
-        self.assertEqual([r["observation_id"] for r in result["forecast"][:0]], [])
+        self.assertEqual([r["observation_id"] for r in result["observations"]], ["earlier", "middle", "later"])
+        self.assertEqual(result["observations"][0]["source_reference"], "synthetic://obs/earlier")
         self.assertAlmostEqual(result["diagnostics"]["slope_per_observation"], 1.0)
 
     def test_mae_not_described_as_prediction_interval(self):
