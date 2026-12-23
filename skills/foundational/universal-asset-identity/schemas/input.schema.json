@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/fnd-002/input/v0.1.0",
+  "title": "FND-002 Universal Asset Identity Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "domain", "asset_records"],
+  "properties": {
+    "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "domain": {
+      "type": "string",
+      "enum": ["road_electric_mobility", "aviation", "maritime", "railway", "heavy_equipment", "public_transport", "micromobility"]
+    },
+    "asset_records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["axis_asset_id", "identifiers", "source"],
+        "properties": {
+          "axis_asset_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "asset_type": { "type": "string", "maxLength": 100 },
+          "manufacturer": { "type": "string", "maxLength": 160 },
+          "model": { "type": "string", "maxLength": 160 },
+          "identifiers": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["namespace", "value", "issuer", "evidence_reference", "asserted_at", "declared_verification"],
+              "properties": {
+                "namespace": { "type": "string", "pattern": "^[a-z][a-z0-9._:-]{1,127}$" },
+                "value": { "type": "string", "minLength": 1, "maxLength": 256 },
+                "issuer": { "type": "string", "minLength": 1, "maxLength": 160 },
+                "evidence_reference": { "type": "string", "minLength": 1, "maxLength": 512 },
+                "asserted_at": { "type": "string", "format": "date-time" },
+                "declared_verification": {
+                  "type": "string",
+                  "enum": ["unverified", "source_asserted", "externally_verified"]
+                }
+              }
+            }
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_type", "source_reference"],
+            "properties": {
+              "source_type": { "type": "string", "enum": ["user_report", "manufacturer_record", "registry_extract", "inspection_record", "system_export", "other"] },
+              "source_reference": { "type": "string", "minLength": 1, "maxLength": 512 }
+            }
+          }
+        }
+      }
+    }
+  }
+}
