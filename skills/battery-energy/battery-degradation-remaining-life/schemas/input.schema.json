@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_ref",
+    "chemistry",
+    "application",
+    "rated_capacity_kwh",
+    "observations"
+  ],
+  "properties": {
+    "asset_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "chemistry": {
+      "type": "string",
+      "minLength": 1
+    },
+    "application": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rated_capacity_kwh": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "timestamp",
+          "measured_capacity_kwh",
+          "source_ref"
+        ],
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "measured_capacity_kwh": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cycle_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "end_of_life_retention_fraction": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "minimum_observations": {
+      "type": "integer",
+      "minimum": 3,
+      "default": 3
+    },
+    "minimum_span_days": {
+      "type": "number",
+      "minimum": 0,
+      "default": 30
+    }
+  }
+}
