@@ -1,0 +1,17 @@
+{
+  "request_id": "req-synthetic-001",
+  "tenant_namespace": "tenant-demo",
+  "application_context": "road_vehicle",
+  "asset_type": "battery_pack",
+  "manufacturer": "Example Motors (synthetic)",
+  "model": "Pack-X (synthetic)",
+  "chemistry": "declared-LFP",
+  "configuration": "synthetic 96s1p example; not an engineering specification",
+  "identifiers": [{
+    "identifier_type": "manufacturer_serial",
+    "value": "SYNTHETIC-PACK-0001",
+    "source_type": "user_declaration",
+    "source_reference": "synthetic-fixture-001",
+    "captured_at": "2026-12-23T00:00:00Z"
+  }]
+}
