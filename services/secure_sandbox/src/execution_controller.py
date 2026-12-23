@@ -372,8 +372,10 @@ class PostgresDockerExecutionRecorder:
         self.execution_spec_sha256=execution_spec_sha256
 
     def record_created(self, *, execution_id: str, labels: Mapping[str,str]) -> None:
-        if labels.get("io.axis.sandbox.tenant")!=self.tenant_id or labels.get("io.axis.sandbox.idempotency") is None:
-            raise ExecutionControllerStoreError("Docker labels do not match trusted tenant execution")
+        if (labels.get("io.axis.sandbox.tenant")!=self.tenant_id
+                or labels.get("io.axis.sandbox.job")!=self.job_id
+                or labels.get("io.axis.sandbox.idempotency") is None):
+            raise ExecutionControllerStoreError("Docker labels do not match trusted tenant/job execution")
         self.store.record_container_created(tenant_id=self.tenant_id,
             actor_id=self.actor_id,job_id=self.job_id,
             backend_execution_id=self.backend_execution_id,container_id=execution_id)
