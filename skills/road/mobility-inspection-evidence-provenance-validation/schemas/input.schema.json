@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/mobility-inspection-evidence-provenance-validation/input/0.1.0",
+  "title": "AXIS Mobility Inspection Evidence Provenance Review Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["inspectionReference", "evidenceRecords"],
+  "properties": {
+    "inspectionReference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "domainContext": {
+      "type": "string",
+      "const": "road_electric_mobility"
+    },
+    "evidenceRecords": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidenceId", "evidenceType"],
+        "properties": {
+          "evidenceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "evidenceType": {
+            "type": "string",
+            "enum": ["inspection_note", "image_reference", "measurement_record", "document_reference", "video_reference", "other"]
+          },
+          "sourceOrganisationClaim": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "submitterClaim": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "authorRoleClaim": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "eventTimestamp": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "timezoneText": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "submittedAt": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "sourceReference": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "fileMetadata": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "fileName": {"type": "string", "maxLength": 255},
+              "mediaType": {"type": "string", "maxLength": 120},
+              "declaredByteSize": {"type": "integer", "minimum": 0},
+              "digestAlgorithm": {"type": "string", "maxLength": 40},
+              "digestText": {"type": "string", "maxLength": 256}
+            }
+          },
+          "custodyEvents": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["eventDescription"],
+              "properties": {
+                "eventDescription": {"type": "string", "minLength": 1, "maxLength": 500},
+                "actorClaim": {"type": "string", "maxLength": 200},
+                "eventTimestamp": {"type": "string", "maxLength": 100},
+                "recordReference": {"type": "string", "maxLength": 500}
+              }
+            }
+          },
+          "relatedInspectionReference": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    }
+  }
+}
