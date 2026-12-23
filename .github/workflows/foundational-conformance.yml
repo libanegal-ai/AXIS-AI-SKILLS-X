@@ -143,6 +143,8 @@ jobs:
       AXIS_PG_DATABASE: axis_test
       AXIS_PG_USER: axis_runtime
       AXIS_PG_PASSWORD: axis_test_runtime_password
+      AXIS_PG_ADMIN_USER: postgres
+      AXIS_PG_ADMIN_PASSWORD: axis_test_admin_password
       AXIS_NATS_URL: nats://127.0.0.1:4222
     steps:
       - uses: actions/checkout@v4
