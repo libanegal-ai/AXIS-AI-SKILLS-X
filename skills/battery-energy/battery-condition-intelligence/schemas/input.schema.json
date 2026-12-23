@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AX-BAT-04 Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["assessment_id", "battery_context", "indicators"],
+  "properties": {
+    "assessment_id": {"type": "string", "minLength": 1},
+    "assessed_at": {"type": "string", "format": "date-time"},
+    "battery_context": {
+      "type": "object", "additionalProperties": false,
+      "required": ["chemistry", "application"],
+      "properties": {
+        "chemistry": {"type": "string", "minLength": 1},
+        "application": {"type": "string", "minLength": 1},
+        "manufacturer": {"type": ["string", "null"]},
+        "model": {"type": ["string", "null"]},
+        "operating_state": {"type": ["string", "null"]},
+        "ambient_temperature_c": {"type": ["number", "null"]}
+      }
+    },
+    "indicators": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["metric", "value", "unit", "method", "observed_at", "source"],
+        "properties": {
+          "metric": {"enum": ["SOC", "SOH", "SOP"]},
+          "value": {"type": "number"},
+          "unit": {"type": "string", "minLength": 1},
+          "method": {"type": "string", "minLength": 1},
+          "observed_at": {"type": "string", "format": "date-time"},
+          "source": {"type": "string", "minLength": 1},
+          "uncertainty": {"type": ["number", "null"], "minimum": 0},
+          "reference_id": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}
