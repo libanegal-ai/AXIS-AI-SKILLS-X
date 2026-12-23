@@ -1,0 +1,10 @@
+- id: AX-BAT-11-T01
+  purpose: Structure service, repair and lifecycle events with provenance.
+- id: AX-BAT-11-T02
+  purpose: Flag missing component/evidence references and duplicate event IDs.
+- id: AX-BAT-11-T03
+  purpose: Validate timestamps, source and provider fields.
+- id: AX-BAT-11-T04
+  purpose: Preserve ownership/custody claims as unverified declarations.
+- id: AX-BAT-11-T05
+  purpose: Do not determine warranty entitlement or service authenticity.
