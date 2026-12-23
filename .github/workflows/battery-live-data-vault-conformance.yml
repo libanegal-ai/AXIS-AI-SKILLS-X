@@ -1,0 +1,28 @@
+name: Battery live data and evidence vault conformance
+on:
+  push:
+    paths:
+      - 'services/battery_evidence_vault/**'
+      - 'services/battery_telemetry_ingress/**'
+      - '.github/workflows/battery-live-data-vault-conformance.yml'
+  pull_request:
+    paths:
+      - 'services/battery_evidence_vault/**'
+      - 'services/battery_telemetry_ingress/**'
+      - '.github/workflows/battery-live-data-vault-conformance.yml'
+  workflow_dispatch:
+jobs:
+  battery-live-data-vault:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Compile reference services
+        run: python -m py_compile services/battery_evidence_vault/src/evidence_vault.py services/battery_telemetry_ingress/src/telemetry_ingress.py
+      - name: Evidence Vault tests
+        working-directory: services/battery_evidence_vault
+        run: python -m unittest discover -s tests -v
+      - name: Telemetry ingress tests
+        working-directory: services/battery_telemetry_ingress
+        run: python -m unittest discover -s tests -v
