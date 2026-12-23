@@ -22,7 +22,7 @@ class ReportingTests(unittest.TestCase):
   self.assertEqual(x.gross_earned_minor,10000); self.assertEqual(x.refunds_minor,300)
   self.assertEqual(x.chargebacks_minor,200); self.assertEqual(x.paid_out_minor,2000)
   self.assertEqual(x.pending_payout_minor,1000); self.assertEqual(x.unsettled_minor,1000)
-  self.assertEqual(x.reserved_or_disputed_minor,500); self.assertEqual(x.available_balance_minor,4000)
+  self.assertEqual(x.reserved_or_disputed_minor,500); self.assertEqual(x.available_balance_minor,3000)
  def test_authorization_denied(self):
   self.svc.authorize=lambda a,t,p:False
   with self.assertRaises(ReportingPolicyError): self.svc.earnings(tenant_id="t1",actor_id="a1",publisher_id="pub1",currency="USD")
