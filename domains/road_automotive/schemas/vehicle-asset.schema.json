@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/road-automotive/vehicle-asset.schema.json",
+  "title": "AXIS Road Vehicle Asset Record",
+  "description": "Proposed source-aware vehicle asset record. This schema does not prove physical identity, ownership, roadworthiness or safety.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record_id", "domain_id", "asset_class", "identity", "record_status"],
+  "properties": {
+    "record_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "domain_id": {"const": "road_automotive"},
+    "asset_class": {
+      "type": "string",
+      "enum": ["passenger_vehicle", "light_commercial_vehicle", "heavy_road_vehicle", "road_vehicle_component"]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identifiers", "match_status"],
+      "properties": {
+        "identifiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["namespace", "value", "source_ref"],
+            "properties": {
+              "namespace": {"type": "string", "minLength": 1, "maxLength": 80},
+              "value": {"type": "string", "minLength": 1, "maxLength": 256},
+              "source_ref": {"type": "string", "minLength": 1, "maxLength": 512},
+              "observed_at": {"type": ["string", "null"], "format": "date-time"}
+            }
+          },
+          "minItems": 1
+        },
+        "match_status": {"type": "string", "enum": ["unmatched", "candidate", "matched_reviewed", "conflicting", "unknown"]},
+        "match_method": {"type": ["string", "null"], "maxLength": 120},
+        "review_evidence_ref": {"type": ["string", "null"], "maxLength": 512}
+      }
+    },
+    "configuration": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "manufacturer": {"type": ["string", "null"], "maxLength": 160},
+        "model_reference": {"type": ["string", "null"], "maxLength": 160},
+        "model_year": {"type": ["integer", "null"], "minimum": 1886, "maximum": 2200},
+        "powertrain_context": {"type": "string", "enum": ["combustion", "hybrid", "battery_electric", "other", "unknown"]},
+        "configuration_source_ref": {"type": ["string", "null"], "maxLength": 512},
+        "effective_from": {"type": ["string", "null"], "format": "date-time"},
+        "effective_to": {"type": ["string", "null"], "format": "date-time"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_system": {"type": ["string", "null"], "maxLength": 160},
+        "source_record_ref": {"type": ["string", "null"], "maxLength": 512},
+        "ingested_at": {"type": ["string", "null"], "format": "date-time"},
+        "transformation_version": {"type": ["string", "null"], "maxLength": 80}
+      }
+    },
+    "record_status": {"type": "string", "enum": ["reported", "observed", "estimated", "reviewed", "verified_by_authorised_process", "conflicting", "incomplete", "stale"]},
+    "limitations": {"type": "array", "items": {"type": "string", "maxLength": 500}},
+    "human_review_required": {"type": "boolean", "default": true}
+  }
+}
