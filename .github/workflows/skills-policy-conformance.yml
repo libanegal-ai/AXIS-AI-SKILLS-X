@@ -4,23 +4,31 @@ on:
     branches: [main]
     paths:
       - "services/skills_policy/**"
+      - "services/skills_pipeline/**"
+      - "services/skills_runtime/**"
+      - "services/skills_registry/src/manifest_validator.py"
       - "services/identity/src/**"
+      - "services/secure-runtime/src/security.py"
       - ".github/workflows/skills-policy-conformance.yml"
   pull_request:
     paths:
       - "services/skills_policy/**"
+      - "services/skills_pipeline/**"
+      - "services/skills_runtime/**"
+      - "services/skills_registry/src/manifest_validator.py"
       - "services/identity/src/**"
+      - "services/secure-runtime/src/security.py"
       - ".github/workflows/skills-policy-conformance.yml"
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  skills-policy:
+  skills-policy-pipeline:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run Skills policy unit tests
-        run: PYTHONPATH=services/identity/src:services/skills_policy/src python -m unittest discover -s services/skills_policy/tests -v
+      - name: Run Skills policy and pipeline unit tests
+        run: PYTHONPATH=services/secure-runtime/src:services/identity/src:services/skills_registry/src:services/skills_policy/src:services/skills_runtime/src:services/skills_pipeline/src python -m unittest discover -s services/skills_policy/tests -v && PYTHONPATH=services/secure-runtime/src:services/identity/src:services/skills_registry/src:services/skills_policy/src:services/skills_runtime/src:services/skills_pipeline/src python -m unittest discover -s services/skills_pipeline/tests -v
