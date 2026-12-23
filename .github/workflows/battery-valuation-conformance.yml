@@ -1,0 +1,28 @@
+name: Battery valuation conformance
+on:
+  push:
+    paths:
+      - 'skills/battery-energy/battery-valuation-residual-value-analysis/**'
+      - '.github/workflows/battery-valuation-conformance.yml'
+  pull_request:
+    paths:
+      - 'skills/battery-energy/battery-valuation-residual-value-analysis/**'
+      - '.github/workflows/battery-valuation-conformance.yml'
+  workflow_dispatch:
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSON
+        run: |
+          python -m json.tool skills/battery-energy/battery-valuation-residual-value-analysis/manifest.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-valuation-residual-value-analysis/schemas/input.schema.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-valuation-residual-value-analysis/schemas/output.schema.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-valuation-residual-value-analysis/examples/synthetic-example.json >/dev/null
+      - name: Run unit tests
+        working-directory: skills/battery-energy/battery-valuation-residual-value-analysis
+        run: python -m unittest discover -s tests -v
