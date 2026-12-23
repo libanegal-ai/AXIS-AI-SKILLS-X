@@ -102,7 +102,7 @@ def analyse_series(payload: Mapping[str, Any]) -> Dict[str, Any]:
         return {
             "request_id": request_id, "skill_id": SKILL_ID, "skill_version": SKILL_VERSION,
             "status": "blocked", "forecast_available": False,
-            "observation_count": len(parsed), "observed_range": None, "diagnostics": None,
+            "observation_count": len(parsed), "observations": parsed, "observed_range": None, "diagnostics": None,
             "forecast": [], "findings": findings, "human_review_required": True,
             "model_status": "exploratory_unvalidated_ols_baseline",
             "uncertainty_statement": "No forecast generated. This Skill has no authority for safety-critical decisions.",
@@ -118,7 +118,7 @@ def analyse_series(payload: Mapping[str, Any]) -> Dict[str, Any]:
         return {
             "request_id": request_id, "skill_id": SKILL_ID, "skill_version": SKILL_VERSION,
             "status": "insufficient_data", "forecast_available": False,
-            "observation_count": len(parsed),
+            "observation_count": len(parsed), "observations": parsed,
             "observed_range": {"minimum": min(r["value"] for r in parsed),
                                "maximum": max(r["value"] for r in parsed)},
             "diagnostics": None, "forecast": [], "findings": findings,
@@ -156,7 +156,7 @@ def analyse_series(payload: Mapping[str, Any]) -> Dict[str, Any]:
     return {
         "request_id": request_id, "skill_id": SKILL_ID, "skill_version": SKILL_VERSION,
         "status": "needs_review", "forecast_available": True,
-        "observation_count": n,
+        "observation_count": n, "observations": parsed,
         "observed_range": {"minimum": min(values), "maximum": max(values)},
         "diagnostics": {
             "method": "ordinary_least_squares_on_observation_index",
