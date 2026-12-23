@@ -1,0 +1,8 @@
+- id: AX-BAT-13-T01
+  purpose: Prepare warranty and insurance claim evidence summaries.
+- id: AX-BAT-13-T02
+  purpose: Detect missing required evidence types and duplicate references.
+- id: AX-BAT-13-T03
+  purpose: Validate provenance and timezone-aware timestamps.
+- id: AX-BAT-13-T04
+  purpose: Preserve claim decision boundaries; never infer coverage or validity.
