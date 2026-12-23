@@ -8,6 +8,7 @@ on:
       - "services/foundational-e2e/**"
       - "services/secure-runtime/**"
       - "services/secure-e2e/**"
+      - "services/identity/**"
       - "tools/audit_foundational10.py"
       - ".github/workflows/foundational-conformance.yml"
   pull_request:
@@ -96,4 +97,17 @@ jobs:
         working-directory: services/secure-e2e
         env:
           PYTHONPATH: ../secure-runtime/src:../foundational-integration/src:../foundational-e2e/src
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+  identity-security-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Execute identity, RBAC, ABAC and audit tests
+        working-directory: services/identity
+        env:
+          PYTHONPATH: ../secure-runtime/src:src
         run: python -m unittest discover -s tests -p "test_*.py" -v
