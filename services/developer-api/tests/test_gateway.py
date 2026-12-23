@@ -33,7 +33,7 @@ class GatewayTests(unittest.TestCase):
   r=self.call();self.assertEqual(r.status,200);self.assertEqual(r.body["result"],{"echo":"hello"})
  def test_replays_same_idempotent_result(self):
   a=self.call();b=self.call()
-  self.assertEqual(a.body,b.body);self.assertEqual(len([x for x in self.audit_events if x["event"].endswith("completed")]),1)
+  self.assertEqual(a.body,b.body);self.assertEqual(len([x for x in self.audit_events if x["event"].endswith("result_ready")]),1)
  def test_idempotency_conflict_for_changed_payload(self):
   self.call();r=self.call(payload={"value":"different"})
   self.assertEqual(r.status,409)
