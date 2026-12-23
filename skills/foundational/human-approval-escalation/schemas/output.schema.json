@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/fnd-008/output/v0.1.0",
+  "title": "FND-008 Human Approval Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "skill_id",
+    "skill_version",
+    "status",
+    "results",
+    "human_review_required",
+    "limitations"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "skill_id": {
+      "const": "axis.foundational.human-approval-escalation"
+    },
+    "skill_version": {
+      "const": "0.1.0"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "needs_review",
+        "rejected"
+      ]
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "approval_id",
+          "status",
+          "events",
+          "human_review_required"
+        ]
+      }
+    },
+    "human_review_required": {
+      "type": "boolean"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
