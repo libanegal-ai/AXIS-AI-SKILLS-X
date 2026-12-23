@@ -1,0 +1,39 @@
+skill_id: AX-BAT-04
+version: 0.1.0
+cases:
+  - id: BAT04-001
+    purpose: Keep SOC, SOH and SOP distinct
+    expected: contextual_indicators_available
+  - id: BAT04-002
+    purpose: Missing metric triggers review
+    expected: review_required
+  - id: BAT04-003
+    purpose: No indicators is insufficient evidence
+    expected: insufficient_evidence
+  - id: BAT04-004
+    purpose: Chemistry and application context are mandatory
+    expected: validation_error
+  - id: BAT04-005
+    purpose: SOC and SOH percentage representation is bounded
+    expected: validation_error
+  - id: BAT04-006
+    purpose: SOP unit is preserved without universal limits
+    expected: preserved
+  - id: BAT04-007
+    purpose: Timezone-free timestamps are rejected
+    expected: validation_error
+  - id: BAT04-008
+    purpose: Future-dated observation is flagged
+    expected: review_required
+  - id: BAT04-009
+    purpose: Duplicate records are flagged, not discarded
+    expected: review_required
+  - id: BAT04-010
+    purpose: Unknown fields and metric types are rejected
+    expected: validation_error
+  - id: BAT04-011
+    purpose: Uncertainty cannot be negative
+    expected: validation_error
+  - id: BAT04-012
+    purpose: No output claims verification or safety
+    expected: not_verified
