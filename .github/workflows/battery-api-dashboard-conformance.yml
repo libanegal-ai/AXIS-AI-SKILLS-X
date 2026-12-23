@@ -1,0 +1,29 @@
+name: Battery API and dashboard conformance
+on:
+  push:
+    paths:
+      - 'services/battery_api/**'
+      - 'apps/battery-energy-dashboard/**'
+      - 'standards/api-contracts/openapi.yaml'
+      - '.github/workflows/battery-api-dashboard-conformance.yml'
+  pull_request:
+    paths:
+      - 'services/battery_api/**'
+      - 'apps/battery-energy-dashboard/**'
+      - 'standards/api-contracts/openapi.yaml'
+      - '.github/workflows/battery-api-dashboard-conformance.yml'
+  workflow_dispatch:
+jobs:
+  battery-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Compile API
+        run: python -m py_compile services/battery_api/src/battery_api.py services/battery_api/src/wsgi.py
+      - name: Run API tests
+        working-directory: services/battery_api
+        run: python -m unittest discover -s tests -v
+      - name: Validate dashboard artifact
+        run: test -s apps/battery-energy-dashboard/index.html
