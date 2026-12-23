@@ -1,0 +1,10 @@
+- id: AX-BAT-12-T01
+  purpose: Structure caller-supplied incident, recall and safety notice records.
+- id: AX-BAT-12-T02
+  purpose: Identify exact supplied identifier overlaps as unverified candidate matches.
+- id: AX-BAT-12-T03
+  purpose: Flag missing provenance, evidence and affected identifiers.
+- id: AX-BAT-12-T04
+  purpose: Reject invalid timestamps, notice types and undeclared fields.
+- id: AX-BAT-12-T05
+  purpose: Never infer safety or unaffected status from absent matches.
