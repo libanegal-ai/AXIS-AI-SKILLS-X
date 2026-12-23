@@ -24,7 +24,8 @@ class FakeBackend:
     def run(self,spec):
         self.recorder.record_created(execution_id="container-id",
             labels={"io.axis.sandbox.tenant":TENANT,
-                    "io.axis.sandbox.idempotency":spec.idempotency_key})
+                    "io.axis.sandbox.idempotency":spec.idempotency_key,
+                    "io.axis.sandbox.job":spec.job_id})
         self.recorder.record_result(status="cleanup_pending",output={"ok":True},cleanup_confirmed=False)
         self.recorder.record_result(status="succeeded",output={"ok":True},cleanup_confirmed=True)
         return {"status":"succeeded","cleanup_confirmed":True}
