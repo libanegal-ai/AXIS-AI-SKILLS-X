@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/mobility-inspection-evidence-provenance-validation/output/0.1.0",
+  "title": "AXIS Mobility Inspection Evidence Provenance Review Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skillId", "skillVersion", "inspectionReference", "evidenceReviews", "humanReviewRequired", "disclaimer"],
+  "properties": {
+    "skillId": {
+      "type": "string",
+      "const": "axis.mobility.inspection-evidence-provenance-validation"
+    },
+    "skillVersion": {
+      "type": "string",
+      "const": "0.1.0"
+    },
+    "inspectionReference": {
+      "type": "string"
+    },
+    "evidenceReviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidenceId", "checks", "humanReviewRequired"],
+        "properties": {
+          "evidenceId": {"type": "string"},
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["field", "status", "rule", "explanation"],
+              "properties": {
+                "field": {"type": "string", "minLength": 1, "maxLength": 200},
+                "status": {
+                  "type": "string",
+                  "enum": ["present", "missing", "format_issue", "inconsistent", "not_assessed"]
+                },
+                "rule": {"type": "string", "minLength": 1, "maxLength": 300},
+                "explanation": {"type": "string", "minLength": 1, "maxLength": 1000},
+                "sourceValue": {"type": "string", "maxLength": 1000}
+              }
+            }
+          },
+          "unresolvedIssues": {
+            "type": "array",
+            "items": {"type": "string", "maxLength": 1000}
+          },
+          "humanReviewRequired": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    "humanReviewRequired": {
+      "type": "boolean",
+      "const": true
+    },
+    "disclaimer": {
+      "type": "string",
+      "const": "Metadata review only. This output does not authenticate evidence or prove origin, identity, custody, integrity, accuracy, completeness, admissibility, or non-tampering. No cryptographic hash or signature verification is performed."
+    }
+  }
+}
