@@ -41,10 +41,11 @@ class PostgresAdapterIntegrationTests(unittest.TestCase):
   return tenant,actor
  def setUp(self):
   self.tenant_a,self.actor_a=self.create_identity()
+  self.context_secret=bytes.fromhex(os.environ['AXIS_PG_CONTEXT_SECRET'])
   self.queue_a=PostgresQueueAdapter(self.runtime_connect,tenant_id=self.tenant_a,
-   actor_id=self.actor_a,worker_id="worker-"+uuid.uuid4().hex[:10],signer=self.signer)
-  self.ids_a=PostgresIdempotencyStore(self.runtime_connect,tenant_id=self.tenant_a,actor_id=self.actor_a)
-  self.audit_a=PostgresDurableAudit(self.runtime_connect,tenant_id=self.tenant_a,actor_id=self.actor_a)
+   actor_id=self.actor_a,context_secret=self.context_secret,worker_id="worker-"+uuid.uuid4().hex[:10],signer=self.signer)
+  self.ids_a=PostgresIdempotencyStore(self.runtime_connect,tenant_id=self.tenant_a,actor_id=self.actor_a,context_secret=self.context_secret)
+  self.audit_a=PostgresDurableAudit(self.runtime_connect,tenant_id=self.tenant_a,actor_id=self.actor_a,context_secret=self.context_secret)
  def envelope(self,tenant=None,actor=None,key=None):
   tenant=tenant or self.tenant_a; actor=actor or self.actor_a
   key=key or "idem-"+uuid.uuid4().hex; now=2000000000
@@ -81,10 +82,15 @@ class PostgresAdapterIntegrationTests(unittest.TestCase):
   tenant_b,actor_b=self.create_identity()
   env_b=self.envelope(tenant_b,actor_b)
   queue_b=PostgresQueueAdapter(self.runtime_connect,tenant_id=tenant_b,actor_id=actor_b,
-   worker_id="worker-b",signer=self.signer)
+   worker_id="worker-b",signer=self.signer,context_secret=self.context_secret)
   queue_b.publish_with_outbox(env_b,{"event_type":"execution.requested","message_id":env_b.message_id})
+  audit_b=PostgresDurableAudit(self.runtime_connect,tenant_id=tenant_b,actor_id=actor_b,context_secret=self.context_secret)
+  audit_b.append(tenant_id=tenant_b,actor_id=actor_b,request_id="tenant-b-audit",
+   correlation_id="tenant-b-corr",event_type="tenant.test",payload={"safe":True})
   with self.queue_a.transaction() as (_,cur):
    cur.execute("SELECT count(*) FROM axis_execution_jobs WHERE tenant_id=%s",(tenant_b,))
+   self.assertEqual(cur.fetchone()[0],0)
+   cur.execute("SELECT count(*) FROM axis_tenant_audit_heads WHERE tenant_id=%s",(tenant_b,))
    self.assertEqual(cur.fetchone()[0],0)
  def test_audit_chain_sequence_and_replay_idempotency(self):
   request="audit-"+uuid.uuid4().hex; correlation="corr-"+uuid.uuid4().hex
@@ -114,6 +120,18 @@ class PostgresAdapterIntegrationTests(unittest.TestCase):
    self.assertNotEqual(new_message_id,env.message_id); self.assertEqual(attempt,2); self.assertEqual(status,"retry_wait")
    cur.execute("SELECT count(*) FROM axis_execution_outbox WHERE tenant_id=%s AND event_type=%s",(self.tenant_a,"execution.retry.2"))
    self.assertEqual(cur.fetchone()[0],1)
+ def test_unsigned_session_gucs_cannot_select_tenant(self):
+  conn=self.runtime_connect()
+  try:
+   cur=conn.cursor()
+   cur.execute("SELECT set_config('axis.tenant_id',%s,true),set_config('axis.actor_id',%s,true)",(self.tenant_a,self.actor_a))
+   cur.execute("SELECT axis_current_tenant_id(),axis_current_actor_id()")
+   tenant,actor=cur.fetchone()
+   self.assertIsNone(tenant); self.assertIsNone(actor)
+   cur.execute("SELECT count(*) FROM axis_execution_jobs")
+   self.assertEqual(cur.fetchone()[0],0)
+  finally:
+   conn.rollback(); conn.close()
  def test_wrong_tenant_context_cannot_publish_envelope(self):
   tenant_b,actor_b=self.create_identity()
   env=self.envelope(tenant_b,actor_b)
