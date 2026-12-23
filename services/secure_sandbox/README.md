@@ -133,3 +133,15 @@ This is the durable database/control-plane foundation, not a complete running wo
 - Terminal results are accepted by the store only when cleanup is confirmed; a different result cannot overwrite an already recorded state.
 
 **Important boundary:** this is the AXIS dispatcher and persistence adapter contract, not a concrete production Docker controller. The actual trusted backend must durably record dispatch intent before container creation, recover a container by immutable job labels after a controller crash, persist bounded output and terminal status before cleanup, and expose that record independently of container lifetime. A Docker daemon, live PostgreSQL, durable object store, encryption/key management, scheduler, rootless host configuration, seccomp/AppArmor profile and real crash/fault-injection environment are not configured or verified here. The backend adapter must not report `not_found` as proof that execution never occurred and must never create a second execution for the same tenant/job key.
+
+
+## Trusted Docker Backend Controller Lifecycle Hooks v0.1.0
+
+- Migration: `migrations/007_durable_backend_container_identity.sql` (after 006).
+- Docker adapter: `src/docker_backend.py` now accepts an optional trusted execution recorder.
+- PostgreSQL binding: `PostgresDockerExecutionRecorder` in `src/execution_controller.py`.
+- The recorder stores the container identity immediately after Docker creates it and before the runner is started.
+- On terminal execution, the adapter first stores a bounded result in `cleanup_pending`; it removes the container only after that durable write succeeds. After successful removal, it records the terminal state with cleanup confirmation.
+- If durable result persistence fails, the adapter deliberately leaves the container in place and reports cleanup as unconfirmed so a trusted recovery process can inspect it. A missing/uncertain result is never treated as permission to re-execute.
+
+**Still not production-ready:** these are lifecycle hooks and a PostgreSQL adapter contract, not a deployed controller daemon or configured backend service. The host must construct a recorder bound to the authenticated tenant/job/backend execution, provide package/input bytes through an authorised resolver, operate the Docker client only inside a dedicated trusted worker, and run a recovery loop that inspects preserved containers and durable records. Live PostgreSQL, actual Docker daemon, crash-at-each-boundary tests, durable output encryption/object storage, image provenance, rootless host and seccomp/AppArmor configuration remain unverified. Unit tests with fake Docker SDK objects do not prove OS isolation.
