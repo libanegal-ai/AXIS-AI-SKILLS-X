@@ -1,0 +1,75 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.foundational.mobility-context-understanding",
+    "name": "AXIS Mobility Context Understanding",
+    "version": "0.1.0",
+    "summary": "Structures supplied mobility context, identifies missing information and preserves uncertainty and provenance.",
+    "description": "A deterministic, read-only foundational Skill for organising caller-provided asset, operational, temporal, geographic, environmental, task, regulatory, evidence and stakeholder context. It does not independently verify facts or make safety decisions.",
+    "domain": "cross_domain",
+    "category": "foundational-context",
+    "tags": ["mobility", "context", "evidence", "uncertainty", "provenance"]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab-ltd",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": { "$ref": "schemas/input.schema.json" },
+    "outputSchema": { "$ref": "schemas/output.schema.json" },
+    "events": ["mobility.context.structured", "mobility.context.incomplete", "mobility.context.review_required"]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python>=3.10",
+    "entrypoint": "src/context.py",
+    "timeoutSeconds": 10,
+    "memoryMb": 128,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": { "maxAttempts": 1, "backoffSeconds": 0 },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": ["public", "internal", "confidential", "personal", "safety_critical"],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Does not independently verify supplied facts, timestamps, locations or source provenance.",
+      "Does not infer missing facts or apply domain-specific operational rules.",
+      "Does not make or authorise safety-critical operational decisions."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Rights-Pending",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Rights and final licence review are pending.",
+      "Commercial use, redistribution and marketplace publication are not authorised."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "foundationalSkill": "FND-003",
+    "standard": "AXIS-USS-001-v1.0",
+    "packageTemplate": "AXIS-USPT-001-v1.0",
+    "implementationStatus": "source-added; execution and CI evidence pending"
+  }
+}
