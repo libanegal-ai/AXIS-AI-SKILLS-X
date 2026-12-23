@@ -3,7 +3,7 @@
 **Document ID:** AXIS-LIVE-EXEC-001  
 **Version:** 1.0  
 **Date:** 23 December 2026  
-**Status:** Live integration implementation under CI validation; production deployment not approved
+**Status:** Live PostgreSQL + NATS JetStream integration tests passed in CI; production deployment not approved
 
 ## 1. Objective
 
@@ -44,7 +44,16 @@ The consumer validates envelope signature, lifetime, environment and identity sy
 
 ## 6. Tests and evidence
 
-CI provisions PostgreSQL 16 and NATS JetStream as service containers, applies the migrations, creates a non-owner/non-BYPASSRLS runtime role, and runs live integration tests using pinned DB-API and NATS clients.
+<badge>CI passed: 18/18 jobs</badge>
+
+GitHub Actions run `51240888297` completed successfully at commit `4b687eed0a210f19c93f632b9b3aaf945cc123f0`: all **18/18 jobs passed**. The live infrastructure job applied all five migrations against PostgreSQL 16, provisioned NATS JetStream, and used a non-owner, `NOBYPASSRLS` runtime role with signed tenant context.
+
+- PostgreSQL live integration: **7/7 tests passed**, including tenant RLS, forged/unsigned GUC rejection, signed context acceptance, transactional outbox, idempotency, retry and hash-chain replay.
+- NATS JetStream live integration: **2/2 tests passed**, including PostgreSQL outbox → JetStream → durable consumer → PostgreSQL worker completion and retry republishing.
+- Distributed runtime conformance job: **41 tests passed**, with 9 external-service tests skipped in that isolated job because the live-service tests run separately.
+- Full workflow: **18/18 jobs successful**.
+
+Run: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51240888297
 
 Live tests cover:
 - PostgreSQL job + outbox atomic transaction and duplicate idempotency rollback.
