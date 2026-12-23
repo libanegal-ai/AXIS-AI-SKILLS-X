@@ -35,7 +35,7 @@ class Tests(unittest.TestCase):
   self.assertFalse(hasattr(self.r,"kw"))
  def test_unsupported_type_and_oversize_rejected(self):
   with self.assertRaises(EvidenceVaultError): self.upload(content_type="application/x-executable")
-  tiny=EvidenceVault(object_store=self.s,repository=self.r,scanner=lambda *a:"clean",audit_append=lambda e:None,max_bytes=2)
+  tiny=EvidenceVault(object_store=self.s,repository=self.r,scanner=lambda *a:"clean",max_bytes=2)
   with self.assertRaises(EvidenceVaultError): tiny.upload(context=Ctx(),asset_ref="a",evidence_ref="e",evidence_type="t",source_ref="s",content_type="application/pdf",data=b"123",provenance={})
  def test_permission_required(self):
   with self.assertRaises(PermissionError): self.upload(context=Ctx(permissions=frozenset()))
