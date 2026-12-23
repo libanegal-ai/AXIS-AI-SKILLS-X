@@ -1,0 +1,78 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.mobility.inspection-action-follow-up-tracking",
+    "name": "AXIS Mobility Inspection Action & Follow-up Tracking",
+    "version": "0.1.0",
+    "summary": "Structures human-approved mobility inspection follow-up tasks, assignments, due dates, evidence references and human-confirmed completion states.",
+    "description": "A request-response specification for administrative tracking of road and electric mobility inspection follow-up actions. It does not assess safety or execute workflow actions.",
+    "domain": "road_electric_mobility",
+    "category": "inspection_workflow",
+    "tags": [
+      "inspection",
+      "follow-up",
+      "action-tracking",
+      "human-approval",
+      "road-mobility"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": []
+  },
+  "execution": {
+    "mode": "request_response",
+    "timeoutSeconds": 10,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": [
+      "internal",
+      "confidential",
+      "personal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Workflow administration only; no safety or roadworthiness determination.",
+      "Actor identity and authority are not authenticated by this Skill.",
+      "Completion evidence is referenced, not authenticated or evaluated."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-Pending-Owner-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "No licence grant is made by this placeholder. Obtain written owner approval and confirm third-party rights before copying, modifying, distributing, or commercial use."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  }
+}
