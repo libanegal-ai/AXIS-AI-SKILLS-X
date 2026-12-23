@@ -1,0 +1,265 @@
+{
+  "register_id": "AXIS-BAT-REG-BASELINE-2026-12-23",
+  "version": "1.0.0",
+  "snapshot_date": "2026-12-23",
+  "status": "seed_for_legal_review",
+  "disclaimer": "These entries are source-discovery and governance records, not legal applicability determinations. Qualified legal/compliance approval is required before operational use.",
+  "obligations": [
+    {
+      "obligation_id": "UKGB-BAT-PLACING-2008",
+      "jurisdiction": "UK-GB",
+      "legal_instrument": "Batteries and Accumulators (Placing on the Market) Regulations 2008, as amended",
+      "article_or_section": "As applicable",
+      "source_uri": "https://www.gov.uk/guidance/batteries",
+      "source_publication_date": "2014-12-18",
+      "source_version": "GOV.UK guidance last updated 2026-10-17",
+      "obligation_title": "GB battery placing-on-market and product requirements",
+      "obligation_summary": "Track current GB requirements for battery design, substance restrictions, marking and placing on the market.",
+      "battery_categories": [
+        "portable",
+        "SLI",
+        "LMT",
+        "EV",
+        "industrial"
+      ],
+      "market_roles": [
+        "manufacturer",
+        "importer",
+        "distributor",
+        "economic_operator"
+      ],
+      "applicability_conditions": [
+        "GB market placement; product and role scope must be legally reviewed"
+      ],
+      "exemptions_and_thresholds": [],
+      "effective_from": "2008-09-26",
+      "transition_rule": "Use current amended legislation and guidance; do not apply this GB entry to Northern Ireland.",
+      "evidence_types_required": [
+        "technical_documentation",
+        "product_labelling",
+        "conformity_records"
+      ],
+      "responsible_role": "GB regulatory owner",
+      "review_owner": "Qualified UK legal/compliance reviewer",
+      "applicability_status": "requires_review",
+      "review_status": "legal_review",
+      "last_checked_at": "2026-12-23T00:00:00Z",
+      "next_review_due": "2027-01-23",
+      "change_reason": "Initial source baseline"
+    },
+    {
+      "obligation_id": "UKGB-WASTE-PRODUCER",
+      "jurisdiction": "UK-GB",
+      "legal_instrument": "Waste Batteries and Accumulators Regulations 2009, as amended; current producer-responsibility guidance",
+      "article_or_section": "Category-specific producer obligations",
+      "source_uri": "https://www.gov.uk/guidance/waste-batteries-producer-responsibility",
+      "source_publication_date": "2014-06-26",
+      "source_version": "GOV.UK guidance last updated 2026-05-11",
+      "obligation_title": "GB waste battery producer responsibility",
+      "obligation_summary": "Track producer registration, tonnage and chemistry reporting, collection/take-back and approved treatment/export routes where applicable.",
+      "battery_categories": [
+        "portable",
+        "automotive",
+        "industrial"
+      ],
+      "market_roles": [
+        "producer",
+        "importer",
+        "first_placer_on_market"
+      ],
+      "applicability_conditions": [
+        "UK business presence and producer role; category and tonnage thresholds require review"
+      ],
+      "exemptions_and_thresholds": [
+        "Category and quantity thresholds vary; legal owner must verify current rules"
+      ],
+      "effective_from": "2009-09-05",
+      "transition_rule": "Review current guidance, regulator and applicable category-specific thresholds.",
+      "evidence_types_required": [
+        "producer_registration",
+        "market_placement_tonnage",
+        "battery_chemistry_records",
+        "collection_records",
+        "treatment_or_export_evidence"
+      ],
+      "responsible_role": "GB producer-responsibility owner",
+      "review_owner": "Qualified UK legal/compliance reviewer",
+      "applicability_status": "requires_review",
+      "review_status": "legal_review",
+      "last_checked_at": "2026-12-23T00:00:00Z",
+      "next_review_due": "2027-01-23",
+      "change_reason": "Initial source baseline"
+    },
+    {
+      "obligation_id": "UKNI-BAT-2026-1053",
+      "jurisdiction": "UK-NI",
+      "legal_instrument": "Batteries (Placing on the Market) (Northern Ireland) Regulations 2026, S.I. 2026/1053",
+      "article_or_section": "Regulations 1, 19 and related enforcement provisions",
+      "source_uri": "https://www.legislation.gov.uk/uksi/2026/1053/made",
+      "source_publication_date": "2026-09-25",
+      "source_version": "As made; check amendments and commencement",
+      "obligation_title": "NI placing-on-market and enforcement framework",
+      "obligation_summary": "Track NI implementation of Regulation (EU) 2023/1542, NI-specific enforcement and transition; 2008 placing-on-market regulations revoked in NI subject to transitional provisions.",
+      "battery_categories": [
+        "portable",
+        "SLI",
+        "LMT",
+        "EV",
+        "industrial"
+      ],
+      "market_roles": [
+        "manufacturer",
+        "importer",
+        "distributor",
+        "economic_operator"
+      ],
+      "applicability_conditions": [
+        "NI market and role-specific scope; transitional provisions and commencement must be checked"
+      ],
+      "exemptions_and_thresholds": [],
+      "effective_from": "2026-10-17",
+      "transition_rule": "Some provisions commence by reference to EU Article 11; waste-related provisions require separate NI/UK tracking.",
+      "evidence_types_required": [
+        "technical_documentation",
+        "product_labelling",
+        "conformity_records",
+        "market_surveillance_records"
+      ],
+      "responsible_role": "NI regulatory owner",
+      "review_owner": "Qualified NI legal/compliance reviewer",
+      "applicability_status": "requires_review",
+      "review_status": "legal_review",
+      "last_checked_at": "2026-12-23T00:00:00Z",
+      "next_review_due": "2027-01-23",
+      "change_reason": "Initial NI-specific source baseline"
+    },
+    {
+      "obligation_id": "EU-BAT-2023-1542",
+      "jurisdiction": "EU",
+      "legal_instrument": "Regulation (EU) 2023/1542 concerning batteries and waste batteries, as amended",
+      "article_or_section": "Regulation as a whole; category-specific provisions",
+      "source_uri": "https://eur-lex.europa.eu/eli/reg/2023/1542/oj",
+      "source_publication_date": "2023-07-28",
+      "source_version": "Consolidated text must be checked at assessment date",
+      "obligation_title": "EU batteries and waste batteries framework",
+      "obligation_summary": "Track sustainability, safety, performance, labelling, information, conformity assessment, producer responsibility, waste, collection, recycling and second-life requirements by category and date.",
+      "battery_categories": [
+        "portable",
+        "SLI",
+        "LMT",
+        "EV",
+        "industrial"
+      ],
+      "market_roles": [
+        "manufacturer",
+        "importer",
+        "distributor",
+        "producer",
+        "economic_operator",
+        "recycler"
+      ],
+      "applicability_conditions": [
+        "EU market placement or other scope under each article; role, category, capacity, exemptions and date require review"
+      ],
+      "exemptions_and_thresholds": [
+        "Article-specific exemptions and capacity thresholds must be recorded separately"
+      ],
+      "effective_from": "2024-02-18",
+      "transition_rule": "Phased provisions, delegated/implementing acts and Member State measures apply; do not infer a single application date.",
+      "evidence_types_required": [
+        "technical_documentation",
+        "conformity_records",
+        "product_labelling",
+        "producer_records",
+        "waste_treatment_records"
+      ],
+      "responsible_role": "EU regulatory owner",
+      "review_owner": "Qualified EU legal/compliance reviewer",
+      "applicability_status": "requires_review",
+      "review_status": "legal_review",
+      "last_checked_at": "2026-12-23T00:00:00Z",
+      "next_review_due": "2027-01-23",
+      "change_reason": "Initial EU source baseline"
+    },
+    {
+      "obligation_id": "EU-BAT-DUE-DILIGENCE-2025-1561",
+      "jurisdiction": "EU",
+      "legal_instrument": "Regulation (EU) 2025/1561 amending Regulation (EU) 2023/1542",
+      "article_or_section": "Article 48 amended",
+      "source_uri": "https://eur-lex.europa.eu/eli/reg/2025/1561/oj",
+      "source_publication_date": "2025-07-30",
+      "source_version": "In force; check consolidated Article 48",
+      "obligation_title": "Battery due-diligence application date amendment",
+      "obligation_summary": "Amends the application date for specified battery due-diligence obligations from 18 August 2025 to 18 August 2027.",
+      "battery_categories": [
+        "EV",
+        "industrial",
+        "other categories as specified by Article 48"
+      ],
+      "market_roles": [
+        "economic_operator"
+      ],
+      "applicability_conditions": [
+        "Article 48 thresholds, scope and exemptions require qualified review"
+      ],
+      "exemptions_and_thresholds": [
+        "Do not assume all operators are in scope"
+      ],
+      "effective_from": "2027-08-18",
+      "transition_rule": "Verify consolidated Regulation and all applicable amendments at assessment date.",
+      "evidence_types_required": [
+        "supply_chain_due_diligence_policy",
+        "risk_assessment",
+        "mitigation_records",
+        "supplier_information"
+      ],
+      "responsible_role": "EU supply-chain due-diligence owner",
+      "review_owner": "Qualified EU legal/compliance reviewer",
+      "applicability_status": "requires_review",
+      "review_status": "legal_review",
+      "last_checked_at": "2026-12-23T00:00:00Z",
+      "next_review_due": "2027-01-23",
+      "change_reason": "Record the 2025 amendment and changed date"
+    },
+    {
+      "obligation_id": "EU-BAT-PASSPORT-ARTICLE-77",
+      "jurisdiction": "EU",
+      "legal_instrument": "Regulation (EU) 2023/1542",
+      "article_or_section": "Articles 77–78 and Annex XIII",
+      "source_uri": "https://single-market-economy.ec.europa.eu/single-market/digital-product-passport/batteries_en",
+      "source_publication_date": "2023-07-28",
+      "source_version": "Commission passport guidance; data points updated 2026-12-18",
+      "obligation_title": "Battery passport for specified categories",
+      "obligation_summary": "From 18 February 2027, passport applies to each LMT battery, each industrial battery above 2 kWh and each EV battery placed on the market or put into service.",
+      "battery_categories": [
+        "LMT",
+        "industrial_over_2kWh",
+        "EV"
+      ],
+      "market_roles": [
+        "economic_operator_placing_battery_on_market"
+      ],
+      "applicability_conditions": [
+        "Specified battery categories and placing-on-market/put-into-service scope"
+      ],
+      "exemptions_and_thresholds": [
+        "Only specified categories; verify Annex XIII and current Commission data-point guidance"
+      ],
+      "effective_from": "2027-02-18",
+      "transition_rule": "Not every future carbon footprint, recycled-content or due-diligence data point is mandatory from passport launch; use current Commission guidance by data point.",
+      "evidence_types_required": [
+        "battery_model_identity",
+        "individual_battery_identity",
+        "passport_data",
+        "access_classification"
+      ],
+      "responsible_role": "EU battery-passport owner",
+      "review_owner": "Qualified EU legal/compliance reviewer",
+      "applicability_status": "requires_review",
+      "review_status": "legal_review",
+      "last_checked_at": "2026-12-23T00:00:00Z",
+      "next_review_due": "2027-01-15",
+      "change_reason": "Initial passport planning record"
+    }
+  ]
+}
