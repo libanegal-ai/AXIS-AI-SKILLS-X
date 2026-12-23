@@ -1,0 +1,17 @@
+package: road_automotive
+version: 0.1.0
+status: not_assessed
+jurisdiction_selection: pending
+profiles:
+  - jurisdiction: "Not specified"
+    applicability_status: undetermined
+    review_status: not_assessed
+    source_references: []
+    reviewer_role: null
+    review_evidence_ref: null
+notes:
+  - No jurisdiction has been selected for the initial pilot.
+  - No legal or regulatory applicability conclusion is made in this file.
+  - Identify the intended vehicle classes, users, data flows and product claims before research.
+  - Qualified reviewers must verify current legal sources and applicability before operational use.
+  - This register is not legal advice or a compliance certificate.
