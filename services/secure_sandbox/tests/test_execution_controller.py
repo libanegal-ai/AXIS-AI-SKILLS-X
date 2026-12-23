@@ -1,0 +1,88 @@
+import hashlib, json, unittest
+from services.secure_sandbox.src.execution_controller import (
+    ExecutionControllerStoreError, PostgresExecutionControllerStore)
+
+TENANT="11111111-1111-4111-8111-111111111111"
+ACTOR="22222222-2222-4222-8222-222222222222"
+INPUT={"x":1}
+INPUT_SHA=hashlib.sha256(json.dumps(INPUT,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+PACKAGE_SHA="a"*64
+
+class Cursor:
+    def __init__(self, conn): self.conn=conn; self.rowcount=1; self.one=None; self.all=[]
+    def execute(self, sql, params=None):
+        q=" ".join(sql.split())
+        if q.startswith("INSERT INTO axis_sandbox_jobs"):
+            key=(params[0],params[1])
+            if key in self.conn.jobs: self.one=None
+            else:
+                job="33333333-3333-4333-8333-333333333333"
+                self.conn.jobs[key]=(job,params[2],params[3],params[4],params[5],params[6],"running")
+                self.one=(job,)
+        elif q.startswith("SELECT job_id::text,actor_id::text"):
+            self.one=self.conn.jobs.get((params[0],params[1]))
+        elif q.startswith("SELECT backend_record_id::text"):
+            self.one=None
+        elif q.startswith("INSERT INTO axis_sandbox_dispatch_outbox"):
+            self.conn.outbox.append(params)
+        elif q.startswith("INSERT INTO axis_sandbox_backend_executions"):
+            self.one=("record-id",)
+        elif q.startswith("UPDATE axis_sandbox_jobs SET execution_id"):
+            self.rowcount=1
+        elif q.startswith("UPDATE axis_sandbox_dispatch_outbox SET status"):
+            self.rowcount=1
+        else: raise AssertionError("Unexpected SQL: "+q[:100])
+    def fetchone(self): return self.one
+    def fetchall(self): return self.all
+    def close(self): pass
+
+class Connection:
+    def __init__(self): self.jobs={}; self.outbox=[]
+    def cursor(self): return Cursor(self)
+
+class Transaction:
+    def __init__(self, conn): self.conn=conn
+    def __enter__(self): return self.conn
+    def __exit__(self,*args): return False
+
+class ExecutionControllerTests(unittest.TestCase):
+    def setUp(self):
+        self.conn=Connection(); self.events=[]
+        self.store=PostgresExecutionControllerStore(
+            transaction_for_tenant=lambda tenant: Transaction(self.conn),
+            audit_append=lambda conn,tenant,actor,event:self.events.append(event))
+    def reserve(self, key="request-0001"):
+        return self.store.reserve_and_enqueue(tenant_id=TENANT,actor_id=ACTOR,
+            idempotency_key=key,skill_id="axis.test",skill_version="1.0.0",
+            input_payload=INPUT,input_sha256=INPUT_SHA,package_sha256=PACKAGE_SHA,
+            execution_spec={"timeout_seconds":20,"network":False})
+    def test_reservation_and_outbox_are_written(self):
+        result=self.reserve()
+        self.assertTrue(result["created"])
+        self.assertEqual(len(self.conn.outbox),1)
+        self.assertEqual(self.events[0]["event_type"],"sandbox.execution.reserved")
+    def test_same_idempotency_binding_does_not_enqueue_twice(self):
+        self.reserve(); again=self.reserve()
+        self.assertFalse(again["created"])
+        self.assertEqual(len(self.conn.outbox),1)
+    def test_changed_actor_binding_is_rejected(self):
+        self.reserve()
+        with self.assertRaises(ExecutionControllerStoreError):
+            self.store.reserve_and_enqueue(tenant_id=TENANT,
+                actor_id="44444444-4444-4444-8444-444444444444",
+                idempotency_key="request-0001",skill_id="axis.test",
+                skill_version="1.0.0",input_payload=INPUT,input_sha256=INPUT_SHA,
+                package_sha256=PACKAGE_SHA,execution_spec={"timeout_seconds":20})
+    def test_bad_input_digest_is_rejected(self):
+        with self.assertRaises(ExecutionControllerStoreError):
+            self.store.reserve_and_enqueue(tenant_id=TENANT,actor_id=ACTOR,
+                idempotency_key="request-0002",skill_id="axis.test",skill_version="1",
+                input_payload=INPUT,input_sha256="b"*64,package_sha256=PACKAGE_SHA,
+                execution_spec={})
+    def test_invalid_limits_are_rejected(self):
+        with self.assertRaises(ExecutionControllerStoreError):
+            self.store.claim_dispatch(tenant_id=TENANT,limit=0)
+        with self.assertRaises(ExecutionControllerStoreError):
+            self.store.claim_dispatch(tenant_id=TENANT,lease_seconds=True)
+
+if __name__=="__main__": unittest.main()
