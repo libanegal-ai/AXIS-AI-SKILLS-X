@@ -143,5 +143,50 @@ class RuntimeTests(unittest.TestCase):
             self.run_skill()
 
 
+    def test_runtime_integrates_with_secure_sandbox_broker(self):
+        from sandbox_broker import SecureSandboxBroker
+        class Jobs:
+            def __init__(self): self.items={}
+            def get(self,t,k): return self.items.get((t,k))
+            def reserve(self,**kw):
+                key=(kw["tenant_id"],kw["idempotency_key"])
+                if key in self.items: return False
+                self.items[key]={**kw,"status":"running"}
+                return True
+            def complete(self,t,k,*,result,status):
+                self.items[(t,k)].update({"result":result,"status":status})
+        class Backend:
+            def __init__(self): self.calls=[]
+            def run(self,spec):
+                self.calls.append(spec)
+                return {"status":"succeeded","execution_id":"container-job-01",
+                    "output":{"ok":True},"cleanup_confirmed":True,
+                    "isolation_profile":"container_or_vm"}
+        backend, jobs, broker_events = Backend(), Jobs(), []
+        broker=SecureSandboxBroker(backend=backend,job_store=jobs,
+            audit_append=lambda event:broker_events.append(event))
+        engine=SkillExecutionEngine(
+            registry_get=lambda *a:self.record, package_get=lambda *a:self.package,
+            manifest_validator=self.validator, package_verifier=SkillPackageVerifier(),
+            sandbox_execute=None, sandbox_broker=broker, approval_check=None,
+            audit_append=lambda event:self.calls.append({"runtime_audit":event}))
+        result=engine.execute(principal=self.principal,now=1010,
+            skill_id="axis.demo.skill",skill_version="0.1.0",
+            input_payload={"query":"status"},idempotency_key="request-0002")
+        self.assertEqual(result["sandbox_status"],"succeeded")
+        self.assertEqual(result["sandbox_execution_id"],"container-job-01")
+        self.assertEqual(len(backend.calls),1)
+        self.assertEqual(broker_events[0]["event_type"],"sandbox.execution.started")
+        self.assertEqual(broker_events[1]["event_type"],"sandbox.execution.completed")
+
+    def test_runtime_rejects_two_sandbox_adapters(self):
+        class Broker:
+            def execute(self, **kwargs): return {"status":"succeeded"}
+        with self.assertRaisesRegex(TypeError,"not both"):
+            SkillExecutionEngine(registry_get=lambda *a:self.record,
+                package_get=lambda *a:self.package, manifest_validator=self.validator,
+                package_verifier=SkillPackageVerifier(), sandbox_execute=lambda **k:{},
+                sandbox_broker=Broker(), approval_check=None, audit_append=lambda e:None)
+
 if __name__ == "__main__":
     unittest.main()
