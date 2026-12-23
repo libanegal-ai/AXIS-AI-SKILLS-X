@@ -31,7 +31,12 @@ class IdentitySecurityTests(unittest.TestCase):
  def test_audience_mismatch_denied(self):
   self.claims["aud"]=["other"]
   with self.assertRaises(PolicyDenied): self.principal()
- def test_authorized_party_mismatch_denied(self):\n  self.claims["azp"]="other-client"\n  with self.assertRaises(PolicyDenied): self.principal()\n def test_authorized_party_match_allowed(self):\n  self.claims["azp"]="axis-web-client"; self.assertEqual(self.principal().account_id,"account-001")\n def test_expired_token_denied(self):
+ def test_authorized_party_mismatch_denied(self):
+  self.claims["azp"]="other-client"
+  with self.assertRaises(PolicyDenied): self.principal()
+ def test_authorized_party_match_allowed(self):
+  self.claims["azp"]="axis-web-client"; self.assertEqual(self.principal().account_id,"account-001")
+ def test_expired_token_denied(self):
   self.claims["exp"]=9900
   with self.assertRaises(PolicyDenied): self.principal()
  def test_inactive_membership_denied(self):
