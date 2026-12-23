@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_ref",
+    "battery",
+    "application",
+    "requirements"
+  ],
+  "properties": {
+    "asset_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "battery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chemistry",
+        "nominal_voltage_v",
+        "capacity_ah",
+        "connector_id"
+      ],
+      "properties": {
+        "chemistry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nominal_voltage_v": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "operating_voltage_min_v": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "operating_voltage_max_v": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "capacity_ah": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "energy_kwh": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "connector_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration_ref": {
+          "type": "string"
+        }
+      }
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "application_type",
+        "asset_model"
+      ],
+      "properties": {
+        "application_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset_model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_configuration_ref": {
+          "type": "string"
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attribute",
+          "operator",
+          "expected_value",
+          "unit",
+          "source_ref"
+        ],
+        "properties": {
+          "attribute": {
+            "enum": [
+              "chemistry",
+              "nominal_voltage_v",
+              "operating_voltage_min_v",
+              "operating_voltage_max_v",
+              "capacity_ah",
+              "energy_kwh",
+              "connector_id",
+              "configuration_ref",
+              "application_type",
+              "asset_model",
+              "required_configuration_ref"
+            ]
+          },
+          "operator": {
+            "enum": [
+              "equals",
+              "min",
+              "max",
+              "one_of"
+            ]
+          },
+          "expected_value": {
+            "type": [
+              "string",
+              "number",
+              "array"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
