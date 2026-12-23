@@ -47,7 +47,7 @@ class ConditionTests(unittest.TestCase):
 
     def test_soc_requires_percent_unit(self):
         p = sample(); p["indicators"][0]["unit"] = "fraction"
-        with self.assertRaisesRegex(ValueError, "soc_unit"): evaluate_condition(p)
+        with self.assertRaisesRegex(ValueError, "SOC_unit"): evaluate_condition(p)
 
     def test_sop_keeps_declared_unit(self):
         out = evaluate_condition(sample())
