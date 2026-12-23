@@ -11,13 +11,13 @@ class AdapterRegistryTests(unittest.TestCase):
         self.assertEqual(len(adapters), 16)
 
     def test_adapter_rejects_missing_skill_payload(self):
-        root = Path(__file__).resolve().parents[2]
+        root = Path(__file__).resolve().parents[3]
         adapters = build_skill_adapters(root)
         with self.assertRaises(ValueError):
             adapters["AX-BAT-04"]({"tenant_id":"tenant-a","asset_ref":"asset-1","input":{}})
 
     def test_adapter_rejects_asset_scope_mismatch(self):
-        root = Path(__file__).resolve().parents[2]
+        root = Path(__file__).resolve().parents[3]
         adapters = build_skill_adapters(root)
         with self.assertRaises(ValueError):
             adapters["AX-BAT-05"]({"tenant_id":"tenant-a","asset_ref":"asset-1","input":{"skill_payload":{"asset_ref":"asset-2"}}})
@@ -34,7 +34,7 @@ class AdapterRegistryTests(unittest.TestCase):
         self.assertEqual(result.verification_state,"not_verified")
 
     def test_identity_namespace_is_host_derived(self):
-        root = Path(__file__).resolve().parents[2]
+        root = Path(__file__).resolve().parents[3]
         adapters = build_skill_adapters(root)
         # An invalid payload is expected to fail native validation; caller namespace is overwritten.
         payload={"tenant_namespace":"attacker-controlled","application_context":"road_vehicle","asset_type":"battery","identifiers":[]}
