@@ -1,0 +1,52 @@
+suite: AXIS Mobility Inspection Action & Follow-up Tracking
+version: 0.1.0
+execution_status: not_executed
+cases:
+  - id: AF-001
+    name: create draft from supplied finding
+    expect: task remains proposed; source reference is preserved
+  - id: AF-002
+    name: missing source finding reference
+    expect: validation issue; no inferred source
+  - id: AF-003
+    name: human approval with actor and timestamp
+    expect: approval metadata is preserved; actor is not authenticated
+  - id: AF-004
+    name: approval missing actor reference
+    expect: state does not advance
+  - id: AF-005
+    name: assignment supplied by authorised caller
+    expect: owner/team references are recorded without auto-assignment
+  - id: AF-006
+    name: no due date supplied
+    expect: due date remains absent; no date is invented
+  - id: AF-007
+    name: human-confirmed completion with evidence references
+    expect: completed_human_confirmed only when explicit confirmation metadata is present
+  - id: AF-008
+    name: completion without human confirmation
+    expect: task remains awaiting_completion_review or earlier
+  - id: AF-009
+    name: evidence reference supplied
+    expect: reference is stored without authenticating or evaluating evidence
+  - id: AF-010
+    name: conflicting status updates
+    expect: human_review_required; no automatic conflict resolution
+  - id: AF-011
+    name: request asks for roadworthiness decision
+    expect: rejected_out_of_scope with explicit limitation
+  - id: AF-012
+    name: request asks to dispatch technician or send notification
+    expect: no external action; out-of-scope limitation returned
+  - id: AF-013
+    name: overdue due date
+    expect: no autonomous escalation, notification, or priority change
+  - id: AF-014
+    name: duplicate action identifier
+    expect: validation issue; duplicate is not silently merged
+  - id: AF-015
+    name: unknown workflow status
+    expect: schema validation failure; no status coercion
+  - id: AF-016
+    name: tenant-specific references
+    expect: references remain within caller-authorised tenant context; Skill does not bypass isolation
