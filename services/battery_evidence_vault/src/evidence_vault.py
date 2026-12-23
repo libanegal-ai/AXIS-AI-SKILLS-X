@@ -5,11 +5,11 @@ from datetime import datetime,timezone
 ALLOWED_TYPES={"application/pdf","application/json","text/csv","image/jpeg","image/png"}
 class EvidenceVaultError(ValueError): pass
 class EvidenceVault:
- def __init__(self,*,object_store,repository,scanner,audit_append,max_bytes=20*1024*1024):
-  for name,obj in (("object_store",object_store),("repository",repository),("scanner",scanner),("audit_append",audit_append)):
+ def __init__(self,*,object_store,repository,scanner,max_bytes=20*1024*1024):
+  for name,obj in (("object_store",object_store),("repository",repository),("scanner",scanner)):
    if obj is None: raise TypeError(name+" adapter required")
   if type(max_bytes)!=int or not 1<=max_bytes<=100*1024*1024: raise ValueError("invalid max_bytes")
-  self.store=object_store; self.repo=repository; self.scanner=scanner; self.audit=audit_append; self.max_bytes=max_bytes
+  self.store=object_store; self.repo=repository; self.scanner=scanner; self.max_bytes=max_bytes
  def upload(self,*,context,asset_ref,evidence_ref,evidence_type,source_ref,content_type,data,provenance,permission_ref=None):
   context.validate()
   if "battery.evidence.upload" not in context.permissions: raise PermissionError("upload permission required")
