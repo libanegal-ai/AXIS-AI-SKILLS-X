@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/mobility-recall-notice/output-v0.1.0",
+  "title": "AXIS Recall and Manufacturer Safety Notice Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "assetReferenceId",
+    "noticeRecords",
+    "validationIssues",
+    "limitations",
+    "applicabilityDeterminationMade",
+    "authenticityAssessed",
+    "safetyAssessmentMade"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string"
+    },
+    "assetReferenceId": {
+      "type": "string"
+    },
+    "noticeRecords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "noticeRecordId",
+          "sourceReference",
+          "issuerReference",
+          "noticeType",
+          "noticeTextPreserved",
+          "applicabilityDeterminationMade",
+          "authenticityAssessed",
+          "safetyAssessmentMade"
+        ],
+        "properties": {
+          "noticeRecordId": {
+            "type": "string"
+          },
+          "sourceReference": {
+            "type": "string"
+          },
+          "issuerReference": {
+            "type": "string"
+          },
+          "noticeType": {
+            "type": "string"
+          },
+          "noticeIdentifierAsSupplied": {
+            "type": "string"
+          },
+          "publicationDateAsSupplied": {
+            "type": "string",
+            "format": "date"
+          },
+          "affectedMakeAsSupplied": {
+            "type": "string"
+          },
+          "affectedModelAsSupplied": {
+            "type": "string"
+          },
+          "affectedModelYearsAsSupplied": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "componentOrSystemAsSupplied": {
+            "type": "string"
+          },
+          "defectOrConcernTextAsSupplied": {
+            "type": "string"
+          },
+          "potentialConsequenceTextAsSupplied": {
+            "type": "string"
+          },
+          "issuerRecommendedActionAsSupplied": {
+            "type": "string"
+          },
+          "remedyDescriptionAsSupplied": {
+            "type": "string"
+          },
+          "noticeStatusAsSupplied": {
+            "type": "string"
+          },
+          "evidenceReferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noticeTextPreserved": {
+            "type": "boolean",
+            "const": true
+          },
+          "applicabilityDeterminationMade": {
+            "type": "boolean",
+            "const": false
+          },
+          "authenticityAssessed": {
+            "type": "boolean",
+            "const": false
+          },
+          "safetyAssessmentMade": {
+            "type": "boolean",
+            "const": false
+          },
+          "missingFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "humanReviewRequired": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "validationIssues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "noticeRecordId": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "applicabilityDeterminationMade": {
+      "type": "boolean",
+      "const": false
+    },
+    "authenticityAssessed": {
+      "type": "boolean",
+      "const": false
+    },
+    "safetyAssessmentMade": {
+      "type": "boolean",
+      "const": false
+    }
+  }
+}
