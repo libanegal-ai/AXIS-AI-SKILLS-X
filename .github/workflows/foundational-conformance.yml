@@ -145,6 +145,7 @@ jobs:
       AXIS_PG_PASSWORD: axis_test_runtime_password
       AXIS_PG_ADMIN_USER: postgres
       AXIS_PG_ADMIN_PASSWORD: axis_test_admin_password
+      AXIS_PG_CONTEXT_SECRET: AXIS_CI_CONTEXT_KEY_TEST_ONLY_2026
       AXIS_NATS_URL: nats://127.0.0.1:4222
     steps:
       - uses: actions/checkout@v4
@@ -158,6 +159,7 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f services/identity/migrations/001_initial_identity_registry.sql
           psql -v ON_ERROR_STOP=1 -f services/identity/migrations/002_rls_and_durable_audit.sql
+          psql -v ON_ERROR_STOP=1 -f services/identity/migrations/003_signed_tenant_context.sql
           psql -v ON_ERROR_STOP=1 -f services/distributed-runtime/migrations/001_execution_queue.sql
           psql -v ON_ERROR_STOP=1 -f services/distributed-runtime/migrations/002_postgres-live-adapter.sql
       - name: Create least-privilege runtime role and synthetic tenant fixtures
@@ -167,7 +169,9 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 <<'SQL'
           CREATE ROLE axis_runtime LOGIN PASSWORD 'axis_test_runtime_password' NOSUPERUSER NOBYPASSRLS;
+          INSERT INTO axis_context_signing_keys(key_id,secret,active) VALUES ('axis-ci',convert_to('AXIS_CI_CONTEXT_KEY_TEST_ONLY_2026','UTF8'),TRUE);
           GRANT USAGE ON SCHEMA public TO axis_runtime;
+          GRANT EXECUTE ON FUNCTION axis_context_is_valid(),axis_current_tenant_id(),axis_current_actor_id() TO axis_runtime;
           GRANT SELECT,INSERT,UPDATE ON axis_execution_jobs,axis_execution_outbox,axis_execution_inbox TO axis_runtime;
           GRANT SELECT,INSERT ON axis_execution_attempts,axis_execution_dead_letters,axis_tenant_audit_events,axis_tenant_audit_heads TO axis_runtime;
           INSERT INTO axis_accounts(id,email,display_name,password_hash) VALUES
