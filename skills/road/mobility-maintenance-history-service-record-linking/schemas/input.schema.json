@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/maintenance-history-service-record-linking/input-v0.1.0",
+  "title": "AXIS Maintenance History Service Record Linking Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "assetReference",
+    "records"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "assetReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assetReferenceId"
+      ],
+      "properties": {
+        "assetReferenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "assetIdentifierType": {
+          "type": "string",
+          "enum": [
+            "caller_asset_id",
+            "vin_supplied",
+            "fleet_asset_id",
+            "manufacturer_serial_supplied",
+            "other"
+          ]
+        },
+        "assetIdentifierValue": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "tenantReference": {
+          "type": "string",
+          "maxLength": 128
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "recordId",
+          "recordType",
+          "sourceReference",
+          "recordDate"
+        ],
+        "properties": {
+          "recordId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "recordType": {
+            "type": "string",
+            "enum": [
+              "maintenance_event",
+              "service_visit",
+              "inspection_reference",
+              "repair_record",
+              "part_replacement_record",
+              "warranty_record",
+              "recall_notice_reference",
+              "other"
+            ]
+          },
+          "sourceReference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "recordDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "assetIdentifierType": {
+            "type": "string",
+            "enum": [
+              "caller_asset_id",
+              "vin_supplied",
+              "fleet_asset_id",
+              "manufacturer_serial_supplied",
+              "other"
+            ]
+          },
+          "assetIdentifierValue": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "relatedRecordReferences": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "uniqueItems": true
+          },
+          "inspectionReference": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "serviceProviderReference": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "workDescriptionAsSupplied": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "partsReferences": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "uniqueItems": true
+          },
+          "evidenceReferences": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "uniqueItems": true
+          },
+          "sourceOrganisationReference": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "sourceActorReference": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "tenantReference": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    "linkingPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowedIdentifierTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "caller_asset_id",
+              "vin_supplied",
+              "fleet_asset_id",
+              "manufacturer_serial_supplied",
+              "other"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "requireExactIdentifierValue": {
+          "type": "boolean",
+          "const": true
+        },
+        "requireTenantMatch": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 4000
+    }
+  }
+}
