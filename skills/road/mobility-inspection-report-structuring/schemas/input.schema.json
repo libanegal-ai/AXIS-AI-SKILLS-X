@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/mobility-inspection-report-structuring/input/0.1.0",
+  "title": "AXIS Mobility Inspection Report Structuring Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "domain",
+    "inspection_notes"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "domain": {
+      "type": "string",
+      "const": "road_electric_mobility"
+    },
+    "asset_reference": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "inspection_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "inspector_role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120
+    },
+    "inspection_notes": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "source_references": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      }
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "so",
+        "other"
+      ],
+      "default": "en"
+    },
+    "report_context": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
+    }
+  }
+}
