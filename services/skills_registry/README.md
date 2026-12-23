@@ -1,29 +1,26 @@
 # AXIS Skills Registry Foundation v0.1.0
 
-**Status:** Implemented in repository; unit-tested if the linked CI run succeeds. Not production-approved.
-
-## Purpose
-Provides the first shared foundation for registering immutable AXIS Skill version metadata. It validates manifests against the checked-in `standards/skill-manifest/skill-manifest.schema.json`, binds registration to an authenticated tenant, records a package SHA-256 and source Git commit, and appends a same-transaction audit event.
+This service provides tenant-scoped Skill version metadata registration and offline package integrity inspection.
 
 ## Components
-- `src/manifest_validator.py`: standard-library validation for the JSON Schema keywords used by the canonical manifest schema, plus AXIS-specific network declaration and publication gates.
-- `src/postgres_registry.py`: tenant-aware registry adapter using the existing authenticated principal, `skills.registry.write` permission, trusted tenant transaction adapter and audit writer.
-- `migrations/004_skill_registry.sql`: tenant-scoped PostgreSQL metadata table with forced RLS and immutable version rows.
-- `tests/test_registry.py`: contract, policy, idempotency and registry unit tests.
 
-## Registration contract
-A caller supplies a manifest, lowercase SHA-256 package digest and 40-character source commit SHA. Accepted lifecycle states are `draft`, `under_review` and `approved_for_testing`. Published, deprecated and revoked states cannot be registered through this foundation. A repeated identical registration is idempotent; reusing a tenant/Skill/version key with different digest, commit or lifecycle state is rejected.
+- `src/manifest_validator.py`: standard-library validator implementing the documented subset of the checked-in manifest schema plus AXIS-specific release gates. It is **not** a complete JSON Schema Draft 2020-12 implementation.
+- `src/postgres_registry.py`: append-only tenant-scoped metadata registration using the host's authenticated principal, authorisation service, tenant transaction adapter and same-transaction audit writer.
+- `src/package_verifier.py`: offline ZIP structure and digest inspection. It does not extract files to disk, install dependencies, import modules, execute code, or establish publisher identity or safety.
+- `migrations/004_skill_registry.sql`: PostgreSQL metadata table, forced RLS and immutable-row trigger.
+- `tests/`: unit tests using local/fake adapters and in-memory ZIP archives.
 
-## Security and rights boundaries
-- Tenant identity is derived from the authenticated principal; no tenant identifier is accepted from the manifest as authority.
-- The host must provide a trusted transaction adapter that sets tenant context correctly and an audit writer that uses the same database transaction.
-- PostgreSQL RLS depends on the existing AXIS tenant context function and deployment grants. The application database role must not own the table or have BYPASSRLS.
-- A valid manifest is not proof of safe code, valid rights, independent security review, compatibility, domain competence or release approval.
-- Package bytes are not uploaded or executed by this service. The package digest and source commit are caller-supplied metadata and must be verified by a trusted build/ingestion pipeline before reliance.
-- Third-party materials must have documented permission/licences for the intended use, including commercial use. Public availability alone is not permission.
-- No Skill execution runtime, marketplace publication, billing, signature verification, package scanning or live PostgreSQL migration is included.
+## Package contract
 
-## Local tests
-```bash
-PYTHONPATH=services/secure-runtime/src:services/identity/src:services/skills_registry/src python -m unittest discover -s services/skills_registry/tests -v
-```
+A Skill package is a ZIP archive with a UTF-8 JSON file named `manifest.json` at the archive root. The registry's package digest is SHA-256 over the exact ZIP bytes. The manifest digest is SHA-256 over canonical JSON encoded as UTF-8 with sorted keys, compact separators, Unicode preserved and non-finite numbers rejected.
+
+The verifier enforces configurable archive size, uncompressed size, file-count and compression-ratio limits; rejects unsafe paths, duplicate entries, encrypted entries and symbolic links; and compares both package and embedded-manifest digests to trusted expected values supplied by the caller.
+
+## Important boundaries
+
+- Integrity verification means only that inspected bytes match supplied digests and the archive passed the implemented structural checks.
+- The caller must obtain expected digests from a trusted registry read; this module does not authenticate that source.
+- No signature verification, publisher identity verification, malware scanning, dependency resolution, licence clearance, sandboxing, runtime isolation, security review or safety certification is performed.
+- No package is executed or extracted. The returned manifest is not automatically trusted for execution.
+- Tests use in-memory data. No live PostgreSQL, deployment, external service or production security test is claimed.
+- Third-party materials must be excluded unless documented permission or a licence clearly permits the intended use, including commercial use.
