@@ -10,7 +10,7 @@ from security import PolicyDenied
 
 class IdentitySecurityTests(unittest.TestCase):
  def setUp(self):
-  self.config=OIDCConfig("https://issuer.example.invalid","axis-api",("RS256",),30,900)
+  self.config=OIDCConfig("https://issuer.example.invalid","axis-api",("RS256",),30,900,"axis-web-client")
   self.claims={"iss":self.config.issuer,"aud":["axis-api"],"sub":"account-001","iat":9900,"exp":10800,"auth_time":9950,"scope":"mobility:read mobility:assess","amr":["pwd","mfa"]}
   self.member={"account_id":"account-001","tenant_id":"tenant-alpha","status":"active","roles":["tenant:analyst"],"data_classes":["public","internal"]}
   self.verifier=lambda token,algs:dict(self.claims)
@@ -31,7 +31,7 @@ class IdentitySecurityTests(unittest.TestCase):
  def test_audience_mismatch_denied(self):
   self.claims["aud"]=["other"]
   with self.assertRaises(PolicyDenied): self.principal()
- def test_expired_token_denied(self):
+ def test_authorized_party_mismatch_denied(self):\n  self.claims["azp"]="other-client"\n  with self.assertRaises(PolicyDenied): self.principal()\n def test_authorized_party_match_allowed(self):\n  self.claims["azp"]="axis-web-client"; self.assertEqual(self.principal().account_id,"account-001")\n def test_expired_token_denied(self):
   self.claims["exp"]=9900
   with self.assertRaises(PolicyDenied): self.principal()
  def test_inactive_membership_denied(self):
