@@ -1,0 +1,102 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.foundational.human-approval-escalation",
+    "name": "AXIS Human Approval & Escalation",
+    "version": "0.1.0",
+    "summary": "Processes caller-supplied approval decisions with declared role checks, maker-checker separation and explicit escalation outcomes.",
+    "description": "A deterministic in-memory reference Skill. It does not authenticate actors or enforce a live authorisation system; host controls and durable audit storage are required.",
+    "domain": "cross_domain",
+    "category": "foundational-human-approval",
+    "tags": [
+      "mobility",
+      "human-approval",
+      "escalation",
+      "governance",
+      "audit",
+      "separation-of-duties"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab-ltd",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": [
+      "approval.request.pending",
+      "approval.request.approved",
+      "approval.request.rejected",
+      "approval.request.escalated",
+      "approval.request.blocked"
+    ]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python>=3.10",
+    "entrypoint": "src/approval.py",
+    "timeoutSeconds": 10,
+    "memoryMb": 128,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": [
+      "public",
+      "internal",
+      "confidential",
+      "personal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "high",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Actor identity and role assertions are not authenticated by this Skill.",
+      "Role matching uses exact string equality and is not a substitute for a live authorisation policy.",
+      "Audit events are returned in memory and are not durably or tamper-evidently stored.",
+      "Notifications, delegation, quorum, timeouts, revocation and workflow execution are not implemented.",
+      "An approval result is only a processed caller-supplied decision, not proof of legal or regulatory authority."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Rights-Pending",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Rights and final licence review are pending.",
+      "Commercial use, redistribution and marketplace publication are not authorised."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "foundationalSkill": "FND-008",
+    "standard": "AXIS-USS-001-v1.0",
+    "packageTemplate": "AXIS-USPT-001-v1.0",
+    "implementationStatus": "deterministic-reference-source-added; execution and host integration validation pending"
+  }
+}
