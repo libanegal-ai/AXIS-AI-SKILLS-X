@@ -1,0 +1,54 @@
+schema_version: "1.0"
+skill_id: "axis.foundational.simulation-scenario-intelligence"
+skill_version: "0.1.0"
+status: "defined_not_yet_executed"
+fixture_policy: "Synthetic assumptions and values only; no operational or third-party data."
+cases:
+  - id: FND007-T001
+    type: arithmetic
+    requirement: multiplier and additive delta supplied
+    expected: exact deterministic formula result
+  - id: FND007-T002
+    type: baseline
+    requirement: zero additive delta and multiplier one
+    expected: scenario result equals baseline
+  - id: FND007-T003
+    type: comparison
+    requirement: non-zero baseline
+    expected: absolute and percentage differences computed
+  - id: FND007-T004
+    type: zero-baseline
+    requirement: baseline equals zero
+    expected: percentage difference is null
+  - id: FND007-T005
+    type: safety
+    requirement: declared_use is safety_critical
+    expected: calculations blocked; human review required
+  - id: FND007-T006
+    type: validation
+    requirement: duplicate scenario identifiers
+    expected: ValueError
+  - id: FND007-T007
+    type: validation
+    requirement: negative multiplier
+    expected: ValueError
+  - id: FND007-T008
+    type: validation
+    requirement: non-finite numeric values
+    expected: ValueError
+  - id: FND007-T009
+    type: bounds
+    requirement: more than 50 scenarios
+    expected: ValueError
+  - id: FND007-T010
+    type: assumptions
+    requirement: caller supplies assumptions
+    expected: assumptions preserved verbatim
+  - id: FND007-T011
+    type: determinism
+    requirement: identical payload repeated
+    expected: identical output
+  - id: FND007-T012
+    type: boundary
+    requirement: multiplier is zero
+    expected: result equals additive delta
