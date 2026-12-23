@@ -27,13 +27,13 @@ class EvidenceVault:
    self.store.put_quarantined(key,data,content_type,meta); stored=True
    verdict=self.scanner(key,content_type,len(data),digest)
    if verdict!="clean": raise EvidenceVaultError("evidence scan did not return clean; item not registered")
-   final_key=self.store.promote_quarantined(key,context.tenant_id)
+   final_key=self.store.promote_quarantined(key,context.tenant_id); active_key=final_key
    merged={**provenance,"vault":{"sha256":digest,"content_type":content_type,"size_bytes":len(data),"uploaded_at":datetime.now(timezone.utc).isoformat(),"scan_state":"clean"}}
    registered=self.repo.evidence_register(context.tenant_id,context.actor_id,evidence_ref=evidence_ref,asset_ref=asset_ref,evidence_type=evidence_type,source_ref=source_ref,object_key=final_key,sha256=digest,provenance=merged,permission_ref=permission_ref)
    self.audit({"event_type":"battery.evidence.vaulted","tenant_id":context.tenant_id,"actor_id":context.actor_id,"asset_ref":asset_ref,"evidence_ref":registered,"sha256":digest,"scan_state":"clean"})
    return {"evidence_ref":registered,"object_key":final_key,"sha256":digest,"size_bytes":len(data),"scan_state":"clean","verification_state":"not_verified"}
   except Exception:
    if stored:
-    try: self.store.delete(key)
+    try: self.store.delete(active_key)
     except Exception: pass
    raise
