@@ -1,7 +1,7 @@
 # AX-BAT-16 — Battery Compliance, Carbon & Sustainability Evidence
 Implementation report v0.1.0  
 Date: 23 December 2026  
-Status: Draft reference implementation; conformance verification pending.
+Status: Draft reference implementation; GitHub Actions conformance passed.
 
 ## Regulatory and standards alignment framework
 
@@ -40,7 +40,7 @@ There is no single global battery law. Other destination markets require their o
 - Mandatory human review and explicit non-certification output.
 
 ## Validation
-Workflow: `.github/workflows/battery-compliance-sustainability-conformance.yml`. CI verification pending.
+Workflow: `.github/workflows/battery-compliance-sustainability-conformance.yml`. [GitHub Actions run 51252218487](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51252218487) completed successfully; JSON validation passed and all 16 unit tests passed (16/16).
 
 ## Limitations and controls
 No legal advice, regulatory filing, conformity assessment, carbon calculation, independent verification, certification or market-access approval. A present evidence reference does not prove the evidence is authentic or that the battery complies. Register updates, applicability, transition dates, exemptions and delegated acts must be reviewed by qualified legal/compliance owners. ISO standards text is not copied into the repository.
