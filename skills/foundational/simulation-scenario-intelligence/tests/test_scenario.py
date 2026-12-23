@@ -75,6 +75,10 @@ class FND007Tests(unittest.TestCase):
         result = compare_scenarios(payload([scenario(multiplier=0, delta=7)]))
         self.assertEqual(result["results"][0]["scenario_value"], 7)
 
+    def test_arithmetic_overflow_is_rejected(self):
+        with self.assertRaises(ValueError):
+            compare_scenarios(payload([scenario(multiplier=1e308)], baseline_value=1e308))
+
 
 if __name__ == "__main__":
     unittest.main()
