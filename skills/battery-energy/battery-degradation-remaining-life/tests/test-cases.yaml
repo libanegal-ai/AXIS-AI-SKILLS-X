@@ -1,0 +1,12 @@
+- id: AX-BAT-05-T01
+  purpose: Calculate descriptive linear trend and conditional RUL scenario from synthetic declining capacity.
+- id: AX-BAT-05-T02
+  purpose: Do not calculate RUL without caller-supplied threshold.
+- id: AX-BAT-05-T03
+  purpose: Require minimum time span and observation count.
+- id: AX-BAT-05-T04
+  purpose: Reject duplicate timestamps and timezone-naive timestamps.
+- id: AX-BAT-05-T05
+  purpose: Require source provenance and valid capacity context.
+- id: AX-BAT-05-T06
+  purpose: Require human review and unverified output state.
