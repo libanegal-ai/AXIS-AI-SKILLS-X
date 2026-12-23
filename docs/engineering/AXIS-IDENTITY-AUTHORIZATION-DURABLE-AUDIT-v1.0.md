@@ -11,7 +11,7 @@ Provide a governed identity boundary for AXIS Secure Runtime: OIDC verification 
 
 ## 2. OIDC authentication
 
-AXIS does not decode or trust bearer tokens itself. A host-injected verifier must validate signature against trusted issuer JWKS, key rotation, allowed algorithm, issuer, audience, token type and time claims. The adapter additionally checks issuer/audience/time claims, subject, active tenant membership, server-resolved roles/permissions and data-class grants.
+AXIS does not decode or trust bearer tokens itself. A host-injected verifier must validate signature against trusted issuer JWKS, key rotation, allowed algorithm, issuer, audience, token type and time claims. The adapter maps the issuer+subject pair through axis_external_identities to a local AXIS account; it never assumes the OIDC sub is an AXIS account UUID. It then checks active external identity mapping, active local account, active tenant, active membership, server-resolved roles/permissions and data-class grants.
 
 Tenant selection comes from trusted host context and is checked against authoritative membership. Tenant claims inside a token are ignored. The resulting ExecutionContext is passed to Secure Runtime. The verifier implementation/provider is not bundled or connected.
 
@@ -30,13 +30,13 @@ This reference evaluator does not replace a policy administration service or tra
 
 Migration `services/identity/migrations/002_rls_and_durable_audit.sql` enables and forces RLS on selected identity tables. Tenant and actor context use transaction-local settings `axis.tenant_id` and `axis.actor_id`. Missing context fails closed. Use a non-owner application role without BYPASSRLS; set both values within each transaction from trusted authentication middleware and validated membership.
 
-The sessions, password-reset events and identity audit tables use ENABLE but deliberately not FORCE RLS. This preserves the tightly restricted SECURITY DEFINER global password reset function from migration 001, which must invalidate sessions account-wide across tenants. Application roles remain subject to RLS; table ownership and function grants must be tightly restricted and reviewed. The app must not own these tables or hold BYPASSRLS.
+The sessions, password-reset events, external identity registry and identity audit tables use carefully scoped ENABLE policies or service-only grants and deliberately not FORCE RLS where required for controlled identity-service operations. In particular, sessions, password-reset events and identity audit retain the tightly restricted global reset function's account-wide semantics. This preserves the tightly restricted SECURITY DEFINER global password reset function from migration 001, which must invalidate sessions account-wide across tenants. Application roles remain subject to RLS; table ownership and function grants must be tightly restricted and reviewed. The app must not own these tables or hold BYPASSRLS.
 
 The migration does not secure every future tenant table. Apply reviewed policies to every tenant-owned table, view, stored procedure, worker, export and reporting path. Test missing context, forged tenant IDs and cross-tenant access using the actual non-owner application role.
 
 ## 5. Durable audit
 
-Migration 002 creates tenant audit events and per-tenant chain heads. Insert triggers lock each tenant head, assign sequence/previous hash and calculate a SHA-256 digest. Update/delete are rejected. The Python adapter uses parameterized SQL and rejects common credential-bearing field names.
+Migration 002 adds the external OIDC subject registry, tenant-scoped account/organisation/role visibility policies, tenant audit events and per-tenant chain heads. Insert triggers lock each tenant head, assign sequence/previous hash and calculate a SHA-256 digest. Update/delete are rejected. The Python adapter uses parameterized SQL and rejects common credential-bearing field names.
 
 A database superuser/DBA can still alter schema or data. This is tamper-evident application audit, not absolute immutability. Production should export to separately administered immutable/WORM storage, use KMS-managed signing keys, retention, alerting and independent verification.
 
