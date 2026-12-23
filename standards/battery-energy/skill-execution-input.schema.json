@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Battery Skill Execution Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenant_id",
+    "actor_id",
+    "request_id",
+    "skill_id",
+    "asset_ref",
+    "input",
+    "evidence_refs"
+  ],
+  "properties": {
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "skill_id": {
+      "enum": [
+        "AX-BAT-01",
+        "AX-BAT-02",
+        "AX-BAT-03",
+        "AX-BAT-04",
+        "AX-BAT-05",
+        "AX-BAT-06",
+        "AX-BAT-07",
+        "AX-BAT-08",
+        "AX-BAT-09",
+        "AX-BAT-10",
+        "AX-BAT-11",
+        "AX-BAT-12",
+        "AX-BAT-13",
+        "AX-BAT-14",
+        "AX-BAT-15",
+        "AX-BAT-16"
+      ]
+    },
+    "asset_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input": {
+      "type": "object"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
