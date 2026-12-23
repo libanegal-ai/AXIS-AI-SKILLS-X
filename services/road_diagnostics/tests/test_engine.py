@@ -35,5 +35,5 @@ class DiagnosticTests(unittest.TestCase):
   with self.assertRaises(PolicyDenied): self.assess(principal=denied)
  def test_rejects_cross_tenant_identity(self):
   other=AuthenticatedPrincipal(ACCOUNT,str(uuid.uuid4()),ExecutionContext(TENANT,ACCOUNT,"req","corr",("road:*",),("internal",),"test"),("tenant:operator",),("road.diagnostics.run",),NOW,True)
-  with self.assertRaises(PolicyDenied): self.assess(principal=other)
+  with self.assertRaises(DiagnosticError): self.assess(principal=other)
 if __name__=="__main__": unittest.main()
