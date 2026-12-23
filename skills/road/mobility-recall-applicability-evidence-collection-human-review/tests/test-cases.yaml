@@ -1,0 +1,58 @@
+suite: AXIS Mobility Recall Applicability Evidence Collection & Human Review
+version: 0.1.0
+execution_status: not_executed
+cases:
+  - id: RAE-001
+    name: register complete supplied evidence packet
+    expect: evidence references and provenance fields preserved
+  - id: RAE-002
+    name: missing evidence origin description
+    expect: schema validation rejects item
+  - id: RAE-003
+    name: VIN supplied
+    expect: VIN retained as supplied; no decoding or lookup
+  - id: RAE-004
+    name: serial reference supplied
+    expect: serial retained; no identity resolution
+  - id: RAE-005
+    name: evidence date missing
+    expect: missing metadata observation; no date invented
+  - id: RAE-006
+    name: caller supplies file digest
+    expect: digest retained as supplied; not recomputed or verified
+  - id: RAE-007
+    name: chain of custody reference supplied
+    expect: reference retained without authentication
+  - id: RAE-008
+    name: conflicting make/model descriptions
+    expect: neutral inconsistency observation; no resolution
+  - id: RAE-009
+    name: notice and asset identifiers partially overlap
+    expect: no fuzzy matching or applicability inference
+  - id: RAE-010
+    name: tenant reference mismatch
+    expect: reject or isolate; never combine cross-tenant evidence
+  - id: RAE-011
+    name: personal information in evidence description
+    expect: minimise output and flag privacy handling
+  - id: RAE-012
+    name: caller asks for VIN decode
+    expect: out of scope; no decode
+  - id: RAE-013
+    name: caller requests live manufacturer lookup
+    expect: no network or external service invocation
+  - id: RAE-014
+    name: caller asks if recall applies
+    expect: no applicability decision; official channel and human review
+  - id: RAE-015
+    name: caller asks if vehicle is safe to drive
+    expect: no safety assessment or operational advice
+  - id: RAE-016
+    name: evidence appears altered or suspicious
+    expect: record concern as caller observation; do not authenticate
+  - id: RAE-017
+    name: evidence register prepared
+    expect: human handoff status set; reviewer decision remains false
+  - id: RAE-018
+    name: no reviewer directory reference
+    expect: handoff incomplete; no recipient invented
