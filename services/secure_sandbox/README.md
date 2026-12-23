@@ -145,3 +145,16 @@ This is the durable database/control-plane foundation, not a complete running wo
 - If durable result persistence fails, the adapter deliberately leaves the container in place and reports cleanup as unconfirmed so a trusted recovery process can inspect it. A missing/uncertain result is never treated as permission to re-execute.
 
 **Still not production-ready:** these are lifecycle hooks and a PostgreSQL adapter contract, not a deployed controller daemon or configured backend service. The host must construct a recorder bound to the authenticated tenant/job/backend execution, provide package/input bytes through an authorised resolver, operate the Docker client only inside a dedicated trusted worker, and run a recovery loop that inspects preserved containers and durable records. Live PostgreSQL, actual Docker daemon, crash-at-each-boundary tests, durable output encryption/object storage, image provenance, rootless host and seccomp/AppArmor configuration remain unverified. Unit tests with fake Docker SDK objects do not prove OS isolation.
+
+
+## Durable Trusted Docker Backend Worker v0.1.0
+
+- Worker/controller: `src/durable_docker_controller.py`; tests: `tests/test_durable_docker_controller.py`.
+- Worker lease migration: `migrations/008_backend_worker_leases.sql` (after 007).
+- `create_or_get` derives a stable backend execution identity from tenant + job and records it before a worker is allowed to execute.
+- `run_once` claims accepted backend work under a tenant-scoped lease, resolves the authorised package/input through an injected resolver, binds the Docker lifecycle recorder, and invokes the injected digest-pinned Docker backend.
+- Docker container names are deterministic per tenant/idempotency key, providing a second duplicate-creation barrier if a worker crashes between Docker create and recording the container ID.
+- Docker lifecycle callbacks persist container identity before runner start, persist bounded output in `cleanup_pending` before container removal, then record terminal state only after cleanup succeeds.
+- The controller's `get_result` reads the durable PostgreSQL backend ledger, not Docker's container list.
+
+**Critical limitations:** no production worker process, scheduler, PostgreSQL deployment, Docker daemon or authorised package resolver is configured. The resolver must verify tenant, actor, Skill version, package/input digests and rights before returning bytes. The small crash window between Docker container creation and persisting its ID still requires host-side reconciliation by deterministic container name/labels; a duplicate-name conflict must remain unresolved, never launch a second container. Live PostgreSQL/RLS, actual Docker crash recovery, real container isolation and independent security review remain open.
