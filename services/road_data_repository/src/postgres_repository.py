@@ -6,6 +6,7 @@ from authorization import AuthorizationRequest, authorize
 
 _ID=re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 _SHA=re.compile(r"^[a-f0-9]{64}$")
+_OBJECT_KEY=re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,511}$")
 class RoadRepositoryError(RuntimeError): pass
 
 def _tenant(value):
@@ -46,8 +47,9 @@ class PostgresRoadDataRepository:
         if not isinstance(observations,list) or len(observations)>5000: raise RoadRepositoryError("observations must be a list of at most 5000 items")
         purpose=processed_batch.get("purpose")
         if purpose not in {"vehicle_intelligence","maintenance_evidence","fleet_reporting"}: raise RoadRepositoryError("invalid purpose")
-        source=_json(processed_batch.get("source"),"source"); permission=_json(processed_batch.get("permission"),"permission")
-        quality=_json(processed_batch.get("quality"),"quality"); engine=_id(processed_batch.get("engine_version"),"engine_version")
+        if not isinstance(processed_batch.get("source"),Mapping) or not isinstance(processed_batch.get("permission"),Mapping) or not isinstance(processed_batch.get("quality"),Mapping): raise RoadRepositoryError("source, permission and quality must be objects")
+        source=_json(processed_batch["source"],"source"); permission=_json(processed_batch["permission"],"permission")
+        quality=_json(processed_batch["quality"],"quality"); engine=_id(processed_batch.get("engine_version"),"engine_version")
         with self.tx(tenant) as conn:
             cur=conn.cursor()
             try:
@@ -94,7 +96,9 @@ class PostgresRoadDataRepository:
     def evidence_register(self,*,principal,now,evidence_ref,request_id,asset_ref,evidence_type,object_key,sha256,provenance,permission_ref):
         tenant,actor=self._authorise(principal,now)
         ev=_id(evidence_ref,"evidence_ref"); request=_id(request_id,"request_id"); asset=_id(asset_ref,"asset_ref")
-        typ=_id(evidence_type,"evidence_type"); key=_id(object_key,"object_key"); permission=_id(permission_ref,"permission_ref")
+        typ=_id(evidence_type,"evidence_type")
+        if not isinstance(object_key,str) or not _OBJECT_KEY.fullmatch(object_key): raise RoadRepositoryError("invalid object_key")
+        key=object_key; permission=_id(permission_ref,"permission_ref")
         if not isinstance(sha256,str) or not _SHA.fullmatch(sha256): raise RoadRepositoryError("sha256 must be lowercase SHA-256")
         body=_json(provenance,"provenance")
         with self.tx(tenant) as conn:
