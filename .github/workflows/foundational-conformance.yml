@@ -5,12 +5,14 @@ on:
     paths:
       - "skills/foundational/**"
       - "services/foundational-integration/**"
+      - "services/foundational-e2e/**"
       - "tools/audit_foundational10.py"
       - ".github/workflows/foundational-conformance.yml"
   pull_request:
     paths:
       - "skills/foundational/**"
       - "services/foundational-integration/**"
+      - "services/foundational-e2e/**"
       - "tools/audit_foundational10.py"
       - ".github/workflows/foundational-conformance.yml"
   workflow_dispatch:
