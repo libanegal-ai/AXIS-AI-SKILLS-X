@@ -169,7 +169,7 @@ jobs:
           CREATE ROLE axis_runtime LOGIN PASSWORD 'axis_test_runtime_password' NOSUPERUSER NOBYPASSRLS;
           GRANT USAGE ON SCHEMA public TO axis_runtime;
           GRANT SELECT,INSERT,UPDATE ON axis_execution_jobs,axis_execution_outbox,axis_execution_inbox TO axis_runtime;
-          GRANT SELECT,INSERT ON axis_execution_attempts,axis_execution_dead_letters,axis_tenant_audit_events TO axis_runtime;
+          GRANT SELECT,INSERT ON axis_execution_attempts,axis_execution_dead_letters,axis_tenant_audit_events,axis_tenant_audit_heads TO axis_runtime;
           INSERT INTO axis_accounts(id,email,display_name,password_hash) VALUES
            ('20000000-0000-4000-8000-000000000001','axis-a@example.invalid','Synthetic Actor A','test-only-not-a-password-hash'),
            ('20000000-0000-4000-8000-000000000002','axis-b@example.invalid','Synthetic Actor B','test-only-not-a-password-hash');
