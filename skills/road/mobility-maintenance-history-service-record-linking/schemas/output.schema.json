@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/maintenance-history-service-record-linking/output-v0.1.0",
+  "title": "AXIS Maintenance History Service Record Linking Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "result",
+    "assetReferenceId",
+    "recordLinks",
+    "unlinkedRecords",
+    "validationIssues",
+    "limitations"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string"
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "linked",
+        "partially_linked",
+        "no_links",
+        "human_review_required",
+        "rejected_out_of_scope"
+      ]
+    },
+    "assetReferenceId": {
+      "type": "string"
+    },
+    "recordLinks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "recordId",
+          "recordType",
+          "linkStatus",
+          "matchBasis",
+          "sourceReference",
+          "recordDate",
+          "authenticityAssessed"
+        ],
+        "properties": {
+          "recordId": {
+            "type": "string"
+          },
+          "recordType": {
+            "type": "string"
+          },
+          "linkStatus": {
+            "type": "string",
+            "enum": [
+              "linked_by_exact_identifier",
+              "linked_by_explicit_reference",
+              "ambiguous",
+              "conflicting_identifiers",
+              "not_linked",
+              "human_review_required"
+            ]
+          },
+          "matchBasis": {
+            "type": "string",
+            "enum": [
+              "exact_identifier_value_and_type",
+              "explicit_record_reference",
+              "none",
+              "conflicting_input"
+            ]
+          },
+          "sourceReference": {
+            "type": "string"
+          },
+          "recordDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "relatedRecordReferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidenceReferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "authenticityAssessed": {
+            "type": "boolean",
+            "const": false
+          },
+          "humanReviewRequired": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "unlinkedRecords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "validationIssues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "recordId": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
