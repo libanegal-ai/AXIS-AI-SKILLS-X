@@ -61,19 +61,19 @@ def allocate_revenue(*,gross_minor:int,tax_minor:int,processor_fee_minor:int,
 class MarketplaceCommerce:
  def __init__(self,*,registry_lookup:Callable[[str,str],Any],
               publisher_authorized:Callable[[str,str,str],bool],
-              listing_insert:Callable[[Listing],bool],
+              commit_listing_bundle:Callable[[Listing,Mapping[str,Any]],bool],
               listing_get:Callable[[str],Listing|None],
-              listing_update:Callable[[Listing],bool],
+              commit_listing_status:Callable[[Listing,Mapping[str,Any]],bool],
               entitlement_check:Callable[[str,str,str,str],bool],
               usage_get:Callable[[str,str],UsageCharge|None],
               commit_usage_bundle:Callable[[UsageCharge,RevenueAllocation,Mapping[str,Any]],bool],
               audit:Callable[[Mapping[str,Any]],bool],
               publisher_share_bps:int=8000):
-  callbacks=(registry_lookup,publisher_authorized,listing_insert,listing_get,listing_update,entitlement_check,usage_get,commit_usage_bundle,audit)
+  callbacks=(registry_lookup,publisher_authorized,commit_listing_bundle,listing_get,commit_listing_status,entitlement_check,usage_get,commit_usage_bundle,audit)
   if not all(callable(x) for x in callbacks):raise ValueError("all marketplace host adapters are required")
   if type(publisher_share_bps) is not int or not 0<=publisher_share_bps<=10000:raise ValueError("invalid publisher share")
   self.registry_lookup=registry_lookup;self.publisher_authorized=publisher_authorized
-  self.listing_insert=listing_insert;self.listing_get=listing_get;self.listing_update=listing_update
+  self.commit_listing_bundle=commit_listing_bundle;self.listing_get=listing_get;self.commit_listing_status=commit_listing_status
   self.entitlement_check=entitlement_check;self.usage_get=usage_get
   self.commit_usage_bundle=commit_usage_bundle;self.audit=audit;self.publisher_share_bps=publisher_share_bps
 
@@ -106,9 +106,8 @@ class MarketplaceCommerce:
    raise PolicyDenied("publisher identity or content digest unavailable")
   if self.publisher_authorized(actor_id,publisher,"marketplace.list") is not True:raise PolicyDenied("publisher listing permission denied")
   item=Listing(listing_id,skill_id,version,publisher,title.strip(),pricing_model,currency,unit_amount_minor,"active",digest)
-  if self.listing_insert(item) is not True:raise PolicyDenied("listing exists or persistence failed")
-  if self.audit({"event":"marketplace.listing.created","listing_id":listing_id,"skill_id":skill_id,"version":version,"publisher_id":publisher}) is not True:
-   raise PolicyDenied("listing audit persistence failed")
+  event={"event":"marketplace.listing.created","listing_id":listing_id,"skill_id":skill_id,"version":version,"publisher_id":publisher}
+  if self.commit_listing_bundle(item,event) is not True:raise PolicyDenied("atomic listing and audit commit failed")
   return item
 
  def set_listing_status(self,*,listing_id:str,actor_id:str,target:str,reason:str)->Listing:
@@ -120,9 +119,8 @@ class MarketplaceCommerce:
    raise PolicyDenied("listing management permission denied")
   if item.status=="withdrawn" and target!="withdrawn":raise PolicyDenied("withdrawn listing is terminal")
   updated=Listing(item.listing_id,item.skill_id,item.version,item.publisher_id,item.title,item.pricing_model,item.currency,item.unit_amount_minor,target,item.content_sha256)
-  if self.audit({"event":"marketplace.listing.status_changed","listing_id":listing_id,"from":item.status,"to":target,"reason":reason,"actor_id":actor_id}) is not True:
-   raise PolicyDenied("listing audit failed")
-  if self.listing_update(updated) is not True:raise PolicyDenied("listing persistence failed")
+  event={"event":"marketplace.listing.status_changed","listing_id":listing_id,"from":item.status,"to":target,"reason":reason,"actor_id":actor_id}
+  if self.commit_listing_status(updated,event) is not True:raise PolicyDenied("atomic listing status and audit commit failed")
   return updated
 
  def record_usage(self,*,event_id:str,tenant_id:str,actor_id:str,listing_id:str,
