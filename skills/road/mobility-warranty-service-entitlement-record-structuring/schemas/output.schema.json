@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/warranty-service-entitlement/output-v0.1.0",
+  "title": "AXIS Warranty Service Entitlement Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestId", "result", "assetReferenceId", "warrantyRecords", "validationIssues", "limitations"],
+  "properties": {
+    "requestId": {"type": "string"},
+    "result": {"type": "string", "enum": ["structured", "structured_with_missing_fields", "human_or_issuer_review_required", "rejected_out_of_scope"]},
+    "assetReferenceId": {"type": "string"},
+    "warrantyRecords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["warrantyRecordId", "sourceReference", "issuerReference", "termsPreserved", "entitlementDeterminationMade", "authenticityAssessed"],
+        "properties": {
+          "warrantyRecordId": {"type": "string"},
+          "sourceReference": {"type": "string"},
+          "issuerReference": {"type": "string"},
+          "coverageStartDate": {"type": "string", "format": "date"},
+          "coverageEndDate": {"type": "string", "format": "date"},
+          "coveredItemsAsSupplied": {"type": "array", "items": {"type": "string"}},
+          "exclusionsAsSupplied": {"type": "array", "items": {"type": "string"}},
+          "serviceConditionsAsSupplied": {"type": "array", "items": {"type": "string"}},
+          "recordedTerms": {"type": "string"},
+          "evidenceReferences": {"type": "array", "items": {"type": "string"}},
+          "issuerDecisionAsSupplied": {"type": "string", "enum": ["accepted", "declined", "pending", "withdrawn", "other"]},
+          "issuerDecisionReference": {"type": "string"},
+          "termsPreserved": {"type": "boolean", "const": true},
+          "entitlementDeterminationMade": {"type": "boolean", "const": false},
+          "authenticityAssessed": {"type": "boolean", "const": false},
+          "missingFields": {"type": "array", "items": {"type": "string"}},
+          "humanReviewRequired": {"type": "boolean"}
+        }
+      }
+    },
+    "validationIssues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "message"],
+        "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "warrantyRecordId": {"type": "string"}}
+      }
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}
