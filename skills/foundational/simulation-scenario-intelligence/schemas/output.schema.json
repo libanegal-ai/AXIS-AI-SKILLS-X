@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/fnd-007/output/v0.1.0",
+  "title": "FND-007 Scenario Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "skill_id", "skill_version", "status", "metric", "unit", "baseline_value", "results", "human_review_required", "model_status", "interpretation", "limitations"],
+  "properties": {
+    "request_id": { "type": "string" },
+    "skill_id": { "const": "axis.foundational.simulation-scenario-intelligence" },
+    "skill_version": { "const": "0.1.0" },
+    "status": { "type": "string", "enum": ["completed", "blocked"] },
+    "metric": { "type": "string" },
+    "unit": { "type": "string" },
+    "baseline_value": { "type": "number" },
+    "results": { "type": "array", "items": { "type": "object" } },
+    "human_review_required": { "type": "boolean" },
+    "model_status": { "const": "deterministic_arithmetic_scenario_calculator_not_physical_simulation" },
+    "interpretation": { "type": "string" },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}
