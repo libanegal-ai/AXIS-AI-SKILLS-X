@@ -1,0 +1,25 @@
+name: AXIS Publisher Finance Reporting Conformance
+on:
+  push:
+    paths:
+      - "services/publisher_reporting/**"
+      - "docs/engineering/AXIS-PUBLISHER-EARNINGS-DASHBOARD-PAYOUT-CONTROL-CENTRE-v1.0.md"
+      - ".github/workflows/publisher-finance-reporting-conformance.yml"
+  pull_request:
+    paths:
+      - "services/publisher_reporting/**"
+      - ".github/workflows/publisher-finance-reporting-conformance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reporting-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test publisher-scoped earnings and payout reporting
+        working-directory: services/publisher_reporting
+        run: python -m unittest discover -s tests -p "test_*.py" -v
