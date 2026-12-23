@@ -44,6 +44,16 @@ ALTER TABLE axis_execution_attempts ADD CONSTRAINT axis_execution_attempts_tenan
 
 CREATE INDEX IF NOT EXISTS axis_execution_jobs_lease_idx ON axis_execution_jobs(tenant_id,lease_expires_at) WHERE status='leased';
 
+
+ALTER TABLE axis_execution_outbox
+ ADD COLUMN IF NOT EXISTS lease_owner TEXT,
+ ADD COLUMN IF NOT EXISTS lease_expires_at TIMESTAMPTZ,
+ ADD COLUMN IF NOT EXISTS next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ ADD COLUMN IF NOT EXISTS last_error_code TEXT;
+CREATE INDEX IF NOT EXISTS axis_execution_outbox_claim_idx
+ ON axis_execution_outbox(tenant_id,next_attempt_at,created_at)
+ WHERE published_at IS NULL;
+
 -- Idempotent audit event key makes replay of the same message/event safe.
 ALTER TABLE axis_tenant_audit_events ADD COLUMN IF NOT EXISTS event_key TEXT;
 UPDATE axis_tenant_audit_events SET event_key='legacy:'||id::text WHERE event_key IS NULL;
