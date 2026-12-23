@@ -1,0 +1,127 @@
+# AXIS Road Infrastructure Operations capability package v0.1.0
+# Status: proposed capability specification; no live integrations or operational deployment.
+schema_version: "1.0"
+capability_package_id: road_infrastructure_operations
+version: "0.1.0"
+status: proposed
+workspace: road_automotive
+capabilities:
+  camera_operations:
+    purpose: "Manage authorised roadside camera assets and privacy-governed traffic-observation workflows."
+    candidate_functions:
+      - camera_asset_inventory_and_identity
+      - camera_health_and_connectivity_status
+      - authorised_feed_availability_metadata
+      - incident_clip_reference_and_evidence_case_management
+      - maintenance_and_fault_work_orders
+      - access_and_retention_audit
+    permitted_data:
+      - camera_asset_metadata
+      - operator_authorised_health_and_status_metadata
+      - purpose_limited_event_metadata
+      - time_bounded_evidence_references
+    prohibited:
+      - facial_recognition_or_biometric_identification
+      - persistent_person_tracking_or_individual_profiling
+      - covert_or_unauthorised_camera_access
+      - unrestricted_raw_video_ingestion_or_indefinite_retention
+      - autonomous_penalty_or_infringement_decisions
+    mandatory_controls:
+      - documented_lawful_authority_and_purpose
+      - privacy_impact_assessment_where_required
+      - role_and_case_based_access
+      - data_minimisation_and_redaction
+      - retention_and_deletion_schedule
+      - immutable_access_and_export_audit
+      - human_review_for_incident_evidence
+      - encryption_in_transit_and_at_rest
+  road_sign_management:
+    purpose: "Maintain a traceable inventory and condition workflow for authorised road-sign assets."
+    candidate_functions:
+      - sign_asset_registry_and_geospatial_location
+      - sign_type_and_configuration_catalogue
+      - condition_damage_and_visibility_reporting
+      - obstruction_and_missing_sign_workflow
+      - inspection_and_maintenance_scheduling
+      - repair_evidence_and_history
+    permitted_data:
+      - authorised_sign_inventory
+      - approved_geospatial_asset_records
+      - inspector_or_operator_condition_reports
+      - maintenance_work_order_evidence
+    prohibited:
+      - autonomous_changes_to_traffic_sign_meaning_or_control
+      - statutory_compliance_certification_without_authorised_assessor
+      - unverified_sign_recognition_as_final_legal_determination
+    mandatory_controls:
+      - jurisdiction_and_road_authority_context
+      - source_and_timestamp_provenance
+      - confidence_and_uncertainty_display
+      - human_confirmation_of_safety_critical_findings
+      - priority_escalation_for_reported_damage_or_obstruction
+  parking_management:
+    purpose: "Manage parking facilities, zones, bays, occupancy and maintenance using authorised operational data."
+    candidate_functions:
+      - facility_zone_and_bay_inventory
+      - occupancy_and_availability_estimation
+      - authorised_sensor_camera_and_operator_data_ingestion
+      - accessible_bay_and_restriction_metadata
+      - reservation_and_allocation_workflows_if_authorised
+      - payment_and_reconciliation_integration_if_separately_approved
+      - maintenance_and_incident_management
+    permitted_data:
+      - parking_asset_and_capacity_metadata
+      - authorised_occupancy_sensor_data
+      - minimised_event_metadata
+      - operator_confirmed_reservation_and_payment_status
+    prohibited:
+      - autonomous_penalty_or_towing_decisions
+      - biometric_identification_or_person_tracking
+      - treating probabilistic_occupancy_as_verified_fact
+      - payment_capture_without_separate_payment_security_and_compliance_review
+    mandatory_controls:
+      - clear_occupancy_confidence_and_timestamp
+      - accessible_bay_and_special_use_protection
+      - human_review_for_disputes_and_enforcement
+      - payment_provider_scope_and_tokenisation_if_enabled
+      - tenant_and_operator_access_controls
+shared_platform_dependencies:
+  - tenant_identity_and_rbac_abac
+  - geospatial_asset_registry
+  - event_and_evidence_ledger
+  - privacy_policy_and_retention_engine
+  - workflow_and_human_approval
+  - authorised_integration_gateway
+  - audit_and_observability
+candidate_skills:
+  - Roadside Camera Asset & Operations Management
+  - Traffic Observation Evidence Triage
+  - Road Sign Inventory & Condition Intelligence
+  - Road Sign Maintenance Workflow
+  - Parking Facility & Bay Management
+  - Parking Occupancy & Availability Intelligence
+  - Parking Operations Reconciliation
+acceptance_requirements:
+  - prove_camera_access_is_lawful_purpose_bound_and_role_restricted
+  - prove_no_biometric_or_person_tracking_functions_are_exposed
+  - prove_video_and_evidence_retention_deletion_and_export_audit
+  - test_camera_fault_and_feed_unavailable_states_without_inventing_observations
+  - test_sign_identity_location_condition_conflict_and_human_confirmation
+  - test urgent damaged_or_obstructed_sign_escalation
+  - test parking_occupancy_staleness_confidence_and_sensor_conflicts
+  - test accessible_bay_and_restricted_zone_handling
+  - prove no autonomous penalty towing or traffic_control actions
+  - validate all integrations against written permissions and jurisdictional review
+rights_and_regulatory:
+  jurisdiction: not_selected
+  legal_authority: not_assessed
+  privacy_review: not_assessed
+  data_permissions: not_granted
+  third_party_materials: excluded_pending_documented_commercial_rights
+release_gates:
+  - domain_owner_review
+  - jurisdiction_specific_legal_and_privacy_review
+  - safety_and_security_review
+  - written_camera_sensor_and_operator_permissions
+  - acceptance_tests_passed
+  - human_oversight_and_incident_process_approved
