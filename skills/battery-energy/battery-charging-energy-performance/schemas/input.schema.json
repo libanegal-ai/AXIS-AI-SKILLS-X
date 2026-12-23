@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_ref",
+    "sessions"
+  ],
+  "properties": {
+    "asset_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sessions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "session_ref",
+          "started_at",
+          "ended_at",
+          "energy_delivered_kwh",
+          "measurement_boundary"
+        ],
+        "properties": {
+          "session_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "energy_delivered_kwh": {
+            "type": "number",
+            "minimum": 0
+          },
+          "energy_input_kwh": {
+            "type": "number",
+            "minimum": 0
+          },
+          "measurement_boundary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input_boundary": {
+            "type": "string"
+          },
+          "output_boundary": {
+            "type": "string"
+          },
+          "cost_amount_minor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "source_ref": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
