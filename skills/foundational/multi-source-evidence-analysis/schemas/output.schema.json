@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/fnd-004/output/v0.1.0",
+  "title": "FND-004 Multi-Source Evidence Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "skill_id", "skill_version", "status", "claim_groups", "findings", "human_review_required", "verification_status", "limitations"],
+  "properties": {
+    "request_id": { "type": "string" },
+    "skill_id": { "const": "axis.foundational.multi-source-evidence-analysis" },
+    "skill_version": { "const": "0.1.0" },
+    "status": { "type": "string", "enum": ["completed", "needs_review", "partial"] },
+    "claim_groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["subject_id", "claim_key", "record_ids", "source_count", "comparison_status", "records"],
+        "properties": {
+          "subject_id": { "type": "string" },
+          "claim_key": { "type": "string" },
+          "record_ids": { "type": "array", "items": { "type": "string" } },
+          "source_count": { "type": "integer", "minimum": 1 },
+          "comparison_status": { "type": "string", "enum": ["single_source", "exact_agreement", "conflict"] },
+          "records": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "severity", "message", "record_ids"],
+        "properties": {
+          "code": { "type": "string" },
+          "severity": { "type": "string", "enum": ["info", "warning", "error"] },
+          "message": { "type": "string" },
+          "record_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "human_review_required": { "type": "boolean" },
+    "verification_status": { "const": "not_independently_verified" },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}
