@@ -41,7 +41,7 @@ class PostgresAdapterIntegrationTests(unittest.TestCase):
   return tenant,actor
  def setUp(self):
   self.tenant_a,self.actor_a=self.create_identity()
-  self.context_secret=bytes.fromhex(os.environ['AXIS_PG_CONTEXT_SECRET'])
+  self.context_secret=os.environ['AXIS_PG_CONTEXT_SECRET'].encode()
   self.queue_a=PostgresQueueAdapter(self.runtime_connect,tenant_id=self.tenant_a,
    actor_id=self.actor_a,context_secret=self.context_secret,worker_id="worker-"+uuid.uuid4().hex[:10],signer=self.signer)
   self.ids_a=PostgresIdempotencyStore(self.runtime_connect,tenant_id=self.tenant_a,actor_id=self.actor_a,context_secret=self.context_secret)
