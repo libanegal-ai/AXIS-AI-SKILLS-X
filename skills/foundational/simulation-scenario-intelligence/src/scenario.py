@@ -88,8 +88,14 @@ def compare_scenarios(payload: Mapping[str, Any]) -> Dict[str, Any]:
     results = []
     for scenario in clean_inputs:
         value = baseline * scenario["multiplier"] + scenario["additive_delta"]
+        if not math.isfinite(value):
+            raise ValueError(f"{scenario['scenario_id']} result exceeds finite numeric range")
         difference = value - baseline
+        if not math.isfinite(difference):
+            raise ValueError(f"{scenario['scenario_id']} difference exceeds finite numeric range")
         percent = (difference / abs(baseline) * 100.0) if baseline != 0 else None
+        if percent is not None and not math.isfinite(percent):
+            raise ValueError(f"{scenario['scenario_id']} percentage difference exceeds finite numeric range")
         results.append({
             **scenario,
             "scenario_value": value,
