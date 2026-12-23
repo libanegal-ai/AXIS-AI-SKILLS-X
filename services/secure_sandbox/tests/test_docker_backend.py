@@ -69,11 +69,13 @@ class DockerBackendTests(unittest.TestCase):
         self.c.attrs={"State":{"Running":True}}
         self.assertEqual(self.backend.lookup(tenant_id="tenant-1",
             idempotency_key="request-0001")["status"],"running")
-    def test_lookup_removes_stopped_container_and_confirms_cleanup(self):
+    def test_lookup_preserves_stopped_container_until_durable_result_capture(self):
         self.c.attrs={"State":{"Running":False,"ExitCode":0}}
         result=self.backend.lookup(tenant_id="tenant-1",idempotency_key="request-0001")
-        self.assertTrue(result["cleanup_confirmed"])
-        self.assertTrue(self.c.removed)
+        self.assertEqual(result["status"],"cleanup_pending")
+        self.assertFalse(result["cleanup_confirmed"])
+        self.assertFalse(self.c.removed)
+        self.assertEqual(result["output"],{"ok":True})
 
     def test_result_is_persisted_before_container_removal(self):
         events=[]
