@@ -134,7 +134,7 @@ Potential sources include:
 - Inspection instruments and test equipment.
 - Maintenance records and operator observations.
 
-Each source requires a source registry entry documenting owner, interface, device version, measurement definition, unit, calibration status, data rights, permitted purpose, retention and limitations. The presence of a measurement does not establish that it is accurate or sufficient for a diagnostic conclusion.
+Each source requires a source registry entry documenting owner, interface, device version, measurement definition, unit, calibration status, data rights, permitted purpose, retention and limitations. The presence of a measurement does not establish that it is accurate or sufficient for a diagnostic conclusion. Public availability of an endpoint, manual, code list or dataset is not permission for commercial integration, redistribution or model training. Where licence scope or authority is unclear, exclude the source until written permission is obtained; preserve applicable attribution and share-alike conditions.
 
 ## 9. Diagnostic data model
 
