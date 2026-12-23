@@ -11,10 +11,11 @@ This service contains the signed execution envelope, policy-gated dispatcher, Po
 Apply in this order:
 1. `services/identity/migrations/001_initial_identity_registry.sql`
 2. `services/identity/migrations/002_rls_and_durable_audit.sql`
-3. `services/distributed-runtime/migrations/001_execution_queue.sql`
-4. `services/distributed-runtime/migrations/002_postgres-live-adapter.sql`
+3. `services/identity/migrations/003_signed_tenant_context.sql`
+4. `services/distributed-runtime/migrations/001_execution_queue.sql`
+5. `services/distributed-runtime/migrations/002_postgres-live-adapter.sql`
 
-Run migrations with a migration owner. Runtime DB role must be non-owner and `NOBYPASSRLS`. Each adapter instance is bound to one tenant and actor. Only create those adapters after validating the signed envelope.
+Run migrations with a migration owner. Runtime DB role must be non-owner and `NOBYPASSRLS`. Each adapter instance is bound to one tenant and actor and signs transaction-local context with a host-provisioned 256-bit+ context key. RLS functions verify that signature against a protected database key registry; unsigned or spoofed custom GUC values fail closed. Never grant the runtime role SELECT on the key registry. Only create tenant-bound adapters after validating the signed execution envelope.
 
 ## NATS JetStream
 
