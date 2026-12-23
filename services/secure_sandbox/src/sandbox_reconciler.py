@@ -7,7 +7,7 @@ import hashlib, json
 from typing import Any, Callable, Mapping
 
 _TERMINAL = {"succeeded", "failed", "timed_out"}
-_LOOKUP = {"running", "succeeded", "failed", "timed_out", "not_found", "unknown"}
+_LOOKUP = {"running", "cleanup_pending", "succeeded", "failed", "timed_out", "not_found", "unknown"}
 
 class ReconciliationError(RuntimeError):
     pass
@@ -68,7 +68,7 @@ class SandboxExecutionReconciler:
                 if not isinstance(record,Mapping) or record.get("status") not in _LOOKUP:
                     raise ReconciliationError("backend lookup returned an invalid status")
                 status=record["status"]
-                if status in {"running","not_found","unknown"}:
+                if status in {"running","cleanup_pending","not_found","unknown"}:
                     summary["unresolved"]+=1
                     self.audit({"event_type":"sandbox.reconciliation.pending",
                         "tenant_id":tenant_id,"job_id":job.get("job_id"),
