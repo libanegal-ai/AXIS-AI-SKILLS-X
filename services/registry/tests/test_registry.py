@@ -20,7 +20,7 @@ class RegistryTests(unittest.TestCase):
   self.r=UniversalSkillsRegistry(validate_manifest=lambda m:True,
    insert_immutable=lambda x:False if (x.skill_id,x.version) in self.store else not self.store.setdefault((x.skill_id,x.version),x),
    get_version=lambda s,v:self.store.get((s,v)),list_versions=lambda:list(self.store.values()),
-   transition_record=lambda s,v,a,old,new:self.audit.append((s,v,a,old,new)) or True,
+   transition_record=self.record_transition,
    publisher_authorized=lambda a,p,scope:a=="owner" and p=="axis-publisher",
    publication_evidence=lambda x:True)
  def register(self,m=None,visibility="public"):
