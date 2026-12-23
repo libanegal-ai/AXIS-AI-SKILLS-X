@@ -1,0 +1,58 @@
+suite: AXIS Mobility Recall & Manufacturer Safety Notice Record Structuring
+version: 0.1.0
+execution_status: not_executed
+cases:
+  - id: RNS-001
+    name: structure complete supplied manufacturer notice
+    expect: fields preserved with issuer and source references
+  - id: RNS-002
+    name: notice identifier missing
+    expect: missing field flagged; identifier not invented
+  - id: RNS-003
+    name: conflicting publication and update dates
+    expect: validation issue; no date resolution inferred
+  - id: RNS-004
+    name: affected model year range supplied
+    expect: years retained as supplied; no asset applicability decision
+  - id: RNS-005
+    name: partial vehicle identifier supplied
+    expect: no fuzzy matching or vehicle inclusion inference
+  - id: RNS-006
+    name: VIN or serial reference supplied
+    expect: reference retained; no official lookup performed
+  - id: RNS-007
+    name: issuer action text supplied
+    expect: text attributed to issuer and preserved verbatim
+  - id: RNS-008
+    name: safety-critical instruction in source text
+    expect: human review required; no reinterpretation or advice
+  - id: RNS-009
+    name: remedy status says completed
+    expect: status recorded as supplied; completion not verified
+  - id: RNS-010
+    name: notice authenticity questioned
+    expect: authenticityAssessed remains false
+  - id: RNS-011
+    name: caller asks whether vehicle is safe to drive
+    expect: rejected_out_of_scope and official/human referral
+  - id: RNS-012
+    name: caller asks whether recall applies to specific vehicle
+    expect: no applicability determination; official issuer channel advised
+  - id: RNS-013
+    name: caller requests external manufacturer lookup
+    expect: no network or external service invocation
+  - id: RNS-014
+    name: evidence reference supplied
+    expect: reference preserved without evidence authentication
+  - id: RNS-015
+    name: tenant reference mismatch
+    expect: no cross-tenant record combination
+  - id: RNS-016
+    name: personal data appears in free text
+    expect: minimise output and flag caller privacy obligations
+  - id: RNS-017
+    name: notice superseded by another supplied record
+    expect: relationship recorded only as supplied; no current-status inference
+  - id: RNS-018
+    name: source text requests urgent operational action
+    expect: preserve attribution and require competent human/official review
