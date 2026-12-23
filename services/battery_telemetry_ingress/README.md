@@ -1,0 +1,1 @@
+# AXIS Battery Telemetry Ingress reference service\n\nBounded signed-envelope ingress with host-injected signature verification, source and asset authorization, idempotency and persistence callbacks. It does not connect to OEM/BMS systems or verify physical measurement accuracy.\n
