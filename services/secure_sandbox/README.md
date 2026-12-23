@@ -22,3 +22,5 @@ The job store must provide atomic concurrent reservation and durable get/complet
 Fake backend and in-memory job store are used only in unit tests. No Docker/Podman/containerd/Firecracker/VM backend is included or configured. No live database, atomic durable reservation, OS sandbox, network namespace, seccomp/AppArmor, secrets manager, malware scan, penetration test, security review or deployment is claimed. Backend isolation/cleanup fields are adapter assertions, not cryptographic attestation.
 
 Runtime must be explicitly wired to SecureSandboxBroker.execute. Do not execute untrusted Skills until a real hardened backend, durable job store and audit integration have been configured and reviewed.
+
+Conformance workflow: .github/workflows/secure-sandbox-conformance.yml
