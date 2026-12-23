@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/mobility-inspection-consistency/input-0.1.0",
+  "title": "AXIS Inspection Consistency Analysis Input",
+  "description": "Proposed input contract. Statements and metadata are supplied by the caller and are not independently authenticated.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "asset_reference", "sources", "comparison_requests"],
+  "properties": {
+    "request_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "asset_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source"],
+      "properties": {
+        "value": {"type": "string", "minLength": 1, "maxLength": 256},
+        "source": {"type": "string", "minLength": 1, "maxLength": 256}
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "source_type", "statements"],
+        "properties": {
+          "source_id": {"type": "string", "minLength": 1, "maxLength": 128},
+          "source_type": {
+            "type": "string",
+            "enum": ["inspection_report", "maintenance_record", "measurement_record", "work_order", "operator_statement", "other"]
+          },
+          "document_reference": {"type": "string", "maxLength": 512},
+          "author_role_claim": {"type": "string", "maxLength": 256},
+          "recorded_at": {"type": "string", "format": "date-time"},
+          "timezone": {"type": "string", "maxLength": 64},
+          "asset_configuration": {"type": "string", "maxLength": 512},
+          "operating_conditions": {"type": "string", "maxLength": 1000},
+          "statements": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["statement_id", "verbatim_text"],
+              "properties": {
+                "statement_id": {"type": "string", "minLength": 1, "maxLength": 128},
+                "field": {"type": "string", "maxLength": 128},
+                "verbatim_text": {"type": "string", "minLength": 1, "maxLength": 5000},
+                "value": {"type": ["string", "number", "integer", "boolean", "null"]},
+                "unit": {"type": "string", "maxLength": 64},
+                "measurement_method": {"type": "string", "maxLength": 256},
+                "observed_at": {"type": "string", "format": "date-time"},
+                "timezone": {"type": "string", "maxLength": 64},
+                "context": {"type": "string", "maxLength": 2000}
+              }
+            }
+          }
+        }
+      }
+    },
+    "comparison_requests": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["comparison_id", "statement_refs"],
+        "properties": {
+          "comparison_id": {"type": "string", "minLength": 1, "maxLength": 128},
+          "field": {"type": "string", "maxLength": 128},
+          "statement_refs": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source_id", "statement_id"],
+              "properties": {
+                "source_id": {"type": "string", "minLength": 1, "maxLength": 128},
+                "statement_id": {"type": "string", "minLength": 1, "maxLength": 128}
+              }
+            }
+          },
+          "comparison_question": {"type": "string", "maxLength": 1000}
+        }
+      }
+    },
+    "review_context": {"type": "string", "maxLength": 2000}
+  }
+}
