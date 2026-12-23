@@ -133,7 +133,7 @@ def analyse_series(payload: Mapping[str, Any]) -> Dict[str, Any]:
     x_mean = (n - 1) / 2.0
     y_mean = sum(values) / n
     denominator = sum((x - x_mean) ** 2 for x in range(n))
-    slope = sum((x - x_mean) * (y - y_mean) for x in range(n)) / denominator
+    slope = sum((x - x_mean) * (value - y_mean) for x, value in enumerate(values)) / denominator
     intercept = y_mean - slope * x_mean
     fitted = [intercept + slope * x for x in range(n)]
     mae = sum(abs(actual - estimate) for actual, estimate in zip(values, fitted)) / n
