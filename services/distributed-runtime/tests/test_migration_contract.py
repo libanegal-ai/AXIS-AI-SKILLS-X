@@ -1,6 +1,8 @@
 import unittest
 from pathlib import Path
-SQL=(Path(__file__).resolve().parents[1]/"migrations"/"001_execution_queue.sql").read_text()
+MIG=Path(__file__).resolve().parents[1]/"migrations"
+SQL=(MIG/"001_execution_queue.sql").read_text()
+LIVE=(MIG/"002_postgres-live-adapter.sql").read_text()
 class ExecutionMigrationContractTests(unittest.TestCase):
  def test_job_idempotency_is_tenant_scoped(self):
   self.assertIn("UNIQUE (tenant_id,idempotency_key)",SQL)
@@ -18,4 +20,15 @@ class ExecutionMigrationContractTests(unittest.TestCase):
   self.assertIn("lease_expires_at",SQL); self.assertIn("max_attempts INTEGER",SQL)
  def test_public_access_revoked(self):
   self.assertIn("REVOKE ALL ON axis_execution_jobs",SQL)
+ def test_live_adapter_adds_signed_envelope_columns(self):
+  for field in ("message_id","issued_at","expires_at","signature","envelope_json"):
+   self.assertIn(field,LIVE)
+ def test_outbox_has_claim_lease_and_retry_schedule(self):
+  self.assertIn("lease_expires_at",LIVE); self.assertIn("next_attempt_at",LIVE)
+ def test_tenant_consistent_composite_foreign_keys(self):
+  self.assertIn("axis_execution_outbox_tenant_job_fk",LIVE)
+  self.assertIn("axis_execution_attempts_tenant_job_fk",LIVE)
+  self.assertIn("axis_execution_dead_letters_tenant_job_fk",LIVE)
+ def test_retry_attempt_evidence_has_outcome_uniqueness(self):
+  self.assertIn("axis_execution_attempts_tenant_job_attempt_outcome_uq",LIVE)
 if __name__=="__main__": unittest.main()
