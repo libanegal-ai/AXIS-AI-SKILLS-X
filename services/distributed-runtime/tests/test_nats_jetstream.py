@@ -25,7 +25,7 @@ class NatsJetStreamLiveTests(unittest.IsolatedAsyncioTestCase):
    return pg8000.dbapi.connect(user=os.environ["AXIS_PG_ADMIN_USER"],password=os.environ["AXIS_PG_ADMIN_PASSWORD"],
     host=os.environ["AXIS_PG_HOST"],port=int(os.getenv("AXIS_PG_PORT","5432")),database=os.environ["AXIS_PG_DATABASE"])
   self.runtime_connect=runtime_connect
-  self.context_secret=bytes.fromhex(os.environ['AXIS_PG_CONTEXT_SECRET'])
+  self.context_secret=os.environ['AXIS_PG_CONTEXT_SECRET'].encode()
   tenant,actor=str(uuid.uuid4()),str(uuid.uuid4())
   admin=admin_connect()
   try:
