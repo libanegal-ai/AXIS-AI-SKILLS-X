@@ -1,0 +1,10 @@
+- id: AX-BAT-14-T01
+  purpose: Calculate median of caller-supplied comparable prices.
+- id: AX-BAT-14-T02
+  purpose: Apply only an explicit caller-supplied adjustment factor.
+- id: AX-BAT-14-T03
+  purpose: Flag stale, future-dated, duplicate and insufficient comparable data.
+- id: AX-BAT-14-T04
+  purpose: Preserve currency and integer minor-unit arithmetic.
+- id: AX-BAT-14-T05
+  purpose: Label all outputs as unverified indicative scenarios.
