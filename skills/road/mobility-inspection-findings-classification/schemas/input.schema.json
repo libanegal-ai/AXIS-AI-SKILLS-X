@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/mobility-inspection-findings-classification/input/0.1.0",
+  "title": "AXIS Mobility Inspection Findings Classification Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["findings"],
+  "properties": {
+    "assetReference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Optional pseudonymous or internal asset reference; do not provide unnecessary personal data."
+    },
+    "inspectionReference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "domainContext": {
+      "type": "string",
+      "const": "road_electric_mobility"
+    },
+    "findings": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["findingId", "sourceText"],
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "sourceText": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "description": "Exact source wording; do not rewrite or silently correct it."
+          },
+          "sourceReference": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "authorRole": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reportedMeasurement": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["valueText"],
+            "properties": {
+              "valueText": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "unitText": {
+                "type": "string",
+                "maxLength": 50
+              },
+              "sourceContext": {
+                "type": "string",
+                "maxLength": 500
+              }
+            }
+          }
+        }
+      }
+    },
+    "relatedFindingIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    }
+  }
+}
