@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "asset_ref",
+    "currency",
+    "comparable_count",
+    "comparable_summary",
+    "scenario",
+    "flags",
+    "human_review_required",
+    "verification_state",
+    "market_value_verified",
+    "valuation_status"
+  ],
+  "properties": {
+    "asset_ref": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "comparable_count": {
+      "type": "integer"
+    },
+    "comparable_summary": {
+      "type": "object"
+    },
+    "scenario": {
+      "type": "object"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "verification_state": {
+      "const": "not_verified"
+    },
+    "market_value_verified": {
+      "const": false
+    },
+    "valuation_status": {
+      "enum": [
+        "indicative_scenario_only",
+        "insufficient_evidence"
+      ]
+    }
+  },
+  "additionalProperties": false
+}
