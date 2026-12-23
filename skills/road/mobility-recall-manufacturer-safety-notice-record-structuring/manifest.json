@@ -1,0 +1,79 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.mobility.recall-manufacturer-safety-notice-record-structuring",
+    "name": "AXIS Mobility Recall & Manufacturer Safety Notice Record Structuring",
+    "version": "0.1.0",
+    "summary": "Structures supplied vehicle recall and manufacturer safety notice records with provenance, scope, status wording and source references; does not verify applicability or safety.",
+    "description": "Request-response specification for organising recall and manufacturer safety notice information for road and electric mobility. Preserves source wording and distinguishes issuer statements from AXIS-derived structure.",
+    "domain": "road_electric_mobility",
+    "category": "recall_notice_records",
+    "tags": [
+      "recall",
+      "manufacturer-notice",
+      "safety-notice",
+      "vehicle-identification",
+      "road-mobility"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": []
+  },
+  "execution": {
+    "mode": "request_response",
+    "timeoutSeconds": 10,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": [
+      "internal",
+      "confidential",
+      "personal",
+      "safety_critical"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "high",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Does not verify whether a recall or notice is authentic, current, complete, or applicable to an asset.",
+      "Does not determine vehicle safety, defect severity, urgency, roadworthiness, or fitness for service.",
+      "Does not instruct users to continue or stop operating a vehicle; follow official issuer and competent authority instructions."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-Pending-Owner-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "No licence grant is made by this placeholder. Obtain written owner approval and confirm third-party rights before copying, modifying, distributing, or commercial use."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  }
+}
