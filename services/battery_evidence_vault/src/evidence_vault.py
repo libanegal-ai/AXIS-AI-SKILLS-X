@@ -1,4 +1,4 @@
-"""Evidence Vault service: controlled quarantine, scanning and promotion via host adapters."""
+"""Evidence Vault service: controlled quarantine, scanning, promotion and rollback."""
 from __future__ import annotations
 import hashlib,re,uuid
 from datetime import datetime,timezone
@@ -30,7 +30,6 @@ class EvidenceVault:
    final_key=self.store.promote_quarantined(key,context.tenant_id); active_key=final_key
    merged={**provenance,"vault":{"sha256":digest,"content_type":content_type,"size_bytes":len(data),"uploaded_at":datetime.now(timezone.utc).isoformat(),"scan_state":"clean"}}
    registered=self.repo.evidence_register(context.tenant_id,context.actor_id,evidence_ref=evidence_ref,asset_ref=asset_ref,evidence_type=evidence_type,source_ref=source_ref,object_key=final_key,sha256=digest,provenance=merged,permission_ref=permission_ref)
-   self.audit({"event_type":"battery.evidence.vaulted","tenant_id":context.tenant_id,"actor_id":context.actor_id,"asset_ref":asset_ref,"evidence_ref":registered,"sha256":digest,"scan_state":"clean"})
    return {"evidence_ref":registered,"object_key":final_key,"sha256":digest,"size_bytes":len(data),"scan_state":"clean","verification_state":"not_verified"}
   except Exception:
    if stored:
