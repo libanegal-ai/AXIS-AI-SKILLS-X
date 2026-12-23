@@ -31,3 +31,17 @@ This package implements a policy-gated execution orchestrator. It does **not** e
 - The package verifier does not scan malware, verify publisher identity, attest licences, or certify safety.
 - Unit tests use fake adapters. No live sandbox, database, deployment, penetration test, or production security review is claimed.
 - A Skill manifest is declarative metadata, not proof that its code is safe or its publisher is trusted.
+
+
+## Secure Sandbox Broker integration
+
+The Runtime can be wired directly to the AXIS Secure Sandbox Broker by passing
+`sandbox_broker=broker` to `SkillExecutionEngine`. The broker's `execute`
+method becomes the sole dispatch path. Do not also pass `sandbox_execute`;
+the constructor rejects dual adapters.
+
+The broker requires an independently configured backend, atomic durable job
+store, and durable audit adapter. Its unit-test fakes demonstrate interface
+composition only. A successful fake-backend test is not evidence of OS-level
+isolation or production security. Keep execution disabled until the real
+container/VM backend and supporting services are independently reviewed.
