@@ -186,6 +186,9 @@ class DockerSandboxBackend:
         exit_code=state.get("ExitCode")
         if exit_code is None:
             return {"status":"unknown","execution_id":str(item.id)}
+        # A stopped container is still the only recoverable result source until
+        # an independent durable ledger has persisted its bounded output. Never
+        # delete it from lookup: reconciliation must remain unresolved here.
         if exit_code==0:
             try:
                 raw=item.logs(stdout=True,stderr=False)
@@ -194,10 +197,8 @@ class DockerSandboxBackend:
                     raise ValueError()
             except Exception:
                 return {"status":"unknown","execution_id":str(item.id)}
-            cleanup=self._remove(item)
-            return {"status":"succeeded","execution_id":str(item.id),
-                "output":output,"cleanup_confirmed":cleanup,
+            return {"status":"cleanup_pending","execution_id":str(item.id),
+                "output":output,"cleanup_confirmed":False,
                 "isolation_profile":"container_or_vm"}
-        cleanup=self._remove(item)
-        return {"status":"failed","execution_id":str(item.id),"output":None,
-            "cleanup_confirmed":cleanup,"isolation_profile":"container_or_vm"}
+        return {"status":"cleanup_pending","execution_id":str(item.id),"output":None,
+            "cleanup_confirmed":False,"isolation_profile":"container_or_vm"}
