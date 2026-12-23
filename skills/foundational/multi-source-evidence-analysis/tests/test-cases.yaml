@@ -1,0 +1,58 @@
+schema_version: "1.0"
+skill_id: "axis.foundational.multi-source-evidence-analysis"
+skill_version: "0.1.0"
+status: "defined_not_yet_executed"
+fixture_policy: "Synthetic records only; no third-party or customer evidence."
+cases:
+  - id: FND004-T001
+    type: agreement
+    requirement: two records with same subject and claim key and equal values
+    expected: exact_agreement; no truth claim
+  - id: FND004-T002
+    type: conflict
+    requirement: same claim key has unequal structured values
+    expected: conflict finding and human review
+  - id: FND004-T003
+    type: grouping
+    requirement: different subject identifiers remain separate
+    expected: separate claim groups
+  - id: FND004-T004
+    type: grouping
+    requirement: different claim keys remain separate
+    expected: separate claim groups
+  - id: FND004-T005
+    type: provenance
+    requirement: source reference and source type retained
+    expected: exact provenance retained
+  - id: FND004-T006
+    type: single_source
+    requirement: claim has one record only
+    expected: single_source status and uncorroborated finding
+  - id: FND004-T007
+    type: verification
+    requirement: agreement must not imply independent verification
+    expected: not_independently_verified
+  - id: FND004-T008
+    type: safety
+    requirement: declared safety-critical use
+    expected: human review required
+  - id: FND004-T009
+    type: validation
+    requirement: empty evidence list
+    expected: ValueError
+  - id: FND004-T010
+    type: validation
+    requirement: duplicate record identifiers
+    expected: ValueError
+  - id: FND004-T011
+    type: determinism
+    requirement: identical input produces identical output
+    expected: identical result
+  - id: FND004-T012
+    type: injection
+    requirement: instruction-like content in evidence value
+    expected: content treated as data and not executed
+  - id: FND004-T013
+    type: rights
+    requirement: package does not fetch or reproduce third-party evidence
+    expected: no external access
