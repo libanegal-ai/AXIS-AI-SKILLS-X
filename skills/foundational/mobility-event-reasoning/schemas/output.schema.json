@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/fnd-005/output/v0.1.0",
+  "title": "FND-005 Mobility Event Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "skill_id", "skill_version", "status", "timeline", "untimed_events", "findings", "human_review_required", "causation_assessed", "verification_status", "limitations"],
+  "properties": {
+    "request_id": { "type": "string" },
+    "skill_id": { "const": "axis.foundational.mobility-event-reasoning" },
+    "skill_version": { "const": "0.1.0" },
+    "status": { "type": "string", "enum": ["completed", "needs_review", "partial"] },
+    "timeline": { "type": "array", "items": { "type": "object" } },
+    "untimed_events": { "type": "array", "items": { "type": "object" } },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "severity", "message", "event_ids"],
+        "properties": {
+          "code": { "type": "string" },
+          "severity": { "type": "string", "enum": ["info", "warning", "error"] },
+          "message": { "type": "string" },
+          "event_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "human_review_required": { "type": "boolean" },
+    "causation_assessed": { "const": false },
+    "verification_status": { "const": "not_independently_verified" },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}
