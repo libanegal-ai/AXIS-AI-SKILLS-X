@@ -8,6 +8,8 @@ on:
   push:
     paths:
       - "services/distributed-runtime/**"
+      - "services/observability/**"
+      - "docs/engineering/AXIS-OBSERVABILITY-DR-RELIABILITY-v1.0.md"
       - "deploy/aws/**"
       - "docs/engineering/AXIS-KMS-HA-PRODUCTION-SECURITY-v1.0.md"
       - "deploy/kubernetes/**"
@@ -210,6 +212,17 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_nats_jetstream.py" -v
+
+  observability-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test AXIS telemetry, trace context and cardinality safeguards
+        working-directory: services/observability
+        run: python -m unittest discover -s tests -p "test_*.py" -v
 
   kms-signer-tests:
     runs-on: ubuntu-latest
