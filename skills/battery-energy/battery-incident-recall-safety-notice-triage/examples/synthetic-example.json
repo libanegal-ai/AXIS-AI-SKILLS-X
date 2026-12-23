@@ -1,0 +1,27 @@
+{
+  "notices": [
+    {
+      "notice_ref": "SYNTHETIC-RECALL-001",
+      "notice_type": "recall",
+      "issuer_name": "Synthetic manufacturer",
+      "source_ref": "SYNTHETIC-SOURCE-1",
+      "published_at": "2026-01-01T09:00:00Z",
+      "summary": "Synthetic notice for testing only",
+      "affected_identifiers": [
+        "SYNTHETIC-MODEL-A"
+      ],
+      "evidence_refs": [
+        "SYNTHETIC-DOC-1"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_ref": "SYNTHETIC-BATTERY-1",
+      "identifiers": [
+        "SYNTHETIC-MODEL-A",
+        "SYNTHETIC-SERIAL-1"
+      ]
+    }
+  ]
+}
