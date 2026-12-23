@@ -1,0 +1,74 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.battery.identity-digital-passport",
+    "name": "AXIS Battery Identity & Digital Passport",
+    "version": "0.1.0",
+    "summary": "Structures authorised battery asset identifiers and provenance metadata into a provisional AXIS identity record.",
+    "description": "Read-only reference Skill for organising declared battery, pack or module identifiers and source metadata. It does not authenticate identifiers, prove ownership or title, verify chain of custody, assess battery safety, or certify compliance.",
+    "domain": "cross_domain",
+    "category": "battery-identity-lifecycle",
+    "tags": ["battery", "asset-identity", "digital-passport", "provenance", "read-only"]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {"$ref": "schemas/input.schema.json"},
+    "outputSchema": {"$ref": "schemas/output.schema.json"},
+    "events": ["battery.identity_assessed", "battery.identity_review_required"]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-reference",
+    "entrypoint": "src/identity.py:assess_identity",
+    "timeoutSeconds": 10,
+    "memoryMb": 64,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {"maxAttempts": 1, "backoffSeconds": 0},
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": ["internal"],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Validates declared metadata only and does not authenticate manufacturer identifiers.",
+      "Does not prove ownership, title, identity uniqueness, custody, condition or safety.",
+      "No live registry, OEM, BMS, database or external service integration is included.",
+      "AXIS reference is a provisional namespace-scoped identifier, not a globally authoritative asset identity."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Pending-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Draft package rights status only. No licence or permission to copy, modify, distribute, sublicense or commercially use this package is granted by this manifest.",
+      "No third-party datasets, standards text, code or external content are included."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  },
+  "verification": {
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "packageStandard": "AXIS-USPT-001",
+    "executionStandard": "AXIS-USS-001",
+    "releaseGate": "not-approved-for-production"
+  }
+}
