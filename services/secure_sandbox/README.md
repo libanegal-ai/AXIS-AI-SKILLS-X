@@ -1,0 +1,24 @@
+# AXIS Secure Sandbox Broker v0.1.0
+
+## Purpose
+A fail-closed broker between Skills Runtime and an independently operated container/VM backend. It validates tenant/job identity, package and input boundaries, resource ceilings, network policy, idempotency, pre-dispatch audit, output size and cleanup confirmation.
+
+## v0.1 controls
+- Test environment only; production and staging are rejected.
+- Tenant/actor UUID validation; tenant-scoped idempotency key.
+- Package <= 50 MiB; JSON input <= 1 MiB; output <= configured 1 MiB.
+- Timeout 1–300 seconds; memory 32–2048 MiB.
+- Network egress disabled; any non-empty allowlist is rejected.
+- Backend must return execution ID, container_or_vm profile and cleanup confirmation.
+- Job store must atomically reserve the tenant/idempotency key and durably store outcomes.
+- A durable start audit event is required before backend dispatch.
+
+## Mandatory backend contract
+backend.run(spec) must create a disposable isolated container or VM with separate tenant/job boundary, non-root identity, no privileged mode, no host mounts, read-only base filesystem, bounded ephemeral writable storage, CPU/memory/PID/time limits, syscall restrictions, network disabled, no inherited host secrets, bounded output, kill-on-timeout and verified cleanup. The backend must be independently hardened and reviewed. This broker does not implement OS isolation.
+
+The job store must provide atomic concurrent reservation and durable get/complete. The audit adapter must durably persist before returning. Production adapters must reconcile uncertain backend outcomes and audit failures.
+
+## Limitations
+Fake backend and in-memory job store are used only in unit tests. No Docker/Podman/containerd/Firecracker/VM backend is included or configured. No live database, atomic durable reservation, OS sandbox, network namespace, seccomp/AppArmor, secrets manager, malware scan, penetration test, security review or deployment is claimed. Backend isolation/cleanup fields are adapter assertions, not cryptographic attestation.
+
+Runtime must be explicitly wired to SecureSandboxBroker.execute. Do not execute untrusted Skills until a real hardened backend, durable job store and audit integration have been configured and reviewed.
