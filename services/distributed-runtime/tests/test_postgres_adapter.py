@@ -1,56 +1,70 @@
-import json,os,uuid,unittest
-from pathlib import Path
+import os,uuid,unittest
 try:
  import pg8000.dbapi
 except ImportError:
  pg8000=None
 from contracts import ExecutionEnvelope
-from envelope import HMACEnvelopeSigner
+from envelope import HMACEnvelopeSigner,canonical_bytes
 from postgres_adapter import (PostgresQueueAdapter,PostgresIdempotencyStore,
  PostgresDurableAudit,DuplicateIdempotencyKey)
 from worker import WorkerProcessor
-
-TENANT_A="10000000-0000-4000-8000-000000000001"
-ACTOR_A="20000000-0000-4000-8000-000000000001"
-TENANT_B="10000000-0000-4000-8000-000000000002"
-ACTOR_B="20000000-0000-4000-8000-000000000002"
 
 @unittest.skipUnless(pg8000 and os.getenv("AXIS_PG_HOST"),"PostgreSQL integration service not configured")
 class PostgresAdapterIntegrationTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
   cls.signer=HMACEnvelopeSigner(b"Z"*32)
-  def connect():
+  def runtime_connect():
    return pg8000.dbapi.connect(user=os.environ["AXIS_PG_USER"],
     password=os.environ["AXIS_PG_PASSWORD"],host=os.environ["AXIS_PG_HOST"],
     port=int(os.getenv("AXIS_PG_PORT","5432")),database=os.environ["AXIS_PG_DATABASE"])
-  cls.connect=staticmethod(connect)
-  cls.queue_a=PostgresQueueAdapter(connect,tenant_id=TENANT_A,actor_id=ACTOR_A,worker_id="worker-a",signer=cls.signer)
-  cls.queue_b=PostgresQueueAdapter(connect,tenant_id=TENANT_B,actor_id=ACTOR_B,worker_id="worker-b",signer=cls.signer)
-  cls.ids_a=PostgresIdempotencyStore(connect,tenant_id=TENANT_A,actor_id=ACTOR_A)
-  cls.audit_a=PostgresDurableAudit(connect,tenant_id=TENANT_A,actor_id=ACTOR_A)
- def envelope(self,tenant=TENANT_A,actor=ACTOR_A,key=None):
-  key=key or "idem-"+uuid.uuid4().hex
-  now=2000000000
+  def admin_connect():
+   return pg8000.dbapi.connect(user=os.environ["AXIS_PG_ADMIN_USER"],
+    password=os.environ["AXIS_PG_ADMIN_PASSWORD"],host=os.environ["AXIS_PG_HOST"],
+    port=int(os.getenv("AXIS_PG_PORT","5432")),database=os.environ["AXIS_PG_DATABASE"])
+  cls.runtime_connect=staticmethod(runtime_connect)
+  cls.admin_connect=staticmethod(admin_connect)
+ @classmethod
+ def create_identity(cls):
+  tenant=str(uuid.uuid4()); actor=str(uuid.uuid4()); suffix=uuid.uuid4().hex
+  conn=cls.admin_connect()
+  try:
+   cur=conn.cursor()
+   cur.execute("INSERT INTO axis_accounts(id,email,display_name,password_hash) VALUES (%s,%s,%s,%s)",
+    (actor,"test-"+suffix+"@example.invalid","Synthetic Integration Actor","test-only-not-a-password-hash"))
+   cur.execute("INSERT INTO axis_tenants(id,tenant_key,name) VALUES (%s,%s,%s)",
+    (tenant,"t-"+suffix[:24],"Synthetic Integration Tenant"))
+   conn.commit()
+  except Exception:
+   conn.rollback(); raise
+  finally: conn.close()
+  return tenant,actor
+ def setUp(self):
+  self.tenant_a,self.actor_a=self.create_identity()
+  self.queue_a=PostgresQueueAdapter(self.runtime_connect,tenant_id=self.tenant_a,
+   actor_id=self.actor_a,worker_id="worker-"+uuid.uuid4().hex[:10],signer=self.signer)
+  self.ids_a=PostgresIdempotencyStore(self.runtime_connect,tenant_id=self.tenant_a,actor_id=self.actor_a)
+  self.audit_a=PostgresDurableAudit(self.runtime_connect,tenant_id=self.tenant_a,actor_id=self.actor_a)
+ def envelope(self,tenant=None,actor=None,key=None):
+  tenant=tenant or self.tenant_a; actor=actor or self.actor_a
+  key=key or "idem-"+uuid.uuid4().hex; now=2000000000
   unsigned=ExecutionEnvelope("msg-"+uuid.uuid4().hex,tenant,actor,"req-"+uuid.uuid4().hex,
    "corr-"+uuid.uuid4().hex,"axis.foundational.mobility-data-interpretation","0.1.0",
    "test",now,now+300,1,key,{"sample":{"speed":12}},"")
-  from envelope import canonical_bytes
   return ExecutionEnvelope(**{**unsigned.__dict__,"signature":self.signer.sign(canonical_bytes(unsigned))})
  def test_atomic_job_and_outbox_and_worker_completion(self):
   env=self.envelope()
   self.queue_a.publish_with_outbox(env,{"event_type":"execution.requested","message_id":env.message_id})
-  received=self.queue_a.receive(visibility_timeout_seconds=60)
-  self.assertEqual(received.message_id,env.message_id)
+  self.assertEqual(self.queue_a.lease_message(env.message_id),"leased")
   worker=WorkerProcessor(self.queue_a,self.ids_a,self.audit_a,self.signer,
    lambda e:{"assessment":"synthetic-pass"},max_attempts=3,retry_delay_seconds=2)
-  self.assertEqual(worker.process(received,now=2000000001),"completed")
+  self.assertEqual(worker.process(env,now=2000000001),"completed")
   with self.queue_a.transaction() as (_,cur):
-   cur.execute("SELECT status FROM axis_execution_jobs WHERE tenant_id=%s AND message_id=%s",(TENANT_A,env.message_id))
+   cur.execute("SELECT status FROM axis_execution_jobs WHERE tenant_id=%s AND message_id=%s",(self.tenant_a,env.message_id))
    self.assertEqual(cur.fetchone()[0],"completed")
-   cur.execute("SELECT count(*) FROM axis_execution_outbox WHERE tenant_id=%s AND event_payload->>'message_id'=%s",(TENANT_A,env.message_id))
+   cur.execute("SELECT count(*) FROM axis_execution_outbox WHERE tenant_id=%s AND event_payload->>'message_id'=%s",(self.tenant_a,env.message_id))
    self.assertEqual(cur.fetchone()[0],1)
-   cur.execute("SELECT count(*) FROM axis_tenant_audit_events WHERE tenant_id=%s AND event_payload->>'message_id'=%s",(TENANT_A,env.message_id))
+   cur.execute("SELECT count(*) FROM axis_tenant_audit_events WHERE tenant_id=%s AND event_payload->>'message_id'=%s",(self.tenant_a,env.message_id))
    self.assertGreaterEqual(cur.fetchone()[0],1)
  def test_duplicate_tenant_idempotency_rolls_back_new_job(self):
   env=self.envelope(key="same-"+uuid.uuid4().hex)
@@ -59,38 +73,44 @@ class PostgresAdapterIntegrationTests(unittest.TestCase):
   with self.assertRaises(DuplicateIdempotencyKey):
    self.queue_a.publish_with_outbox(duplicate,{"event_type":"execution.requested","message_id":duplicate.message_id})
   with self.queue_a.transaction() as (_,cur):
-   cur.execute("SELECT count(*) FROM axis_execution_jobs WHERE tenant_id=%s AND idempotency_key=%s",(TENANT_A,env.idempotency_key))
+   cur.execute("SELECT count(*) FROM axis_execution_jobs WHERE tenant_id=%s AND idempotency_key=%s",(self.tenant_a,env.idempotency_key))
    self.assertEqual(cur.fetchone()[0],1)
-   cur.execute("SELECT count(*) FROM axis_execution_outbox o JOIN axis_execution_jobs j ON j.id=o.job_id WHERE o.tenant_id=%s AND j.idempotency_key=%s",(TENANT_A,env.idempotency_key))
+   cur.execute("SELECT count(*) FROM axis_execution_outbox o JOIN axis_execution_jobs j ON j.id=o.job_id WHERE o.tenant_id=%s AND j.idempotency_key=%s",(self.tenant_a,env.idempotency_key))
    self.assertEqual(cur.fetchone()[0],1)
  def test_tenant_rls_hides_other_tenant_rows(self):
-  env_b=self.envelope(TENANT_B,ACTOR_B)
-  self.queue_b.publish_with_outbox(env_b,{"event_type":"execution.requested","message_id":env_b.message_id})
+  tenant_b,actor_b=self.create_identity()
+  env_b=self.envelope(tenant_b,actor_b)
+  queue_b=PostgresQueueAdapter(self.runtime_connect,tenant_id=tenant_b,actor_id=actor_b,
+   worker_id="worker-b",signer=self.signer)
+  queue_b.publish_with_outbox(env_b,{"event_type":"execution.requested","message_id":env_b.message_id})
   with self.queue_a.transaction() as (_,cur):
-   cur.execute("SELECT count(*) FROM axis_execution_jobs WHERE tenant_id=%s",(TENANT_B,))
+   cur.execute("SELECT count(*) FROM axis_execution_jobs WHERE tenant_id=%s",(tenant_b,))
    self.assertEqual(cur.fetchone()[0],0)
  def test_audit_chain_sequence_and_replay_idempotency(self):
   request="audit-"+uuid.uuid4().hex; correlation="corr-"+uuid.uuid4().hex
   payload={"message_id":"audit-message-"+uuid.uuid4().hex}
-  self.audit_a.append(tenant_id=TENANT_A,actor_id=ACTOR_A,request_id=request,
+  self.audit_a.append(tenant_id=self.tenant_a,actor_id=self.actor_a,request_id=request,
    correlation_id=correlation,event_type="execution.completed",payload=payload)
-  self.audit_a.append(tenant_id=TENANT_A,actor_id=ACTOR_A,request_id=request,
+  self.audit_a.append(tenant_id=self.tenant_a,actor_id=self.actor_a,request_id=request,
    correlation_id=correlation,event_type="execution.completed",payload=payload)
   with self.audit_a.transaction() as (_,cur):
-   cur.execute("SELECT count(*),min(sequence),max(sequence) FROM axis_tenant_audit_events WHERE tenant_id=%s AND request_id=%s",(TENANT_A,request))
+   cur.execute("SELECT count(*),min(sequence),max(sequence) FROM axis_tenant_audit_events WHERE tenant_id=%s AND request_id=%s",(self.tenant_a,request))
    count,lo,hi=cur.fetchone()
    self.assertEqual(count,1); self.assertEqual(lo,hi)
  def test_retry_re_signs_envelope_and_increments_attempt(self):
   env=self.envelope()
   self.queue_a.publish_with_outbox(env,{"event_type":"execution.requested","message_id":env.message_id})
-  leased=self.queue_a.receive(visibility_timeout_seconds=60)
-  self.queue_a.retry(leased.message_id,delay_seconds=1,reason_code="integration_retry")
+  self.assertEqual(self.queue_a.lease_message(env.message_id),"leased")
+  self.queue_a.retry(env.message_id,delay_seconds=1,reason_code="integration_retry")
   with self.queue_a.transaction() as (_,cur):
-   cur.execute("SELECT attempt,status FROM axis_execution_jobs WHERE tenant_id=%s AND message_id=%s",(TENANT_A,env.message_id))
-   attempt,status=cur.fetchone()
-   self.assertEqual(attempt,2); self.assertEqual(status,"retry_wait")
+   cur.execute("SELECT message_id,attempt,status FROM axis_execution_jobs WHERE tenant_id=%s AND idempotency_key=%s",(self.tenant_a,env.idempotency_key))
+   new_message_id,attempt,status=cur.fetchone()
+   self.assertNotEqual(new_message_id,env.message_id); self.assertEqual(attempt,2); self.assertEqual(status,"retry_wait")
+   cur.execute("SELECT count(*) FROM axis_execution_outbox WHERE tenant_id=%s AND event_type=%s",(self.tenant_a,"execution.retry.2"))
+   self.assertEqual(cur.fetchone()[0],1)
  def test_wrong_tenant_context_cannot_publish_envelope(self):
-  env=self.envelope(TENANT_B,ACTOR_B)
+  tenant_b,actor_b=self.create_identity()
+  env=self.envelope(tenant_b,actor_b)
   with self.assertRaises(PermissionError):
    self.queue_a.publish_with_outbox(env,{"event_type":"execution.requested"})
 if __name__=="__main__": unittest.main()
