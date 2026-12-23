@@ -65,3 +65,14 @@ Previously approved policy remains unchanged: a successful account-wide reset ch
 8. Clear Skill licensing and production release approvals.
 
 No production deployment, security certification, regulatory compliance or live tenant isolation is claimed.
+
+
+## 9. Automated validation evidence
+
+GitHub Actions run `51237966071` completed successfully at commit `8d3862d8f49a3471c8abc90b2192376a3950e5c6` with **16/16 jobs successful** across the full Foundational 10 conformance workflow.
+
+The identity security job executed **33 tests**: 24 OIDC/RBAC/ABAC/audit adapter tests and 9 static PostgreSQL migration contract tests. The suite includes issuer/audience/authorized-party/time validation, external OIDC subject-to-local-account mapping, inactive account/tenant/membership denial, tenant claim non-authority, cross-tenant denial, permission/data/MFA/freshness controls, credential redaction and parameterized audit writes.
+
+Run: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51237966071
+
+These are Python unit tests and static SQL contract checks. They do not execute migration 002 against a live PostgreSQL instance, prove actual RLS behaviour, connect an OIDC provider, verify real JWT signatures, or establish deployed durable audit and production security assurance.
