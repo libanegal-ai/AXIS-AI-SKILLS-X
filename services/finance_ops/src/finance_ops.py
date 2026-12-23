@@ -172,8 +172,8 @@ class FinanceOperationsService:
                             evidence:PayoutEvidence)->FinanceOpsState:
         tenant,actor=self._actor(tenant_id,actor_id,"finance.payout.confirm")
         pid=_id(payout_id,"payout id"); p=self._payout(tenant,pid); old=self._state(tenant,pid)
-        if p.status not in {"release_authorized","submitted"} or old.release_authorized_by is None:
-            raise FinanceOpsError("payout has no authorised release")
+        if old.release_authorized_by is None or p.status in {"paid","failed","cancelled"}:
+            raise FinanceOpsError("payout has no authorised release or is terminal")
         if old.payout_paid: raise FinanceOpsError("payout already marked paid")
         if not isinstance(evidence,PayoutEvidence): raise FinanceOpsError("provider payout evidence required")
         _id(evidence.provider,"provider"); _id(evidence.provider_reference,"provider reference")
