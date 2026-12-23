@@ -1,0 +1,77 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.foundational.simulation-scenario-intelligence",
+    "name": "AXIS Simulation & Scenario Intelligence",
+    "version": "0.1.0",
+    "summary": "Compares explicitly supplied what-if assumptions using transparent deterministic arithmetic.",
+    "description": "A read-only scenario calculator that applies a caller-supplied multiplier and additive delta to a baseline metric. It is not a physical simulator, digital twin, forecast or validated engineering model.",
+    "domain": "cross_domain",
+    "category": "foundational-simulation-scenario",
+    "tags": ["mobility", "simulation", "scenario", "what-if", "sensitivity", "assumptions"]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab-ltd",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": { "$ref": "schemas/input.schema.json" },
+    "outputSchema": { "$ref": "schemas/output.schema.json" },
+    "events": ["simulation.scenario.compared", "simulation.scenario.review_required", "simulation.scenario.blocked"]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python>=3.10",
+    "entrypoint": "src/scenario.py",
+    "timeoutSeconds": 15,
+    "memoryMb": 128,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": { "maxAttempts": 1, "backoffSeconds": 0 },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": ["public", "internal", "confidential", "personal", "sensitive", "safety_critical"],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "high",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Arithmetic what-if comparison only; no physical system dynamics or domain physics.",
+      "Caller-supplied assumptions are not independently validated.",
+      "No stochastic analysis, uncertainty propagation, causal inference or forecast is produced.",
+      "Safety-critical declared use blocks calculations.",
+      "Scenario outputs are conditional illustrations, not measured or likely outcomes."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Rights-Pending",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Rights and final licence review are pending.",
+      "Commercial use, redistribution and marketplace publication are not authorised."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "foundationalSkill": "FND-007",
+    "standard": "AXIS-USS-001-v1.0",
+    "packageTemplate": "AXIS-USPT-001-v1.0",
+    "implementationStatus": "deterministic-arithmetic-reference-source-added; execution and domain validation pending"
+  }
+}
