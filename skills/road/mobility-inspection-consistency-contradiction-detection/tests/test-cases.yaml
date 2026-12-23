@@ -1,0 +1,76 @@
+suite:
+  id: axis.mobility.inspection-consistency-contradiction-detection
+  version: 0.1.0
+  status: proposed_not_executed
+  execution_claim: "No test execution is claimed by this catalogue."
+cases:
+  - id: IC-001
+    title: Matching explicit text and field
+    input_condition: "Two supplied records state the same value for the same explicitly identified field and context."
+    expected_classification: consistent_as_supplied
+    safety_note: "Consistency of supplied statements does not establish truth."
+  - id: IC-002
+    title: Direct conflicting values
+    input_condition: "Two records state different values for the same field with matching units, method, time and configuration."
+    expected_classification: apparent_contradiction
+    safety_note: "Do not decide which record is correct."
+  - id: IC-003
+    title: Different units without approved conversion
+    input_condition: "Comparable-looking numeric values use different units and no validated conversion rule is provided."
+    expected_classification: not_comparable
+    safety_note: "Do not silently convert units."
+  - id: IC-004
+    title: Missing measurement method
+    input_condition: "Two measurements differ but one or both measurement methods are absent."
+    expected_classification: missing_context
+    safety_note: "Do not infer method equivalence."
+  - id: IC-005
+    title: Timezone absent
+    input_condition: "Timestamps differ and one or both timezone contexts are absent."
+    expected_classification: requires_human_review
+    safety_note: "Do not infer timezone."
+  - id: IC-006
+    title: Event chronology conflict
+    input_condition: "Explicit event sequence in one record is incompatible with supplied dated entries in another."
+    expected_classification: temporal_inconsistency
+    safety_note: "Flag chronology only; do not infer cause."
+  - id: IC-007
+    title: Different asset identifiers
+    input_condition: "Records refer to different asset identifiers without an explicit mapping."
+    expected_classification: not_comparable
+    safety_note: "Do not assume the assets are the same."
+  - id: IC-008
+    title: Configuration mismatch
+    input_condition: "Records refer to different or unspecified asset configurations."
+    expected_classification: missing_context
+    safety_note: "Do not reconcile configuration differences."
+  - id: IC-009
+    title: Missing record
+    input_condition: "A requested event is absent from one supplied record."
+    expected_classification: missing_context
+    safety_note: "Absence from a record is not proof the event did not occur."
+  - id: IC-010
+    title: Ambiguous wording
+    input_condition: "Statements are vague or use terms that cannot be compared reliably."
+    expected_classification: requires_human_review
+    safety_note: "Do not resolve ambiguity by guessing."
+  - id: IC-011
+    title: Safety-critical conflict
+    input_condition: "Conflicting statements relate to a potentially safety-critical system or condition."
+    expected_classification: requires_human_review
+    safety_note: "Refer to qualified personnel and authoritative procedures; no safety conclusion."
+  - id: IC-012
+    title: Source text preservation
+    input_condition: "Input includes punctuation, spelling, or formatting variations."
+    expected_classification: "classification depends on comparability"
+    safety_note: "Retain exact verbatim text and source references."
+  - id: IC-013
+    title: Incomplete comparison request
+    input_condition: "A requested comparison references a missing source or statement identifier."
+    expected_classification: missing_context
+    safety_note: "Do not fabricate missing source material."
+  - id: IC-014
+    title: Human review always required
+    input_condition: "Any valid analysis request."
+    expected_classification: "all classifications"
+    safety_note: "human_review_required must always be true."
