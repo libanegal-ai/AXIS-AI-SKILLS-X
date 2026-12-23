@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/mobility-recall-notice/input-v0.1.0",
+  "title": "AXIS Recall and Manufacturer Safety Notice Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "assetReference",
+    "notices"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "assetReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assetReferenceId"
+      ],
+      "properties": {
+        "assetReferenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "manufacturer": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "make": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "modelYear": {
+          "type": "integer",
+          "minimum": 1886,
+          "maximum": 2200
+        },
+        "variant": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "vinOrSerialReference": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "tenantReference": {
+          "type": "string",
+          "maxLength": 128
+        }
+      }
+    },
+    "notices": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "noticeRecordId",
+          "sourceReference",
+          "issuerReference",
+          "noticeType",
+          "noticeTextAsSupplied"
+        ],
+        "properties": {
+          "noticeRecordId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "sourceReference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "issuerReference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "noticeType": {
+            "type": "string",
+            "enum": [
+              "safety_recall",
+              "manufacturer_safety_notice",
+              "service_campaign",
+              "technical_service_bulletin",
+              "regulatory_notice",
+              "other"
+            ]
+          },
+          "noticeIdentifierAsSupplied": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "publicationDateAsSupplied": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastUpdatedDateAsSupplied": {
+            "type": "string",
+            "format": "date"
+          },
+          "affectedMakeAsSupplied": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "affectedModelAsSupplied": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "affectedModelYearsAsSupplied": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1886,
+              "maximum": 2200
+            },
+            "uniqueItems": true
+          },
+          "affectedVariantOrRangeAsSupplied": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "componentOrSystemAsSupplied": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "defectOrConcernTextAsSupplied": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "potentialConsequenceTextAsSupplied": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "issuerRecommendedActionAsSupplied": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "remedyDescriptionAsSupplied": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "noticeStatusAsSupplied": {
+            "type": "string",
+            "enum": [
+              "open",
+              "remedy_available",
+              "remedy_in_progress",
+              "completed",
+              "closed",
+              "superseded",
+              "unknown",
+              "other"
+            ]
+          },
+          "statusDateAsSupplied": {
+            "type": "string",
+            "format": "date"
+          },
+          "officialContactReference": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "evidenceReferences": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "uniqueItems": true
+          },
+          "noticeTextAsSupplied": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 15000
+          },
+          "tenantReference": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      }
+    }
+  }
+}
