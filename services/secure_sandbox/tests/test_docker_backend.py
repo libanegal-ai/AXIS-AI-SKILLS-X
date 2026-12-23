@@ -52,10 +52,11 @@ class DockerBackendTests(unittest.TestCase):
         self.c.attrs={"State":{"Running":True}}
         self.assertEqual(self.backend.lookup(tenant_id="tenant-1",
             idempotency_key="request-0001")["status"],"running")
-    def test_lookup_does_not_claim_cleanup(self):
+    def test_lookup_removes_stopped_container_and_confirms_cleanup(self):
         self.c.attrs={"State":{"Running":False,"ExitCode":0}}
         result=self.backend.lookup(tenant_id="tenant-1",idempotency_key="request-0001")
-        self.assertFalse(result["cleanup_confirmed"])
+        self.assertTrue(result["cleanup_confirmed"])
+        self.assertTrue(self.c.removed)
     def test_network_disabled_and_no_mounts(self):
         self.backend.run(self.spec); kw=self.containers.kw
         self.assertEqual(kw["network_disabled"],True)
