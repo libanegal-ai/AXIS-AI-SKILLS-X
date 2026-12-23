@@ -3,7 +3,7 @@
 **Document ID:** AXIS-DEPF-001  
 **Version:** 1.0  
 **Date:** 23 December 2026  
-**Status:** Reference execution framework and deployment templates; production deployment not approved
+**Status:** PostgreSQL + NATS JetStream live integration prototype; CI passed 18/18 jobs; production deployment not approved
 
 ## 1. Objective
 
@@ -58,7 +58,7 @@ Kubernetes templates under `deploy/kubernetes/` specify non-root execution, read
 8. Conduct load, failure-injection, replay, disaster-recovery and independent security tests.
 9. Clear Skill commercial permissions and lifecycle release gates.
 
-No broker, database, KMS, container cluster, CNI, production image, deployment or external integration is claimed as live. Passing CI tests validate only the reference code and static contracts.
+PostgreSQL 16 and NATS JetStream adapters are now exercised against ephemeral CI services; see [AXIS-LIVE-EXEC-001](AXIS-LIVE-POSTGRES-NATS-EXECUTION-INTEGRATION-v1.0.md). This is not deployment into the user's infrastructure. KMS/HSM, replicated production broker, managed database, container cluster, CNI enforcement, production image, identity-provider integration and independent security assurance remain open. Passing CI validates only the tested prototype.
 
 
 ## 9. Automated validation evidence
