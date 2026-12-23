@@ -4,7 +4,7 @@
   "title": "FND-006 Predictive Intelligence Output",
   "type": "object",
   "additionalProperties": false,
-  "required": ["request_id", "skill_id", "skill_version", "status", "forecast_available", "observation_count", "observed_range", "diagnostics", "forecast", "findings", "human_review_required", "model_status", "uncertainty_statement", "limitations"],
+  "required": ["request_id", "skill_id", "skill_version", "status", "forecast_available", "observation_count", "observations", "observed_range", "diagnostics", "forecast", "findings", "human_review_required", "model_status", "uncertainty_statement", "limitations"],
   "properties": {
     "request_id": { "type": "string" },
     "skill_id": { "const": "axis.foundational.predictive-intelligence" },
@@ -12,6 +12,7 @@
     "status": { "type": "string", "enum": ["completed", "insufficient_data", "blocked", "needs_review"] },
     "forecast_available": { "type": "boolean" },
     "observation_count": { "type": "integer", "minimum": 0 },
+    "observations": { "type": "array", "items": { "type": "object" } },
     "observed_range": { "type": ["object", "null"] },
     "diagnostics": { "type": ["object", "null"] },
     "forecast": { "type": "array", "items": { "type": "object" } },
