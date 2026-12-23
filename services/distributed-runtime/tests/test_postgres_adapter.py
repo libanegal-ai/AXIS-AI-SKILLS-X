@@ -45,30 +45,24 @@ class PostgresAdapterIntegrationTests(unittest.TestCase):
   worker=WorkerProcessor(self.queue_a,self.ids_a,self.audit_a,self.signer,
    lambda e:{"assessment":"synthetic-pass"},max_attempts=3,retry_delay_seconds=2)
   self.assertEqual(worker.process(received,now=2000000001),"completed")
-  conn=self.connect()
-  try:
-   cur=conn.cursor()
+  with self.queue_a.transaction() as (_,cur):
    cur.execute("SELECT status FROM axis_execution_jobs WHERE tenant_id=%s AND message_id=%s",(TENANT_A,env.message_id))
    self.assertEqual(cur.fetchone()[0],"completed")
    cur.execute("SELECT count(*) FROM axis_execution_outbox WHERE tenant_id=%s AND event_payload->>'message_id'=%s",(TENANT_A,env.message_id))
    self.assertEqual(cur.fetchone()[0],1)
    cur.execute("SELECT count(*) FROM axis_tenant_audit_events WHERE tenant_id=%s AND event_payload->>'message_id'=%s",(TENANT_A,env.message_id))
    self.assertGreaterEqual(cur.fetchone()[0],1)
-  finally: conn.close()
  def test_duplicate_tenant_idempotency_rolls_back_new_job(self):
   env=self.envelope(key="same-"+uuid.uuid4().hex)
   self.queue_a.publish_with_outbox(env,{"event_type":"execution.requested","message_id":env.message_id})
   duplicate=self.envelope(key=env.idempotency_key)
   with self.assertRaises(DuplicateIdempotencyKey):
    self.queue_a.publish_with_outbox(duplicate,{"event_type":"execution.requested","message_id":duplicate.message_id})
-  conn=self.connect()
-  try:
-   cur=conn.cursor()
+  with self.queue_a.transaction() as (_,cur):
    cur.execute("SELECT count(*) FROM axis_execution_jobs WHERE tenant_id=%s AND idempotency_key=%s",(TENANT_A,env.idempotency_key))
    self.assertEqual(cur.fetchone()[0],1)
    cur.execute("SELECT count(*) FROM axis_execution_outbox o JOIN axis_execution_jobs j ON j.id=o.job_id WHERE o.tenant_id=%s AND j.idempotency_key=%s",(TENANT_A,env.idempotency_key))
    self.assertEqual(cur.fetchone()[0],1)
-  finally: conn.close()
  def test_tenant_rls_hides_other_tenant_rows(self):
   env_b=self.envelope(TENANT_B,ACTOR_B)
   self.queue_b.publish_with_outbox(env_b,{"event_type":"execution.requested","message_id":env_b.message_id})
