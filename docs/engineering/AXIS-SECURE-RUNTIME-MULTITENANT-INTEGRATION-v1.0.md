@@ -58,3 +58,14 @@ The gateway invokes Python callables in-process. It does not provide sandbox iso
 - Keep production release disabled until formal approval.
 
 No production readiness, security assurance, regulatory compliance or certification is claimed.
+
+
+## 7. CI execution evidence
+
+GitHub Actions run `51236824584` tested commit `ae1f7717a26731279c1633612806958a599a0a84` and completed with **15/15 jobs successful**, including the new `secure-e2e-gateway-tests` job.
+
+The secure gateway test module contains 10 test methods. The gateway suite exercised the actual ten Foundational Skill functions through the SecureSkillRuntime wrapper, including tenant audit attribution, missing-scope denial, request-context binding, descriptor identity, schema rejection and approval authorization/audit gates.
+
+Run: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51236824584
+
+The tests use synthetic input and a lightweight schema-validator test double. They do not prove production JSON Schema conformance, authenticated identity integration, database/storage tenant isolation, external process sandboxing, durable audit deployment or production readiness.
