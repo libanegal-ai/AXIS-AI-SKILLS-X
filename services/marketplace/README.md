@@ -18,7 +18,7 @@ Default reference policy: 80% publisher / 20% platform of distributable net proc
 Tenant-scoped event idempotency. The host's `commit_usage_bundle` must atomically persist the usage event, revenue ledger allocations and audit record in one transaction. Duplicate events return the existing charge; changed parameters with the same event ID are rejected.
 
 ## Host adapters
-Registry lookup, publisher authorization, listing persistence, entitlement check, usage lookup, atomic commit and audit are mandatory injected callbacks. No payment processor, wallet, bank, tax engine, refund processor or credentials are included.
+Registry lookup, publisher authorization, atomic listing+audit commit, listing status+audit commit, entitlement check, usage lookup and atomic usage+ledger+audit commit are mandatory injected callbacks. No payment processor, wallet, bank, tax engine, refund processor or credentials are included.
 
 ## Security and limitations
 Do not trust caller-supplied tenant/actor identity; host authentication supplies these values. Enforce rate limits, spending caps, fraud checks, tax/VAT rules, refunds/chargebacks, sanctions and consumer disclosures in the host. Re-check Skill status/licence at execution. No live payment, settlement, payout or production marketplace is claimed.
