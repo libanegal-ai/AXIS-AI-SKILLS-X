@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/mobility-inspection-report-structuring/output/0.1.0",
+  "title": "AXIS Mobility Inspection Report Structuring Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "skill_id",
+    "skill_version",
+    "status",
+    "report",
+    "missing_information",
+    "contradictions",
+    "source_references",
+    "limitations",
+    "human_review_required"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "skill_id": {
+      "type": "string",
+      "const": "axis.mobility.inspection-report-structuring"
+    },
+    "skill_version": {
+      "type": "string",
+      "const": "0.1.0"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft_for_human_review",
+        "needs_clarification",
+        "rejected"
+      ]
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "domain",
+        "asset_reference",
+        "inspection_date",
+        "summary",
+        "observations"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string",
+          "const": "road_electric_mobility"
+        },
+        "asset_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inspection_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "observation",
+              "source_type"
+            ],
+            "properties": {
+              "observation": {
+                "type": "string"
+              },
+              "source_type": {
+                "type": "string",
+                "enum": [
+                  "supplied_note",
+                  "supplied_opinion",
+                  "unclear"
+                ]
+              },
+              "source_reference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "review_question": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "missing_information": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "human_review_required": {
+      "type": "boolean",
+      "const": true
+    },
+    "rejection_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}
