@@ -18,3 +18,5 @@ jobs:
           python-version: "3.12"
       - name: Run sandbox reconciliation unit tests
         run: PYTHONPATH=services/secure_sandbox/src python -m unittest discover -s services/secure_sandbox/tests -p 'test_sandbox_reconciler.py' -v
+      - name: Run trusted dispatcher unit tests
+        run: PYTHONPATH=services/secure_sandbox/src python -m unittest discover -s services/secure_sandbox/tests -p 'test_trusted_dispatcher.py' -v
