@@ -1,0 +1,30 @@
+{
+  "test_plan_ref": "SYNTHETIC-PLAN-10",
+  "asset_ref": "AX-SYNTHETIC-BATTERY-10",
+  "procedure_ref": "SYNTHETIC-PROCEDURE",
+  "procedure_version": "1.0",
+  "workflow_state": "completed",
+  "tests": [
+    {
+      "test_ref": "SYNTHETIC-TEST-01",
+      "test_type": "capacity_observation",
+      "operator_ref": "SYNTHETIC-OPERATOR",
+      "equipment_ref": "SYNTHETIC-EQUIPMENT",
+      "calibration_evidence_ref": "SYNTHETIC-CAL-EVIDENCE",
+      "result_state": "pass",
+      "acceptance_criteria_ref": "SYNTHETIC-CRITERIA",
+      "measurements": [
+        {
+          "parameter": "capacity",
+          "value": 98.2,
+          "unit": "Ah",
+          "observed_at": "2026-01-01T12:00:00Z",
+          "source_ref": "SYNTHETIC-MEASUREMENT"
+        }
+      ],
+      "evidence_refs": [
+        "SYNTHETIC-EVIDENCE-1"
+      ]
+    }
+  ]
+}
