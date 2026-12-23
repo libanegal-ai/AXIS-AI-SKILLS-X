@@ -59,7 +59,22 @@ The repository now includes:
 
 The workflow uses read-only repository permissions. Its first successful run is still required before any CI pass claim can be made.
 
-## 5. Findings and remaining gaps
+## 5. First CI execution and corrective commits
+
+The first GitHub Actions run (`51234971648`, commit `cb498a7e60fb77350ea52faa00a96eb504664ce3`) executed the static audit successfully. Eight of the eleven unit-test jobs completed successfully, including the Foundational Integration Runtime. Three Skill jobs exposed defects:
+
+- **FND-005:** the timezone-normalisation test fixture labelled an event as earlier even though its UTC-normalised timestamp was later. The test data was corrected to reflect chronological order.
+- **FND-006:** the OLS slope calculation referenced an undefined `y` variable. The calculation was corrected to pair each observation index with its corresponding value.
+- **FND-009:** the required-target-field test fixture left the target field optional. The fixture now explicitly marks that target field as required.
+
+Corrective commits were pushed:
+- FND-005 test correction: `bf1797d8e1d0c1d8dbe01fa37b6ab6db777b9094`
+- FND-006 calculation correction: `615d340b973133fde10a6c03bb68786ef2ae7df2`
+- FND-009 test fixture correction: `32f2756cb62a8924382cea487de8ec9163d294c4`
+
+The corrected workflow reruns were queued at the time this report revision was prepared. These changes are not counted as passing until the reruns finish successfully.
+
+## 6. Findings and remaining gaps
 
 ### F10-A01 — Full JSON Schema validation not yet evidenced
 
@@ -69,7 +84,7 @@ The audit confirms JSON syntax and basic schema shape. It does not validate ever
 
 ### F10-A02 — Unit tests have not yet been executed
 
-118 unit-test methods and 128 acceptance cases are present by source inspection. No pass/fail result is asserted in this report.
+118 unit-test methods and 128 acceptance cases are present by source inspection. The first CI run executed the tests and identified three failures; corrections have been committed and the reruns are pending.
 
 **Action:** Run the new GitHub Actions workflow, inspect all eleven jobs, fix failures and retain the run URL, commit SHA and test summary.
 
@@ -97,7 +112,7 @@ No independent safety, engineering, regulatory or domain validation is establish
 
 **Action:** Conduct qualified validation separately for each target domain and use case; retain evidence and formal release approval.
 
-## 6. Scope and limitations
+## 7. Scope and limitations
 
 - Inspection was limited to the repository's `main` branch and the listed Foundational 10 paths.
 - JSON syntax was parsed; complete JSON Schema validation was not performed.
@@ -106,7 +121,7 @@ No independent safety, engineering, regulatory or domain validation is establish
 - The new GitHub Actions workflow has been committed but its execution result is pending.
 - No deployment, live integration, performance test, penetration test, independent security review, legal opinion, certification or regulatory approval is claimed.
 
-## 7. Release recommendation
+## 8. Release recommendation
 
 **Current classification: Structured engineering baseline — pre-conformance.**
 
