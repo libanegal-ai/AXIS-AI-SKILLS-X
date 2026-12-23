@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "asset_ref",
+    "assessment_status",
+    "obligation_results",
+    "evidence_gaps",
+    "flags",
+    "human_review_required",
+    "verification_state",
+    "compliance_certified"
+  ],
+  "properties": {
+    "asset_ref": {
+      "type": "string"
+    },
+    "assessment_status": {
+      "enum": [
+        "evidence_pack_screened",
+        "review_required",
+        "insufficient_evidence"
+      ]
+    },
+    "obligation_results": {
+      "type": "array"
+    },
+    "evidence_gaps": {
+      "type": "array"
+    },
+    "flags": {
+      "type": "array"
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "verification_state": {
+      "const": "not_verified"
+    },
+    "compliance_certified": {
+      "const": false
+    }
+  },
+  "additionalProperties": false
+}
