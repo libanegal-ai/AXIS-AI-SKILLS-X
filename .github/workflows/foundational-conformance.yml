@@ -8,6 +8,8 @@ on:
   push:
     paths:
       - "services/distributed-runtime/**"
+      - "deploy/aws/**"
+      - "docs/engineering/AXIS-KMS-HA-PRODUCTION-SECURITY-v1.0.md"
       - "deploy/kubernetes/**"
       - "skills/foundational/**"
       - "services/foundational-integration/**"
@@ -208,6 +210,19 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_nats_jetstream.py" -v
+
+  kms-signer-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test KMS envelope signer and rotation behaviour
+        working-directory: services/distributed-runtime
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_kms_signer.py" -v
 
   distributed-runtime-tests:
     runs-on: ubuntu-latest
