@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Battery Identity Assessment Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "skill_id", "skill_version", "status", "identity_state", "asset_type", "identifiers", "findings", "warnings", "human_review_required", "limitations"],
+  "properties": {
+    "request_id": {"type": "string"},
+    "skill_id": {"const": "axis.battery.identity-digital-passport"},
+    "skill_version": {"const": "0.1.0"},
+    "status": {"type": "string", "enum": ["completed", "rejected"]},
+    "identity_state": {"type": "string", "enum": ["provisional", "pending_namespace", "insufficient_metadata"]},
+    "axis_asset_reference": {"type": ["string", "null"]},
+    "asset_type": {"type": "string"},
+    "identifiers": {"type": "array", "items": {"type": "object"}},
+    "findings": {"type": "array", "items": {"type": "string"}},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "human_review_required": {"type": "boolean"},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}
