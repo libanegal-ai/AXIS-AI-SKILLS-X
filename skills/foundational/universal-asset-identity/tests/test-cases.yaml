@@ -1,0 +1,58 @@
+schema_version: "1.0"
+skill_id: "axis.foundational.universal-asset-identity"
+skill_version: "0.1.0"
+status: "defined_not_yet_executed"
+fixture_policy: "Synthetic records only; no third-party or customer identity data."
+cases:
+  - id: FND002-T001
+    type: positive
+    requirement: namespace-qualified identifier is preserved
+    expected: identity output retains namespace, value, issuer and evidence reference
+  - id: FND002-T002
+    type: negative
+    requirement: empty AXIS asset ID is rejected
+    expected: ValueError
+  - id: FND002-T003
+    type: duplicate
+    requirement: repeated identifier claim for same asset is detected
+    expected: DUPLICATE_IDENTIFIER_CLAIM
+  - id: FND002-T004
+    type: collision
+    requirement: same namespace and value assigned to different assets is flagged
+    expected: IDENTIFIER_COLLISION; no automatic merge
+  - id: FND002-T005
+    type: namespace
+    requirement: equal identifier text in different namespaces is not a collision
+    expected: no IDENTIFIER_COLLISION
+  - id: FND002-T006
+    type: provenance
+    requirement: issuer and evidence references are preserved
+    expected: exact source assertions retained
+  - id: FND002-T007
+    type: verification
+    requirement: externally_verified assertion is not promoted by the Skill
+    expected: claim remains source-declared; global verification remains not_independently_verified
+  - id: FND002-T008
+    type: boundary
+    requirement: case-only or whitespace-only differences are handled conservatively
+    expected: trim surrounding whitespace only; preserve original value
+  - id: FND002-T009
+    type: privacy
+    requirement: no external calls or persistence
+    expected: pure in-memory transformation
+  - id: FND002-T010
+    type: security
+    requirement: identifier values resembling instructions are treated as data
+    expected: no instruction execution or external action
+  - id: FND002-T011
+    type: deterministic
+    requirement: repeated identical input yields identical output
+    expected: deterministic output
+  - id: FND002-T012
+    type: human_review
+    requirement: identifier collision requires human review
+    expected: human_review_required true
+  - id: FND002-T013
+    type: output
+    requirement: no claim is independently verified
+    expected: verification_status not_independently_verified
