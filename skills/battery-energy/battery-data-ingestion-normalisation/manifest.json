@@ -1,0 +1,56 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.battery.data-ingestion-normalisation",
+    "name": "AXIS Battery Data Ingestion & Normalisation",
+    "version": "0.1.0",
+    "summary": "Normalises authorised structured battery observations while retaining original values, units, timestamps and source provenance.",
+    "description": "Deterministic read-only reference Skill for a limited set of declared measurement types and units. It does not parse proprietary BMS protocols or assess battery safety or condition.",
+    "domain": "cross_domain",
+    "category": "battery-data-interoperability",
+    "tags": ["battery", "data-ingestion", "unit-normalisation", "provenance", "read-only"]
+  },
+  "publisher": {"publisherId": "axis-ledger-lab", "name": "Axis Ledger Lab Ltd"},
+  "interfaces": {
+    "inputSchema": {"$ref": "schemas/input.schema.json"},
+    "outputSchema": {"$ref": "schemas/output.schema.json"},
+    "events": ["battery.data_normalised", "battery.data_quality_warning"]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-reference",
+    "entrypoint": "src/ingestion.py:normalise_payload",
+    "timeoutSeconds": 10,
+    "memoryMb": 64,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {"maxAttempts": 1, "backoffSeconds": 0},
+    "dependencies": []
+  },
+  "permissions": {"scopes": [], "dataClasses": ["internal"], "tenantIsolationRequired": true, "externalServices": []},
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": false,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Supports structured JSON observations only; no vendor file, CAN or proprietary BMS protocol parser.",
+      "Only explicitly enumerated parameter/unit pairs are converted.",
+      "Does not assess data truth, sensor calibration, battery condition, safety or operating limits.",
+      "No storage, live integration, registry lookup or device control."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Pending-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Draft rights status only; no permission to distribute or commercially use is granted.",
+      "No third-party datasets, protocol definitions, standards text, code or external content are included."
+    ]
+  },
+  "lifecycle": {"status": "draft", "createdAt": "2026-12-23T00:00:00Z", "updatedAt": "2026-12-23T00:00:00Z"},
+  "verification": {"securityReviewStatus": "not_reviewed"},
+  "metadata": {"packageStandard": "AXIS-USPT-001", "executionStandard": "AXIS-USS-001", "releaseGate": "not-approved-for-production"}
+}
