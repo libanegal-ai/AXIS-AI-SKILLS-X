@@ -1,0 +1,76 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.foundational.mobility-event-reasoning",
+    "name": "AXIS Mobility Event Reasoning",
+    "version": "0.1.0",
+    "summary": "Builds mobility event timelines and flags bounded temporal inconsistencies while preserving source provenance.",
+    "description": "A deterministic, read-only foundational Skill that orders supplied mobility events by timezone-aware occurrence time, separates events with missing timestamps and reports limited timestamp/reference anomalies. It does not infer causation or operational safety.",
+    "domain": "cross_domain",
+    "category": "foundational-event-reasoning",
+    "tags": ["mobility", "events", "timeline", "temporal-reasoning", "provenance"]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab-ltd",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": { "$ref": "schemas/input.schema.json" },
+    "outputSchema": { "$ref": "schemas/output.schema.json" },
+    "events": ["mobility.event.timeline_created", "mobility.event.temporal_issue", "mobility.event.review_required"]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python>=3.10",
+    "entrypoint": "src/events.py",
+    "timeoutSeconds": 15,
+    "memoryMb": 128,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": { "maxAttempts": 1, "backoffSeconds": 0 },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": ["public", "internal", "confidential", "personal", "sensitive", "safety_critical"],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Event content, timestamps and source provenance are not independently authenticated.",
+      "Chronological order does not establish causation or physical sequence.",
+      "Clock skew, timezone errors and delayed ingestion cannot be resolved automatically.",
+      "No operational, safety, liability or regulatory decision is produced."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Rights-Pending",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Rights and final licence review are pending.",
+      "Commercial use, redistribution and marketplace publication are not authorised."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "foundationalSkill": "FND-005",
+    "standard": "AXIS-USS-001-v1.0",
+    "packageTemplate": "AXIS-USPT-001-v1.0",
+    "implementationStatus": "source-added; execution and CI evidence pending"
+  }
+}
