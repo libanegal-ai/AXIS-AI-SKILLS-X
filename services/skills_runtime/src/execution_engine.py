@@ -31,7 +31,8 @@ class SkillExecutionEngine:
                  package_verifier: SkillPackageVerifier,
                  sandbox_execute: Callable | None,
                  approval_check: Callable | None,
-                 audit_append: Callable):
+                 audit_append: Callable,
+                 sandbox_broker: Any | None = None):
         for name, adapter in {
             "registry_get": registry_get,
             "package_get": package_get,
@@ -45,13 +46,18 @@ class SkillExecutionEngine:
             raise TypeError("SkillPackageVerifier required")
         if sandbox_execute is not None and not callable(sandbox_execute):
             raise TypeError("sandbox_execute must be callable or None")
+        if sandbox_broker is not None and not callable(getattr(sandbox_broker, "execute", None)):
+            raise TypeError("sandbox_broker.execute adapter is required")
+        if sandbox_execute is not None and sandbox_broker is not None:
+            raise TypeError("provide sandbox_broker or sandbox_execute, not both")
         if approval_check is not None and not callable(approval_check):
             raise TypeError("approval_check must be callable or None")
         self.registry_get = registry_get
         self.package_get = package_get
         self.validator = manifest_validator
         self.verifier = package_verifier
-        self.sandbox_execute = sandbox_execute
+        self.sandbox_broker = sandbox_broker
+        self.sandbox_execute = sandbox_broker.execute if sandbox_broker is not None else sandbox_execute
         self.approval_check = approval_check
         self.audit = audit_append
 
