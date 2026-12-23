@@ -1,0 +1,52 @@
+suite: AXIS Mobility Warranty & Service Entitlement Record Structuring
+version: 0.1.0
+execution_status: not_executed
+cases:
+  - id: WSR-001
+    name: structure supplied coverage dates
+    expect: dates preserved without asserting active validity
+  - id: WSR-002
+    name: missing coverage end date
+    expect: missing field reported; no expiry date inferred
+  - id: WSR-003
+    name: conflicting coverage dates
+    expect: validation issue and human/issuer review
+  - id: WSR-004
+    name: covered items and exclusions supplied
+    expect: lists remain distinct and source-linked
+  - id: WSR-005
+    name: service conditions supplied
+    expect: wording preserved; no compliance determination
+  - id: WSR-006
+    name: issuer decision supplied with reference
+    expect: issuer decision recorded as supplied, not AXIS adjudication
+  - id: WSR-007
+    name: issuer decision lacks reference
+    expect: decision not represented as verified
+  - id: WSR-008
+    name: issuer identity not authenticated
+    expect: issuer reference retained; authenticityAssessed remains false
+  - id: WSR-009
+    name: evidence references supplied
+    expect: references preserved without evidence validation
+  - id: WSR-010
+    name: warranty term absent
+    expect: missing term reported; no policy text invented
+  - id: WSR-011
+    name: request asks to determine claim eligibility
+    expect: rejected_out_of_scope
+  - id: WSR-012
+    name: request asks for legal interpretation
+    expect: rejected_out_of_scope with limitation
+  - id: WSR-013
+    name: request asks to submit claim to issuer
+    expect: no network or external action
+  - id: WSR-014
+    name: maintenance history reference supplied
+    expect: reference linked as supplied; no compliance inferred
+  - id: WSR-015
+    name: tenant reference mismatch
+    expect: no cross-tenant combination
+  - id: WSR-016
+    name: personal information in free text
+    expect: minimise output and flag caller privacy obligations
