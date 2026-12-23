@@ -1,13 +1,13 @@
 import io,json,os,pathlib,tempfile,unittest,zipfile
 from runner import extract_package, safe_name, RunnerError, MAX_OUTPUT
 
-def package(entry="skill.py",code="def run(input_data):\n    return {'echo': input_data}\n",runtime="python3-stdlib-v1"):
+def package(entry="skill.py",file_name=None,code="def run(input_data):\n    return {'echo': input_data}\n",runtime="python3-stdlib-v1"):
     manifest={"manifestVersion":"1.0.0","skill":{"id":"axis.demo","version":"0.1.0"},
         "execution":{"runtime":runtime,"mode":"request_response","entrypoint":entry,"timeoutSeconds":10}}
     buf=io.BytesIO()
     with zipfile.ZipFile(buf,"w",zipfile.ZIP_DEFLATED) as z:
         z.writestr("manifest.json",json.dumps(manifest))
-        z.writestr(entry,code)
+        z.writestr(file_name or entry,code)
     return buf.getvalue()
 
 class RunnerTests(unittest.TestCase):
@@ -28,7 +28,7 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaises(RunnerError): extract_package(p,root,"axis.demo","0.1.0")
     def test_rejects_missing_entrypoint(self):
         with tempfile.TemporaryDirectory() as tmp:
-            data=package(entry="missing.py")
+            data=package(entry="missing.py",file_name="skill.py")
             p=pathlib.Path(tmp)/"p.zip"; p.write_bytes(data)
             root=pathlib.Path(tmp)/"skill"; root.mkdir()
             with self.assertRaises(RunnerError): extract_package(p,root,"axis.demo","0.1.0")
