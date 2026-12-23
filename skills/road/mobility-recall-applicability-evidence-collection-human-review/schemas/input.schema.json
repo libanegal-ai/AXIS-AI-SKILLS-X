@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/recall-review-input/v0.1.0",
+  "title": "AXIS Recall Applicability Evidence Intake Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "tenantReference",
+    "asset",
+    "noticeReference",
+    "evidenceItems"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "tenantReference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assetReferenceId"
+      ],
+      "properties": {
+        "assetReferenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "makeAsSupplied": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "modelAsSupplied": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "modelYearAsSupplied": {
+          "type": "integer",
+          "minimum": 1886,
+          "maximum": 2200
+        },
+        "variantAsSupplied": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "vinOrSerialReference": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "registrationReference": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "countryOrMarketAsSupplied": {
+          "type": "string",
+          "maxLength": 100
+        }
+      }
+    },
+    "noticeReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "noticeRecordId",
+        "issuerReference",
+        "sourceReference"
+      ],
+      "properties": {
+        "noticeRecordId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "issuerReference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sourceReference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "noticeIdentifierAsSupplied": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "noticeDateAsSupplied": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "evidenceItems": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidenceReference",
+          "evidenceType",
+          "descriptionAsSupplied",
+          "provenance"
+        ],
+        "properties": {
+          "evidenceReference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "evidenceType": {
+            "type": "string",
+            "enum": [
+              "vehicle_registration_document",
+              "manufacturer_build_record",
+              "purchase_document",
+              "service_record",
+              "inspection_record",
+              "manufacturer_correspondence",
+              "regulator_correspondence",
+              "photograph_reference",
+              "identity_plate_record",
+              "other"
+            ]
+          },
+          "descriptionAsSupplied": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "sourceOwnerAsSupplied": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "documentDateAsSupplied": {
+            "type": "string",
+            "format": "date"
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "originDescriptionAsSupplied"
+            ],
+            "properties": {
+              "originDescriptionAsSupplied": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "collectedByAsSupplied": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "collectionDateAsSupplied": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "fileDigestAsSupplied": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "chainOfCustodyReference": {
+                "type": "string",
+                "maxLength": 256
+              }
+            }
+          },
+          "relevantFieldsAsSupplied": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "uniqueItems": true
+          },
+          "tenantReference": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    "callerNotesAsSupplied": {
+      "type": "string",
+      "maxLength": 5000
+    },
+    "reviewerDirectoryReference": {
+      "type": "string",
+      "maxLength": 256
+    }
+  }
+}
