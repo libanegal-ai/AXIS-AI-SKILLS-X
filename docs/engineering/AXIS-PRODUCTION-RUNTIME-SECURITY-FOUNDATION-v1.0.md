@@ -74,7 +74,7 @@ A passing CI suite validates only the tested reference controls. It does not est
 
 GitHub Actions run `51236352099` completed successfully at commit `bd0cc73463786a37ea3e4de15d7e41bd396c2b9c` with **14/14 jobs successful**. This includes the dedicated secure-runtime test job, all ten Foundational Skill unit-test jobs, the Foundational Integration Runtime tests, the end-to-end integration tests and the static audit.
 
-The secure-runtime test module contains 0 test methods. The invocation schema JSON was re-fetched from GitHub and parsed successfully.
+The secure-runtime test module contains 13 test methods. The invocation schema JSON was re-fetched from GitHub and parsed successfully.
 
 Run URL: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51236352099
 
