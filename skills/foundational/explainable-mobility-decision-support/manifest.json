@@ -1,0 +1,100 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.foundational.explainable-mobility-decision-support",
+    "name": "AXIS Explainable Mobility Decision Support",
+    "version": "0.1.0",
+    "summary": "Creates traceable explanations for caller-supplied mobility assessments and recommendations, linking claims to evidence and surfacing uncertainty.",
+    "description": "A deterministic offline reference Skill that preserves epistemic labels and reports missing, stale, conflicting or unsupported evidence. It does not independently verify claims or make decisions.",
+    "domain": "cross_domain",
+    "category": "foundational-explainability",
+    "tags": [
+      "mobility",
+      "explainable-ai",
+      "decision-support",
+      "evidence",
+      "provenance",
+      "human-review"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab-ltd",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": [
+      "decision.explanation.generated",
+      "decision.explanation.needs_review",
+      "decision.explanation.rejected"
+    ]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python>=3.10",
+    "entrypoint": "src/explainability.py",
+    "timeoutSeconds": 10,
+    "memoryMb": 128,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": [
+      "public",
+      "internal",
+      "confidential",
+      "personal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "high",
+    "humanApprovalRequired": true,
+    "safetyImpact": "potentially_indirect",
+    "knownLimitations": [
+      "Evidence identifiers and source metadata are caller-supplied and not authenticated.",
+      "Epistemic classes are preserved as declared; this Skill does not independently verify them.",
+      "No model inference, calibrated confidence score, causal inference or domain risk threshold is implemented.",
+      "Conflict detection is limited to explicit caller-declared conflict groups and differing values.",
+      "Output is explanatory decision support, not an approval, certification or operational instruction."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Rights-Pending",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Rights and final licence review are pending.",
+      "Commercial use, redistribution and marketplace publication are not authorised."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "updatedAt": "2026-12-23T00:00:00Z"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "foundationalSkill": "FND-010",
+    "standard": "AXIS-USS-001-v1.0",
+    "packageTemplate": "AXIS-USPT-001-v1.0",
+    "implementationStatus": "deterministic-reference-source-added; execution and domain validation pending"
+  }
+}
