@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """AXIS runner protocol v0.1.0. Emits one JSON object on success, nothing else."""
 from __future__ import annotations
-import argparse, json, os, pathlib, re, shutil, stat, subprocess, sys, tempfile, zipfile
+import argparse, hashlib, json, os, pathlib, re, shutil, stat, subprocess, sys, zipfile
 
 MAX_ARCHIVE=50*1024*1024
 MAX_UNPACKED=100*1024*1024
@@ -15,10 +15,12 @@ class RunnerError(Exception): pass
 def safe_name(name: str) -> bool:
     if not name or "\\" in name or name.startswith("/") or re.match(r"^[A-Za-z]:",name):
         return False
-    parts=name.split("/")
+    candidate=name[:-1] if name.endswith("/") else name
+    if not candidate: return False
+    parts=candidate.split("/")
     return all(part not in ("",".","..") for part in parts)
 
-def extract_package(package: pathlib.Path, target: pathlib.Path) -> dict:
+def extract_package(package: pathlib.Path, target: pathlib.Path, expected_skill_id: str, expected_skill_version: str) -> dict:
     if not package.is_file() or package.stat().st_size<=0 or package.stat().st_size>MAX_ARCHIVE:
         raise RunnerError("package size invalid")
     try: archive=zipfile.ZipFile(package,"r")
@@ -45,6 +47,9 @@ def extract_package(package: pathlib.Path, target: pathlib.Path) -> dict:
         try: manifest=json.loads(manifest_bytes.decode("utf-8"))
         except (UnicodeDecodeError,json.JSONDecodeError): raise RunnerError("manifest is not valid UTF-8 JSON") from None
         if not isinstance(manifest,dict): raise RunnerError("manifest must be a JSON object")
+        skill=manifest.get("skill")
+        if not isinstance(skill,dict) or skill.get("id")!=expected_skill_id or skill.get("version")!=expected_skill_version:
+            raise RunnerError("package Skill identity does not match the authorised request")
         execution=manifest.get("execution")
         if not isinstance(execution,dict) or execution.get("runtime")!=RUNTIME:
             raise RunnerError("unsupported Skill runtime")
@@ -77,17 +82,32 @@ def main(argv=None) -> int:
     parser=argparse.ArgumentParser()
     parser.add_argument("--package",required=True)
     parser.add_argument("--input",required=True)
+    parser.add_argument("--skill-id",required=True)
+    parser.add_argument("--skill-version",required=True)
+    parser.add_argument("--package-sha256",required=True)
+    parser.add_argument("--input-sha256",required=True)
     args=parser.parse_args(argv)
     try:
+        if not re.fullmatch(r"[a-f0-9]{64}",args.package_sha256) or not re.fullmatch(r"[a-f0-9]{64}",args.input_sha256):
+            raise RunnerError("expected SHA-256 digest is invalid")
         package=pathlib.Path(args.package); input_path=pathlib.Path(args.input)
-        payload=json.loads(input_path.read_text(encoding="utf-8"))
+        package_bytes=package.read_bytes()
+        input_bytes=input_path.read_bytes()
+        if hashlib.sha256(package_bytes).hexdigest()!=args.package_sha256:
+            raise RunnerError("staged package digest does not match authorised package")
+        if hashlib.sha256(input_bytes).hexdigest()!=args.input_sha256:
+            raise RunnerError("staged input digest does not match authorised input")
+        payload=json.loads(input_bytes.decode("utf-8"))
         if not isinstance(payload,dict): raise RunnerError("input must be a JSON object")
         workspace=pathlib.Path("/workspace/skill")
         workspace.mkdir(mode=0o700,parents=True,exist_ok=False)
-        manifest=extract_package(package,workspace)
+        manifest=extract_package(package,workspace,args.skill_id,args.skill_version)
         entrypoint=manifest["execution"]["entrypoint"]
         worker=pathlib.Path("/opt/axis/worker.py")
-        timeout=min(max(int(manifest["execution"].get("timeoutSeconds",30)),1),300)
+        timeout_value=manifest["execution"].get("timeoutSeconds",30)
+        if isinstance(timeout_value,bool) or not isinstance(timeout_value,int) or not 1<=timeout_value<=300:
+            raise RunnerError("manifest timeout is outside runner limits")
+        timeout=timeout_value
         command=[sys.executable,"-I","-S",str(worker),str(workspace),entrypoint]
         env={"PATH":"/usr/local/bin:/usr/bin:/bin","PYTHONIOENCODING":"utf-8",
              "PYTHONDONTWRITEBYTECODE":"1"}
