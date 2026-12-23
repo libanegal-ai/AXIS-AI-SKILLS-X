@@ -1,0 +1,52 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.mobility.warranty-service-entitlement-record-structuring",
+    "name": "AXIS Mobility Warranty & Service Entitlement Record Structuring",
+    "version": "0.1.0",
+    "summary": "Structures caller-supplied warranty terms, coverage periods, exclusions, service conditions and entitlement references without deciding claim eligibility.",
+    "description": "Request-response specification for organising warranty and service entitlement information for road and electric mobility. Preserves source provenance and distinguishes recorded terms from issuer decisions.",
+    "domain": "road_electric_mobility",
+    "category": "warranty_records",
+    "tags": ["warranty", "service-entitlement", "coverage-terms", "claim-records", "road-mobility"]
+  },
+  "publisher": {"publisherId": "axis-ledger-lab", "name": "Axis Ledger Lab Ltd"},
+  "interfaces": {
+    "inputSchema": {"$ref": "schemas/input.schema.json"},
+    "outputSchema": {"$ref": "schemas/output.schema.json"},
+    "events": []
+  },
+  "execution": {
+    "mode": "request_response",
+    "timeoutSeconds": 10,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {"maxAttempts": 1, "backoffSeconds": 0},
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": ["internal", "confidential", "personal"],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Does not determine warranty validity, coverage, entitlement, or claim acceptance.",
+      "Does not authenticate issuer, policy documents, signatures, dates, or evidence.",
+      "Does not provide legal interpretation or technical safety assessment."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-Pending-Owner-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": ["No licence grant is made by this placeholder. Obtain written owner approval and confirm third-party rights before copying, modifying, distributing, or commercial use."]
+  },
+  "lifecycle": {"status": "draft", "createdAt": "2026-12-23T00:00:00Z", "updatedAt": "2026-12-23T00:00:00Z"}
+}
