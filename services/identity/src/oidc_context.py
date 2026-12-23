@@ -10,7 +10,8 @@ class OIDCConfig:
     audience: str
     allowed_algorithms: tuple[str, ...]
     clock_skew_seconds: int = 60
-    max_token_age_seconds: int = 3600\n    authorized_party: str | None = None
+    max_token_age_seconds: int = 3600
+    authorized_party: str | None = None
 
 @dataclass(frozen=True)
 class AuthenticatedPrincipal:
