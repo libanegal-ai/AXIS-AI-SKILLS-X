@@ -1,0 +1,56 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.battery.data-quality-evidence-assessment",
+    "name": "AXIS Battery Data Quality & Evidence Assessment",
+    "version": "0.1.0",
+    "summary": "Assesses completeness, consistency and provenance of normalised battery observations with traceable, non-safety findings.",
+    "description": "Deterministic read-only reference Skill. Caller-defined quality policies are optional; no universal battery thresholds or source authenticity claims are applied.",
+    "domain": "cross_domain",
+    "category": "battery-data-quality",
+    "tags": ["battery", "data-quality", "evidence", "provenance", "traceability", "read-only"]
+  },
+  "publisher": {"publisherId": "axis-ledger-lab", "name": "Axis Ledger Lab Ltd"},
+  "interfaces": {
+    "inputSchema": {"$ref": "schemas/input.schema.json"},
+    "outputSchema": {"$ref": "schemas/output.schema.json"},
+    "events": ["battery.data_quality_assessed", "battery.evidence_gap_detected"]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-reference",
+    "entrypoint": "src/quality.py:assess_quality",
+    "timeoutSeconds": 10,
+    "memoryMb": 64,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {"maxAttempts": 1, "backoffSeconds": 0},
+    "dependencies": []
+  },
+  "permissions": {"scopes": [], "dataClasses": ["internal"], "tenantIsolationRequired": true, "externalServices": []},
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Assesses only supplied structured observations and declared metadata.",
+      "Cannot authenticate sources, verify sensor calibration or prove measurement truth.",
+      "Freshness flags require explicit caller-supplied policy; no universal threshold is embedded.",
+      "Does not assess battery condition, safety, compliance or operating limits."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Pending-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Draft rights status only; no permission to distribute or commercially use is granted.",
+      "No third-party datasets, standards text, protocol definitions, code or external content are included."
+    ]
+  },
+  "lifecycle": {"status": "draft", "createdAt": "2026-12-23T00:00:00Z", "updatedAt": "2026-12-23T00:00:00Z"},
+  "verification": {"securityReviewStatus": "not_reviewed"},
+  "metadata": {"packageStandard": "AXIS-USPT-001", "executionStandard": "AXIS-USS-001", "releaseGate": "not-approved-for-production"}
+}
