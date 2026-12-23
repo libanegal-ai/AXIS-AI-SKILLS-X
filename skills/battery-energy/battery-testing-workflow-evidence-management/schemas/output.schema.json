@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "status",
+    "test_plan_ref",
+    "asset_ref",
+    "workflow_state",
+    "test_summaries",
+    "flags",
+    "human_review_required",
+    "verification_state",
+    "laboratory_accreditation_verified",
+    "product_release_authorised"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "structured",
+        "review_required",
+        "insufficient_evidence"
+      ]
+    },
+    "test_plan_ref": {
+      "type": "string"
+    },
+    "asset_ref": {
+      "type": "string"
+    },
+    "workflow_state": {
+      "type": "string"
+    },
+    "test_summaries": {
+      "type": "array"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "verification_state": {
+      "const": "not_verified"
+    },
+    "laboratory_accreditation_verified": {
+      "const": false
+    },
+    "product_release_authorised": {
+      "const": false
+    }
+  },
+  "additionalProperties": false
+}
