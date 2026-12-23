@@ -1,0 +1,28 @@
+name: Battery second-life recycling conformance
+on:
+  push:
+    paths:
+      - 'skills/battery-energy/battery-second-life-recycling-pathway-assessment/**'
+      - '.github/workflows/battery-second-life-recycling-conformance.yml'
+  pull_request:
+    paths:
+      - 'skills/battery-energy/battery-second-life-recycling-pathway-assessment/**'
+      - '.github/workflows/battery-second-life-recycling-conformance.yml'
+  workflow_dispatch:
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSON
+        run: |
+          python -m json.tool skills/battery-energy/battery-second-life-recycling-pathway-assessment/manifest.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-second-life-recycling-pathway-assessment/schemas/input.schema.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-second-life-recycling-pathway-assessment/schemas/output.schema.json >/dev/null
+          python -m json.tool skills/battery-energy/battery-second-life-recycling-pathway-assessment/examples/synthetic-example.json >/dev/null
+      - name: Run unit tests
+        working-directory: skills/battery-energy/battery-second-life-recycling-pathway-assessment
+        run: python -m unittest discover -s tests -v
