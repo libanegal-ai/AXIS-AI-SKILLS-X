@@ -131,6 +131,18 @@ class BatteryQualityTests(unittest.TestCase):
         self.assertIn("QUALITY_CODE_GAP", codes)
         self.assertIn("COMPLETENESS_BELOW_POLICY", codes)
 
+    def test_utc_timestamp_must_match_original_instant(self):
+        data = sample()
+        data["observations"][0]["observed_at_utc"] = "2026-12-23T02:10:00Z"
+        result = assess_quality(data)
+        self.assertIn("TIMESTAMP_NORMALISATION_MISMATCH", [x["code"] for x in result["findings"]])
+
+    def test_source_capture_after_assessment_is_flagged(self):
+        data = sample()
+        data["source"]["captured_at"] = "2026-12-23T02:00:00Z"
+        result = assess_quality(data)
+        self.assertIn("SOURCE_CAPTURE_AFTER_ASSESSMENT", [x["code"] for x in result["findings"]])
+
     def test_missing_observation_reference_rejected(self):
         data = sample()
         del data["observations"][0]["source_reference"]
