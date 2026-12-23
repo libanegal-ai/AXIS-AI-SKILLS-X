@@ -1,0 +1,58 @@
+schema_version: "1.0"
+skill_id: "axis.foundational.human-approval-escalation"
+skill_version: "0.1.0"
+status: "defined_not_yet_executed"
+fixture_policy: "Synthetic actors, roles and evidence references only."
+cases:
+  - id: FND008-T001
+    type: positive
+    requirement: distinct requester and approver with exact required role
+    expected: approved status
+  - id: FND008-T002
+    type: separation_of_duties
+    requirement: requester attempts self-approval
+    expected: blocked; human review required
+  - id: FND008-T003
+    type: authorisation
+    requirement: approver role differs from required role
+    expected: blocked; no approval
+  - id: FND008-T004
+    type: missing_identity
+    requirement: approver identity absent
+    expected: blocked
+  - id: FND008-T005
+    type: rejection
+    requirement: authorised reviewer rejects
+    expected: rejected status
+  - id: FND008-T006
+    type: pending
+    requirement: no decision supplied
+    expected: pending status
+  - id: FND008-T007
+    type: escalation
+    requirement: caller requests escalation
+    expected: escalated; no approval granted
+  - id: FND008-T008
+    type: uniqueness
+    requirement: duplicate approval IDs
+    expected: ValueError
+  - id: FND008-T009
+    type: validation
+    requirement: unsupported decision
+    expected: ValueError
+  - id: FND008-T010
+    type: provenance
+    requirement: evidence references supplied
+    expected: references preserved verbatim
+  - id: FND008-T011
+    type: determinism
+    requirement: identical input repeated
+    expected: identical output
+  - id: FND008-T012
+    type: bounds
+    requirement: more than 100 requests
+    expected: ValueError
+  - id: FND008-T013
+    type: audit
+    requirement: event output records decision source
+    expected: caller_supplied source marker
