@@ -38,10 +38,7 @@ jobs:
             docker pull python:3.12-slim
             BASE_IMAGE="$(docker image inspect --format '{{index .RepoDigests 0}}' python:3.12-slim)"
           fi
-          echo "$BASE_IMAGE" | grep -Eq '^[^[:space:]@]+@sha256:[a-f0-9]{64}
-      - name: Execute unprivileged network-isolated smoke test
-        run: python3 services/secure_sandbox/runner/tests/docker_smoke.py
-
+          echo "$BASE_IMAGE" | grep -Eq '^[^[:space:]@]+@sha256:[a-f0-9]{64}$'
           echo "image=$BASE_IMAGE" >> "$GITHUB_OUTPUT"
           echo "Resolved immutable base: $BASE_IMAGE"
       - name: Build runner image from immutable base
