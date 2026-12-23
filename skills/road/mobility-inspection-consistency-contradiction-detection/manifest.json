@@ -1,0 +1,88 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.mobility.inspection-consistency-contradiction-detection",
+    "name": "AXIS Mobility Inspection Consistency & Contradiction Detection",
+    "version": "0.1.0",
+    "summary": "Identifies apparent consistency, contradictions, temporal mismatches, missing context and non-comparable fields in supplied road-mobility inspection records without deciding which source is true.",
+    "description": "Read-only, human-reviewed document analysis for comparing explicitly supplied inspection findings and maintenance-history statements. It preserves source wording and provenance and does not diagnose, assess safety or determine compliance.",
+    "domain": "road_electric_mobility",
+    "category": "inspection-document-analysis",
+    "tags": [
+      "inspection",
+      "consistency",
+      "contradiction-detection",
+      "provenance",
+      "human-review",
+      "read-only"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "axis.mobility.inspection-consistency-contradiction-detection.input.v1",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "axis.mobility.inspection-consistency-contradiction-detection.output.v1",
+      "type": "object"
+    },
+    "events": [
+      "analysis.completed",
+      "human_review.required"
+    ]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "proposed-reference-behaviour",
+    "timeoutSeconds": 30,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [],
+    "dataClasses": [
+      "internal",
+      "confidential"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Cannot determine which conflicting source is correct.",
+      "Cannot authenticate evidence or verify provenance.",
+      "Cannot assess safety, roadworthiness, severity, diagnosis or regulatory compliance.",
+      "Comparability depends on explicit and sufficiently complete metadata.",
+      "Version 0.1.0 is limited to road and electric-mobility inspection records."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Pending-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": false,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Placeholder rights notice only. No licence or permission to use, reproduce, modify, distribute, sublicense or commercially exploit this package is granted by this manifest.",
+      "A rights holder must approve and document the applicable licence before external or commercial use."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-23T00:00:00Z"
+  }
+}
