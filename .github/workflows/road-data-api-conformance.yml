@@ -1,0 +1,24 @@
+name: AXIS Road Data API Orchestrator Conformance
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/road_data_api/**"
+      - ".github/workflows/road-data-api-conformance.yml"
+  pull_request:
+    paths:
+      - "services/road_data_api/**"
+      - ".github/workflows/road-data-api-conformance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  road-data-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s services/road_data_api/tests -v
