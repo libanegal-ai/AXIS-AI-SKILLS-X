@@ -18,18 +18,19 @@ class CommerceTests(unittest.TestCase):
   self.listings={};self.usages={};self.audit=[];self.bundles=[]
   self.m=MarketplaceCommerce(registry_lookup=lambda s,v:self.skill,
    publisher_authorized=lambda a,p,scope:a=="owner" and p=="publisher-a",
-   listing_insert=self.insert_listing,
+   commit_listing_bundle=self.commit_listing_bundle,
    listing_get=lambda x:self.listings.get(x),
-   listing_update=self.listings_update,
+   commit_listing_status=self.commit_listing_status,
    entitlement_check=lambda t,a,s,v:True,
    usage_get=lambda t,e:self.usages.get((t,e)),
    commit_usage_bundle=self.commit_bundle,audit=lambda e:self.audit.append(e) or True,
    publisher_share_bps=8000)
- def insert_listing(self,x):
+ def commit_listing_bundle(self,x,event):
   if x.listing_id in self.listings:return False
-  self.listings[x.listing_id]=x
-  return True
- def listings_update(self,x):self.listings[x.listing_id]=x;return True
+  self.listings[x.listing_id]=x;self.audit.append(event);return True
+ def commit_listing_status(self,x,event):
+  if x.listing_id not in self.listings:return False
+  self.listings[x.listing_id]=x;self.audit.append(event);return True
  def commit_bundle(self,c,a,e):
   k=(c.tenant_id,c.event_id)
   if k in self.usages:return False
@@ -78,7 +79,7 @@ class CommerceTests(unittest.TestCase):
   self.listing();self.m.set_listing_status(listing_id="list-001",actor_id="owner",target="withdrawn",reason="publisher request")
   with self.assertRaises(PolicyDenied):self.m.set_listing_status(listing_id="list-001",actor_id="owner",target="active",reason="restore")
  def test_audit_failure_blocks_listing(self):
-  self.m.audit=lambda e:False
+  self.m.commit_listing_bundle=lambda *a:False
   with self.assertRaises(PolicyDenied):self.listing()
  def test_invalid_fee_allocation(self):
   with self.assertRaises(PolicyDenied):allocate_revenue(gross_minor=100,tax_minor=80,processor_fee_minor=30,publisher_share_bps=8000,currency="USD")
