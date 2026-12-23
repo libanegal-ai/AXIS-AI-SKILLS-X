@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid":"SignWithActiveAxisExecutionKey","Effect":"Allow","Action":["kms:Sign"],
+     "Resource":"arn:aws:kms:REGION:ACCOUNT_ID:key/ACTIVE_KEY_ID",
+     "Condition":{"StringEquals":{"kms:SigningAlgorithm":"ECDSA_SHA_256"}}},
+    {"Sid":"VerifyWithActiveAndRetainedAxisExecutionKeys","Effect":"Allow","Action":["kms:Verify"],
+     "Resource":["arn:aws:kms:REGION:ACCOUNT_ID:key/ACTIVE_KEY_ID","arn:aws:kms:REGION:ACCOUNT_ID:key/RETAINED_KEY_ID"],
+     "Condition":{"StringEquals":{"kms:SigningAlgorithm":"ECDSA_SHA_256"}}}
+  ]
+}
