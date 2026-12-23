@@ -1,30 +1,28 @@
 name: AXIS Skills Registry Conformance
-
 on:
   push:
+    branches: [main]
     paths:
-      - "services/registry/**"
-      - "standards/skill-manifest/**"
+      - "services/skills_registry/**"
+      - "standards/skill-manifest/skill-manifest.schema.json"
       - ".github/workflows/skills-registry-conformance.yml"
   pull_request:
     paths:
-      - "services/registry/**"
-      - "standards/skill-manifest/**"
+      - "services/skills_registry/**"
+      - "standards/skill-manifest/skill-manifest.schema.json"
+      - ".github/workflows/skills-registry-conformance.yml"
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  registry-tests:
+  skills-registry:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - name: Test AXIS Skills Registry
-        working-directory: services/registry
-        env:
-          PYTHONPATH: ../secure-runtime/src:src
-        run: python -m unittest discover -s tests -p "test_*.py" -v
+          python-version: "3.12"
+      - name: Validate canonical manifest schema JSON
+        run: python -c "import json; json.load(open('standards/skill-manifest/skill-manifest.schema.json', encoding='utf-8'))"
+      - name: Run Skills Registry unit tests
+        run: PYTHONPATH=services/secure-runtime/src:services/identity/src:services/skills_registry/src python -m unittest discover -s services/skills_registry/tests -v
