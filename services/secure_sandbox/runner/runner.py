@@ -13,7 +13,7 @@ RUNTIME="python3-stdlib-v1"
 class RunnerError(Exception): pass
 
 def safe_name(name: str) -> bool:
-    if not name or "\\" in name or name.startswith("/") or re.match(r"^[A-Za-z]:",name):
+    if not name or "\\" in name or any(ord(ch)<32 for ch in name) or name.startswith("/") or re.match(r"^[A-Za-z]:",name):
         return False
     candidate=name[:-1] if name.endswith("/") else name
     if not candidate: return False
@@ -36,6 +36,9 @@ def extract_package(package: pathlib.Path, target: pathlib.Path, expected_skill_
             if info.flag_bits & 1: raise RunnerError("encrypted package entries are prohibited")
             mode=(info.external_attr>>16)&0xffff
             if stat.S_ISLNK(mode): raise RunnerError("symbolic links are prohibited")
+            file_type=stat.S_IFMT(mode)
+            if file_type not in (0,stat.S_IFREG,stat.S_IFDIR):
+                raise RunnerError("non-regular package entries are prohibited")
             if info.is_dir(): continue
             total+=info.file_size
             if total>MAX_UNPACKED: raise RunnerError("unpacked package exceeds limit")
