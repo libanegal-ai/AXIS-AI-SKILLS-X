@@ -1,0 +1,24 @@
+{
+  "skill_id": "AX-BAT-16",
+  "name": "Battery Compliance, Carbon & Sustainability Evidence",
+  "version": "0.1.0",
+  "status": "draft",
+  "domain": "battery-energy",
+  "entrypoint": "src/compliance.py",
+  "commercialUseAllowed": false,
+  "execution": {
+    "mode": "local-reference",
+    "readOnly": true,
+    "network": false,
+    "persistence": false,
+    "deviceControl": false
+  },
+  "coverage": [
+    "UK-GB",
+    "UK-NI",
+    "EU",
+    "INTERNATIONAL-REFERENCE"
+  ],
+  "legal_register_required": true,
+  "rights_status": "No commercial licence grant; documented permissions required"
+}
