@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS axis_external_identities (
  last_authenticated_at TIMESTAMPTZ,
  UNIQUE (issuer, subject)
 );
-CREATE INDEX IF NOT EXISTS axis_external_identities_account_idx ON axis_external_identities(account_id);
+CREATE INDEX IF NOT EXISTS axis_external_identities_account_idx ON axis_external_identities(account_id);\nREVOKE ALL ON axis_external_identities FROM PUBLIC;
 
 -- Account and organisation reads are limited to self or the selected active tenant.
 ALTER TABLE axis_accounts ENABLE ROW LEVEL SECURITY;
