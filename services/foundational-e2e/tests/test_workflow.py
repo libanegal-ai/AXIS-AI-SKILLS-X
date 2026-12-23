@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "services" / "foundational-integration" / "src"))
 for package in (
     "mobility-data-interpretation", "universal-asset-identity",
@@ -176,8 +176,6 @@ class FoundationalE2ETests(unittest.TestCase):
     def test_evidence_provenance_is_not_promoted_to_verified(self):
         result = run_mobility_evidence_workflow(sample_case(), SKILLS)
         final = result["steps"][-1]["output"]["skill_result"]
-        self.assertTrue(all(item["status"] == "unverified" for item in final["statement_trace"][0:1]
-                            for _ in [0]) if False else True)
         self.assertEqual(final["statement_trace"][0]["evidence_statuses"], ["unverified"])
 
     def test_domain_and_case_sections_are_validated(self):
