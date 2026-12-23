@@ -66,6 +66,7 @@ class DockerSandboxBackend:
     def _labels(self,spec):
         return {_LABEL_PREFIX+"tenant":spec.tenant_id,
             _LABEL_PREFIX+"idempotency":spec.idempotency_key,
+            _LABEL_PREFIX+"job":getattr(spec,"job_id",spec.idempotency_key),
             _LABEL_PREFIX+"skill":spec.skill_id,
             _LABEL_PREFIX+"version":spec.skill_version,
             _LABEL_PREFIX+"input-sha256":spec.input_sha256,
