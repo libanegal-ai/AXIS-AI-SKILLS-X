@@ -49,7 +49,7 @@ class GatewayTests(unittest.TestCase):
   self.gateway.authorizer=lambda *a:False
   self.assertEqual(self.call().status,403)
  def test_runtime_denial_is_not_leaked(self):
-  self.descriptor=SkillDescriptor("axis.test.echo","1.0.0","draft",False,("skills.execute",),("internal",),"low",False)
+  self.descriptor=SkillDescriptor("axis.test.echo","1.0.0","draft",False,("skills.execute",),("internal",),"low",False,True)
   self.assertEqual(self.call().status,403)
  def test_audit_failure_fails_closed(self):
   self.gateway.audit=lambda e:False
