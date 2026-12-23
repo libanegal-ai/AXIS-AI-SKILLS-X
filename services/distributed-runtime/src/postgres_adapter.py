@@ -63,13 +63,14 @@ class PostgresQueueAdapter(PostgresTenantAdapter):
   with self.transaction() as (_,cur):
    cur.execute("""UPDATE axis_execution_jobs SET status='leased',lease_owner=%s,
     lease_expires_at=now()+(%s * interval '1 second'),updated_at=now()
-    WHERE tenant_id=%s AND message_id=%s AND status IN ('queued','retry_wait')
-      AND available_at<=now() RETURNING id,attempt""",
+    WHERE tenant_id=%s AND message_id=%s AND
+      ((status IN ('queued','retry_wait') AND available_at<=now())
+       OR (status='leased' AND lease_expires_at<=now())) RETURNING id,attempt""",
     (self.worker_id,visibility_timeout_seconds,self.tenant_id,message_id))
    row=cur.fetchone()
    if row:
     cur.execute("""INSERT INTO axis_execution_attempts(tenant_id,job_id,attempt,worker_id,outcome,started_at)
-     VALUES (%s,%s,%s,%s,'started',now())""",(self.tenant_id,row[0],row[1],self.worker_id))
+     VALUES (%s,%s,%s,%s,'started',now()) ON CONFLICT (tenant_id,job_id,attempt,outcome) DO NOTHING""",(self.tenant_id,row[0],row[1],self.worker_id))
     return "leased"
    cur.execute("SELECT status FROM axis_execution_jobs WHERE tenant_id=%s AND message_id=%s",(self.tenant_id,message_id))
    existing=cur.fetchone()
