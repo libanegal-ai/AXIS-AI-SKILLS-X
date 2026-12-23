@@ -28,6 +28,8 @@ class Cursor:
             self.row = (args[2], args[4], "2026-12-23T00:00:00Z")
         elif sql.lstrip().startswith("INSERT INTO axis_road_components"):
             self.row = (args[2], args[6], "2026-12-23T00:00:00Z")
+        elif "SELECT asset_ref, asset_type, identity_record, record_sha256, created_at" in sql:
+            self.row = ("vehicle-001", "passenger_vehicle", {"manufacturer": "Example"}, "a" * 64, "2026-12-23T00:00:00Z")
         else:
             self.row = (1,)
     def fetchone(self):
@@ -83,6 +85,9 @@ class RoadIdentityTests(unittest.TestCase):
     def test_read_uses_principal_tenant(self):
         self.service.get_asset(principal=self.principal, now=1766448000, asset_ref="vehicle-001")
         self.assertEqual(self.conn.calls[0][1], (TENANT, "vehicle-001"))
+        out = self.service.get_asset(principal=self.principal, now=1766448000, asset_ref="vehicle-001")
+        self.assertEqual(out["asset_type"], "passenger_vehicle")
+        self.assertEqual(out["identity_state"], "SUPPLIED_UNVERIFIED")
 
     def test_configuration_snapshot_is_append_only_and_audited(self):
         self.service.add_configuration_snapshot(
