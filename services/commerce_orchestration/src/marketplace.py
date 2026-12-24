@@ -22,8 +22,7 @@ class MarketplaceFinanceBridge:
   gross=charge.gross_minor;tax=allocation.tax_minor;fee=allocation.processor_fee_minor
   lines=[JournalLine("customer_receivable","debit",gross,charge.currency,"marketplace usage charge")]
   if fee:
-   lines.extend((JournalLine("processor_fee_expense","debit",fee,charge.currency,"estimated provider fee"),
-                 JournalLine("processor_fee_payable","credit",fee,charge.currency,"provider fee payable")))
+   lines.append(JournalLine("processor_fee_payable","credit",fee,charge.currency,"provider fee payable"))
   if tax:lines.append(JournalLine("tax_payable","credit",tax,charge.currency,"tax withheld"))
   if allocation.publisher_minor:lines.append(JournalLine("publisher_payable","credit",allocation.publisher_minor,charge.currency,"publisher share"))
   if allocation.platform_minor:lines.append(JournalLine("platform_revenue","credit",allocation.platform_minor,charge.currency,"platform share"))
