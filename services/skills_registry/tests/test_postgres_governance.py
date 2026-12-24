@@ -72,6 +72,7 @@ class GovernanceTests(unittest.TestCase):
         self.store = PostgresSkillsGovernanceStore(
             transaction_for_identity=self.tx.transaction,
             policy_transaction_for_identity=self.tx.transaction,
+            recovery_transaction_for_identity=self.tx.transaction,
         )
 
     def test_persist_policy_decision_returns_immutable_reference(self):
@@ -202,6 +203,7 @@ class GovernanceTests(unittest.TestCase):
         store = PostgresSkillsGovernanceStore(
             transaction_for_identity=fail_once,
             policy_transaction_for_identity=fail_once,
+            recovery_transaction_for_identity=fail_once,
         )
         kwargs = dict(
             tenant_id=TENANT, actor_id=ACTOR, skill_id="axis.demo.skill",
