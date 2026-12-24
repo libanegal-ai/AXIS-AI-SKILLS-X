@@ -212,15 +212,15 @@ DECLARE v_status text;
 BEGIN
  SELECT recovery_status INTO v_status
  FROM axis_skill_recovery_claim(
-   (SELECT reservation_id FROM axis_skill_quota_reservations
-     WHERE idempotency_key='recovery-success-0001'),
+   :'recovery_reservation_id'::uuid,
    '66666666-6666-4666-8666-666666666666'::uuid,60);
  IF v_status<>'busy' THEN RAISE EXCEPTION 'active recovery lease was not fenced'; END IF;
 END $$;
 SELECT axis_skill_recovery_finalize(:'recovery_reservation_id'::uuid,
   '55555555-5555-4555-8555-555555555555'::uuid,'succeeded',80,
   repeat('e',64),'runtime-op-001',NULL);
-DO $$
+RESET ROLE;
+DO $
 DECLARE v_recovery text; v_reservation text; v_reserved bigint; v_spent bigint;
 BEGIN
  SELECT status INTO v_recovery FROM axis_skill_execution_recovery
@@ -257,7 +257,8 @@ SELECT recovery_id AS recovery_unknown_lease_id
 SELECT axis_skill_recovery_finalize(:'recovery_unknown_reservation_id'::uuid,
   '55555555-5555-4555-8555-555555555555'::uuid,'unknown',0,
   NULL,NULL,'runtime_lookup_timeout');
-DO $$
+RESET ROLE;
+DO $
 DECLARE v_recovery text; v_reservation text; v_reserved bigint;
 BEGIN
  SELECT status INTO v_recovery FROM axis_skill_execution_recovery
