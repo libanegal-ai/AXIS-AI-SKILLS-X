@@ -150,3 +150,11 @@ The repository tree contains a `LICENSE` file in each of the 16 Battery & Energy
 - Complete staging acceptance, backup/restore and disaster-recovery rehearsal, monitoring, alerting and rollback validation.
 
 **Release decision remains unchanged:** no Battery & Energy Skill is production-approved on the basis of the evidence in this addendum. Automated CI success and SBOM artifact generation are necessary evidence inputs, not production release approval.
+
+## 13. Live PostgreSQL tenant-isolation CI gate added
+
+A dedicated workflow was added at `.github/workflows/axis-battery-live-tenant-isolation.yml`. It provisions an ephemeral PostgreSQL 16 service in GitHub Actions and executes `services/infrastructure-persistence/tests/integration/live_signed_two_tenant_rls.sql` with `ON_ERROR_STOP`. The test script exercises signed tenant contexts, tenant A/B row visibility, cross-tenant write rejection, invalid-signature fail-closed behaviour, FORCE ROW LEVEL SECURITY and application-role RLS bypass restrictions.
+
+Workflow run [51629792938](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629792938) was created by commit `755384f9bca4a91179093c48bd13708dbea7123b`. At the time of this audit update, GitHub reported the run as queued; no pass/fail result is claimed. Inspect the run and remediate any SQL or migration failures before relying on this gate.
+
+This is an isolated CI database test, not a production database deployment, independent penetration test, full identity-platform RLS certification, or concurrent connection-pool isolation assessment.
