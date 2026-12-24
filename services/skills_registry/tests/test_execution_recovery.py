@@ -15,6 +15,9 @@ class FakeStore:
         self.claims = []
         self.finalizations = []
 
+    def recovery_pending(self, **kwargs):
+        return [{"reservation_id": RESERVATION, "idempotency_key": KEY}]
+
     def recovery_claim(self, **kwargs):
         self.claims.append(kwargs)
         return {"status": self.claim_status, "recovery_id": "recovery-1", "attempts": 1}
@@ -60,6 +63,14 @@ class ExecutionRecoveryTests(unittest.TestCase):
             tenant_id=TENANT, actor_id=ACTOR,
             reservation_id=RESERVATION, idempotency_key=KEY,
         )
+
+    def test_batch_worker_discovers_and_reconciles_pending_cases(self):
+        store, runtime = FakeStore(), FakeRuntime(receipt())
+        results = self.coordinator(store, runtime).recover_pending(
+            tenant_id=TENANT, actor_id=ACTOR, limit=5)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["status"], "settled")
+        self.assertEqual(len(runtime.calls), 1)
 
     def test_verified_success_is_reconciled_without_dispatch(self):
         store, runtime = FakeStore(), FakeRuntime(receipt())
