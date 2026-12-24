@@ -44,7 +44,11 @@ class FakeCursor:
     def fetchone(self):
         return self.row
     def fetchall(self):
-        return [(RESERVATION, "recovery-key-0001", "recovery-1", "runtime_timeout", 3, "unknown", None, None, "2026-12-24T00:00:00+00:00", "2026-12-24T00:01:00+00:00")]
+        if "SELECT recovery_id::text,reservation_id::text" in self.sql:
+            return [(RECOVERY, RESERVATION, "recovery-key-0001", "runtime_timeout",
+                     3, "unknown", None, None, "2026-12-24T00:00:00+00:00",
+                     "2026-12-24T00:01:00+00:00")]
+        return [(RESERVATION, "recovery-key-0001")]
     def close(self):
         pass
 
