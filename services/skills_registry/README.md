@@ -33,3 +33,20 @@ The quota SECURITY DEFINER functions are owned by a separately provisioned `axis
 
 - `src/postgres_governance.py`: host-injected DB-API adapters for durable GCTI decision records, atomic quota reservation/settlement and idempotent append-only evidence. It requires trusted tenant+actor transaction factories; it does not open connections or load secrets.
 - `tests/test_postgres_governance.py`: adapter contract and policy-binding unit tests.
+
+## Concurrent PostgreSQL quota stress test
+
+`tests/integration/run_live_quota_stress.sh` provisions an isolated PostgreSQL 16
+CI database using migrations 004 and 005, then launches concurrent independent
+psql sessions for two tenant/actor pairs. Each tenant receives 16 simultaneous
+unique 100-minor-unit reservations against a 500-minor-unit budget; the expected
+result is exactly five reservations and eleven quota denials per tenant. Eight
+simultaneous calls with one identical idempotency key must produce one new
+reservation and seven replays. Final tenant-scoped ledger checks require exactly
+500 reserved, zero spent and six reservation rows for tenant A (five unique
+reservations plus the shared idempotent request), and 500/zero/six for tenant B.
+
+The test uses a CI-only GUC tenant/actor shim and test policy rows. It is a
+concurrency regression test, not production signed-context/KMS certification,
+a high-volume load benchmark, or a guarantee of performance under production
+traffic. Production signed-context isolation is tested separately.
