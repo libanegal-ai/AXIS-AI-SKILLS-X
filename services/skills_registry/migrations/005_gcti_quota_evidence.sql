@@ -116,8 +116,203 @@ DECLARE
 BEGIN
   IF v_tenant IS NULL OR v_actor IS NULL THEN RAISE EXCEPTION 'trusted tenant and actor context required'; END IF;
   IF p_skill_id IS NULL OR p_skill_version IS NULL OR p_idempotency_key IS NULL
-     OR length(p_idempotency_key) < 8 OR p_estimated_cost_minor < 0
-     OR p_input_sha256 !~ '^[a-f0-9]{64}$' OR p_currency !~ '^[A-Z]{3}$' THEN
+     OR length(p_idempotency_key) < 8 OR p_estimated_cost_minor IS NULL OR p_estimated_cost_minor < 0
+     OR p_input_sha256 IS NULL OR p_input_sha256 !~ '^[a-f0-9]{64}
+    RAISE EXCEPTION 'invalid quota reservation input';
+  END IF;
+
+  SELECT * INTO v_budget FROM axis_skill_quota_budgets
+   WHERE tenant_id=v_tenant AND actor_id=v_actor AND currency=p_currency
+   FOR UPDATE;
+  IF NOT FOUND THEN RETURN QUERY SELECT NULL::uuid, 'quota_unconfigured'::text; RETURN; END IF;
+
+  SELECT * INTO v_existing FROM axis_skill_quota_reservations
+   WHERE tenant_id=v_tenant AND actor_id=v_actor AND idempotency_key=p_idempotency_key;
+  IF FOUND THEN
+    IF v_existing.skill_id=p_skill_id AND v_existing.skill_version=p_skill_version
+       AND v_existing.input_sha256=p_input_sha256
+       AND v_existing.estimated_cost_minor=p_estimated_cost_minor
+       AND v_existing.currency=p_currency THEN
+      RETURN QUERY SELECT v_existing.reservation_id, ('replay:' || v_existing.status)::text;
+    ELSE
+      RETURN QUERY SELECT NULL::uuid, 'idempotency_conflict'::text;
+    END IF;
+    RETURN;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM axis_gcti_policy_decisions d
+      WHERE d.decision_id=p_policy_decision_id AND d.tenant_id=v_tenant
+        AND d.actor_id=v_actor AND d.skill_id=p_skill_id
+        AND d.skill_version=p_skill_version AND d.input_sha256=p_input_sha256
+        AND d.decision='allow') THEN
+    RAISE EXCEPTION 'matching GCTI allow decision is required';
+  END IF;
+
+  IF v_budget.reserved_minor + v_budget.spent_minor + p_estimated_cost_minor > v_budget.quota_limit_minor THEN
+    RETURN QUERY SELECT NULL::uuid, 'quota_exceeded'::text; RETURN;
+  END IF;
+
+  UPDATE axis_skill_quota_budgets
+    SET reserved_minor=reserved_minor+p_estimated_cost_minor, updated_at=now()
+    WHERE tenant_id=v_tenant AND actor_id=v_actor AND currency=p_currency;
+  INSERT INTO axis_skill_quota_reservations
+    (tenant_id,actor_id,skill_id,skill_version,idempotency_key,input_sha256,
+     estimated_cost_minor,currency,policy_decision_id)
+  VALUES
+    (v_tenant,v_actor,p_skill_id,p_skill_version,p_idempotency_key,p_input_sha256,
+     p_estimated_cost_minor,p_currency,p_policy_decision_id)
+  RETURNING axis_skill_quota_reservations.reservation_id INTO v_id;
+  RETURN QUERY SELECT v_id, 'reserved'::text;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION axis_skill_quota_settle(
+  p_reservation_id uuid, p_terminal_status varchar,
+  p_actual_cost_minor bigint
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $
+DECLARE
+  v_tenant uuid := axis_current_tenant_id();
+  v_actor uuid := axis_current_actor_id();
+  v_res axis_skill_quota_reservations%ROWTYPE;
+BEGIN
+  IF v_tenant IS NULL OR v_actor IS NULL THEN RAISE EXCEPTION 'trusted tenant and actor context required'; END IF;
+  IF p_terminal_status IS NULL OR p_terminal_status NOT IN ('settled','cancelled','failed')
+     OR p_actual_cost_minor IS NULL OR p_actual_cost_minor < 0 OR p_reservation_id IS NULL THEN
+    RAISE EXCEPTION 'invalid settlement input';
+  END IF;
+  -- Lock budget before reservation in the same order as reserve(), preventing
+  -- a budget/reservation lock inversion under concurrent settlement and retry.
+  SELECT * INTO v_res FROM axis_skill_quota_reservations
+   WHERE tenant_id=v_tenant AND actor_id=v_actor AND reservation_id=p_reservation_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'quota reservation not found'; END IF;
+  PERFORM 1 FROM axis_skill_quota_budgets
+   WHERE tenant_id=v_tenant AND actor_id=v_actor AND currency=v_res.currency
+   FOR UPDATE;
+  SELECT * INTO v_res FROM axis_skill_quota_reservations
+   WHERE tenant_id=v_tenant AND actor_id=v_actor AND reservation_id=p_reservation_id
+   FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'quota reservation not found'; END IF;
+  IF v_res.status <> 'reserved' THEN
+    IF v_res.status=p_terminal_status AND v_res.actual_cost_minor=p_actual_cost_minor THEN
+      RETURN 'idempotent_replay';
+    END IF;
+    RAISE EXCEPTION 'reservation already settled with different outcome';
+  END IF;
+  IF p_terminal_status='cancelled' AND p_actual_cost_minor<>0 THEN
+    RAISE EXCEPTION 'cancelled reservation must have zero actual cost';
+  END IF;
+  IF p_actual_cost_minor > v_res.estimated_cost_minor THEN
+    RAISE EXCEPTION 'actual cost exceeds reserved estimate; reconciliation required';
+  END IF;
+  UPDATE axis_skill_quota_budgets
+    SET reserved_minor=reserved_minor-v_res.estimated_cost_minor,
+        spent_minor=spent_minor+p_actual_cost_minor, updated_at=now()
+    WHERE tenant_id=v_tenant AND actor_id=v_actor AND currency=v_res.currency;
+  UPDATE axis_skill_quota_reservations
+    SET status=p_terminal_status, actual_cost_minor=p_actual_cost_minor, settled_at=now()
+    WHERE reservation_id=p_reservation_id AND tenant_id=v_tenant AND actor_id=v_actor;
+  RETURN 'settled';
+END;
+$$;
+
+REVOKE ALL ON axis_skill_quota_budgets, axis_gcti_policy_decisions,
+  axis_skill_quota_reservations, axis_skill_execution_evidence FROM PUBLIC;
+REVOKE ALL ON FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,char(64),bigint,char(3),uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION axis_skill_quota_settle(uuid,varchar,bigint) FROM PUBLIC;
+-- Grant exact table/function privileges to a dedicated non-owner runtime role
+-- after role design, KMS context provisioning and security review.
+
+COMMIT;
+
+     OR p_currency IS NULL OR p_currency !~ '^[A-Z]{3}
+    RAISE EXCEPTION 'invalid quota reservation input';
+  END IF;
+
+  SELECT * INTO v_budget FROM axis_skill_quota_budgets
+   WHERE tenant_id=v_tenant AND actor_id=v_actor AND currency=p_currency
+   FOR UPDATE;
+  IF NOT FOUND THEN RETURN QUERY SELECT NULL::uuid, 'quota_unconfigured'::text; RETURN; END IF;
+
+  SELECT * INTO v_existing FROM axis_skill_quota_reservations
+   WHERE tenant_id=v_tenant AND actor_id=v_actor AND idempotency_key=p_idempotency_key;
+  IF FOUND THEN
+    IF v_existing.skill_id=p_skill_id AND v_existing.skill_version=p_skill_version
+       AND v_existing.input_sha256=p_input_sha256
+       AND v_existing.estimated_cost_minor=p_estimated_cost_minor
+       AND v_existing.currency=p_currency THEN
+      RETURN QUERY SELECT v_existing.reservation_id, ('replay:' || v_existing.status)::text;
+    ELSE
+      RETURN QUERY SELECT NULL::uuid, 'idempotency_conflict'::text;
+    END IF;
+    RETURN;
+  END IF;
+
+  IF v_budget.reserved_minor + v_budget.spent_minor + p_estimated_cost_minor > v_budget.quota_limit_minor THEN
+    RETURN QUERY SELECT NULL::uuid, 'quota_exceeded'::text; RETURN;
+  END IF;
+
+  UPDATE axis_skill_quota_budgets
+    SET reserved_minor=reserved_minor+p_estimated_cost_minor, updated_at=now()
+    WHERE tenant_id=v_tenant AND actor_id=v_actor AND currency=p_currency;
+  INSERT INTO axis_skill_quota_reservations
+    (tenant_id,actor_id,skill_id,skill_version,idempotency_key,input_sha256,
+     estimated_cost_minor,currency,policy_decision_id)
+  VALUES
+    (v_tenant,v_actor,p_skill_id,p_skill_version,p_idempotency_key,p_input_sha256,
+     p_estimated_cost_minor,p_currency,p_policy_decision_id)
+  RETURNING axis_skill_quota_reservations.reservation_id INTO v_id;
+  RETURN QUERY SELECT v_id, 'reserved'::text;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION axis_skill_quota_settle(
+  p_reservation_id uuid, p_terminal_status varchar,
+  p_actual_cost_minor bigint
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $
+DECLARE
+  v_tenant uuid := axis_current_tenant_id();
+  v_actor uuid := axis_current_actor_id();
+  v_res axis_skill_quota_reservations%ROWTYPE;
+BEGIN
+  IF v_tenant IS NULL OR v_actor IS NULL THEN RAISE EXCEPTION 'trusted tenant and actor context required'; END IF;
+  IF p_terminal_status NOT IN ('settled','cancelled','failed')
+     OR p_actual_cost_minor < 0 THEN RAISE EXCEPTION 'invalid settlement input'; END IF;
+  SELECT * INTO v_res FROM axis_skill_quota_reservations
+   WHERE tenant_id=v_tenant AND actor_id=v_actor AND reservation_id=p_reservation_id
+   FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'quota reservation not found'; END IF;
+  IF v_res.status <> 'reserved' THEN
+    IF v_res.status=p_terminal_status AND v_res.actual_cost_minor=p_actual_cost_minor THEN
+      RETURN 'idempotent_replay';
+    END IF;
+    RAISE EXCEPTION 'reservation already settled with different outcome';
+  END IF;
+  IF p_terminal_status='cancelled' AND p_actual_cost_minor<>0 THEN
+    RAISE EXCEPTION 'cancelled reservation must have zero actual cost';
+  END IF;
+  IF p_actual_cost_minor > v_res.estimated_cost_minor THEN
+    RAISE EXCEPTION 'actual cost exceeds reserved estimate; reconciliation required';
+  END IF;
+  UPDATE axis_skill_quota_budgets
+    SET reserved_minor=reserved_minor-v_res.estimated_cost_minor,
+        spent_minor=spent_minor+p_actual_cost_minor, updated_at=now()
+    WHERE tenant_id=v_tenant AND actor_id=v_actor AND currency=v_res.currency;
+  UPDATE axis_skill_quota_reservations
+    SET status=p_terminal_status, actual_cost_minor=p_actual_cost_minor, settled_at=now()
+    WHERE reservation_id=p_reservation_id AND tenant_id=v_tenant AND actor_id=v_actor;
+  RETURN 'settled';
+END;
+$$;
+
+REVOKE ALL ON axis_skill_quota_budgets, axis_gcti_policy_decisions,
+  axis_skill_quota_reservations, axis_skill_execution_evidence FROM PUBLIC;
+REVOKE ALL ON FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,char(64),bigint,char(3),uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION axis_skill_quota_settle(uuid,varchar,bigint) FROM PUBLIC;
+-- Grant exact table/function privileges to a dedicated non-owner runtime role
+-- after role design, KMS context provisioning and security review.
+
+COMMIT;
+ OR p_policy_decision_id IS NULL THEN
     RAISE EXCEPTION 'invalid quota reservation input';
   END IF;
 
