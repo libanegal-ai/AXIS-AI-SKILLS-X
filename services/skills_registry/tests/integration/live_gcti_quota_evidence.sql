@@ -106,7 +106,7 @@ DECLARE v_id uuid; v_status text;
 BEGIN
  SELECT reservation_id,reservation_status INTO v_id,v_status
  FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','idem-live-000002',
-      repeat('c',64),800,'GBP',NULL);
+      repeat('a',64),800,'GBP',(SELECT decision_id FROM axis_gcti_policy_decisions WHERE input_sha256=repeat('a',64) LIMIT 1));
  IF v_id IS NOT NULL OR v_status<>'quota_exceeded' THEN
    RAISE EXCEPTION 'quota overrun not blocked';
  END IF;
