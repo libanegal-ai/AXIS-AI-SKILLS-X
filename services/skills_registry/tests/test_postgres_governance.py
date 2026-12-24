@@ -36,7 +36,7 @@ class FakeCursor:
         elif "axis_skill_recovery_claim" in sql:
             self.row = (RECOVERY, "leased", 1)
         elif "axis_skill_recovery_finalize" in sql:
-            self.row = ("settled",)
+            self.row = ("needs_review" if params[2] == "unknown" else "settled",)
         else:
             self.row = None
     def fetchone(self):
