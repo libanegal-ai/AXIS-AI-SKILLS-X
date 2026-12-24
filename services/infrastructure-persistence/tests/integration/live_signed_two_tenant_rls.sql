@@ -146,11 +146,11 @@ SELECT set_config('axis.context_signature',encode(hmac(convert_to(
  decode(repeat('5c',32),'hex'),'sha256'),'hex'),true);
 INSERT INTO axis_battery_assets(tenant_id,asset_ref,identity_record)
 VALUES ('11111111-1111-4111-8111-111111111111','battery-live-a','{"identity_state":"provisional"}'::jsonb);
-DO $ BEGIN
+DO $battery$ BEGIN
  IF (SELECT count(*) FROM axis_battery_assets WHERE asset_ref='battery-live-a')<>1 THEN
   RAISE EXCEPTION 'battery tenant A cannot read its own row';
  END IF;
-END $;
+END $battery$;
 COMMIT;
 
 BEGIN;
@@ -162,7 +162,7 @@ SELECT set_config('axis.context_key_id','axis-live-ci-v1',true);
 SELECT set_config('axis.context_signature',encode(hmac(convert_to(
  '22222222-2222-4222-8222-222222222222|bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb|battery-live-tenant-b|axis-live-ci-v1','UTF8'),
  decode(repeat('5c',32),'hex'),'sha256'),'hex'),true);
-DO $ BEGIN
+DO $battery$ BEGIN
  IF (SELECT count(*) FROM axis_battery_assets WHERE asset_ref='battery-live-a')<>0 THEN
   RAISE EXCEPTION 'battery tenant B read tenant A row';
  END IF;
@@ -172,17 +172,17 @@ DO $ BEGIN
   RAISE EXCEPTION 'battery cross-tenant insert unexpectedly succeeded';
  EXCEPTION WHEN insufficient_privilege THEN NULL;
  END;
-END $;
+END $battery$;
 INSERT INTO axis_battery_assets(tenant_id,asset_ref,identity_record)
 VALUES ('22222222-2222-4222-8222-222222222222','battery-live-b','{}'::jsonb);
 COMMIT;
 
-DO $ DECLARE t TEXT; BEGIN
+DO $battery$ DECLARE t TEXT; BEGIN
  FOREACH t IN ARRAY ARRAY['axis_battery_assets','axis_battery_evidence','axis_battery_skill_runs','axis_battery_audit_events','axis_battery_regulatory_obligations'] LOOP
   IF NOT (SELECT relforcerowsecurity FROM pg_class WHERE oid=to_regclass(t)) THEN
    RAISE EXCEPTION 'battery FORCE RLS missing on %',t;
   END IF;
  END LOOP;
-END $;
+END $battery$;
 
 \echo 'LIVE SIGNED-CONTEXT POSTGRESQL TWO-TENANT RLS AND CROSS-TENANT WRITE-ISOLATION TESTS PASSED'
