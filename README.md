@@ -316,3 +316,8 @@ A transport-neutral, read-only connector contract now defines tenant/source gran
 - [Live integration contract and deployment plan](docs/engineering/AXIS-LIVE-INFRASTRUCTURE-INTEGRATION-CONNECTOR-CONTRACT-v1.0.md)
 
 This is an offline reference gateway only. It contains no vendor-specific adapter, live network client, production key management, database implementation, write scope or actuator/control-plane interface. Test signatures are fixtures, not cryptographic proof.
+
+
+## Infrastructure Resilience API & Dashboard
+
+A read-only, tenant-scoped reference API and static dashboard are available under `services/infrastructure-resilience-api/` and `services/infrastructure-resilience-dashboard/`. The API requires an injected trusted principal resolver, tenant-bound graph store and `infrastructure:read` scope. The dashboard expects authenticated same-origin GET endpoints. Neither component is a production deployment or resilience certification.
