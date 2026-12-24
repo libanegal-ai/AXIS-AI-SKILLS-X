@@ -6,7 +6,7 @@
     "version": "0.1.0",
     "summary": "Provides tenant-scoped, evidence-linked public transport accessibility evidence from authorised records.",
     "description": "Domain-specific read-only intelligence for public-transport. It does not dispatch vehicles, control service operations or determine statutory compliance.",
-    "domain": "public-transport",
+    "domain": "public_transport",
     "category": "accessibility-intelligence",
     "tags": [
       "axis",
