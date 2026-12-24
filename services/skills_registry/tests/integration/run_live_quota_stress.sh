@@ -21,6 +21,24 @@ run_call() {
   fi
 }
 
+# Simultaneous duplicate idempotency requests: exactly one reservation, the rest replay.
+pids=()
+for n in $(seq -w 1 8); do
+  run_call "11111111-1111-4111-8111-111111111111" \
+    "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" \
+    "aaaaaaaa-0000-4000-8000-000000000001" \
+    "same-idempotency-key-001" "$tmp/replay-$n" &
+  pids+=("$!")
+done
+for pid_job in "${pids[@]}"; do wait "$pid_job"; done
+first="$(cat "$tmp"/replay-* | awk '$0=="reserved"{n++} END{print n+0}')"
+replays="$(cat "$tmp"/replay-* | awk '$0=="replay:reserved"{n++} END{print n+0}')"
+if [ "$first" -ne 1 ] || [ "$replays" -ne 7 ]; then
+  echo "expected 1 reservation/7 replays for duplicate idempotency; got $first/$replays"
+  exit 1
+fi
+
+
 # Both tenants issue 16 unique reservations concurrently in the same burst.
 pids=()
 for tenant in a b; do
@@ -49,23 +67,6 @@ for tenant in a b; do
     exit 1
   fi
 done
-
-# Simultaneous duplicate idempotency requests: exactly one reservation, the rest replay.
-pids=()
-for n in $(seq -w 1 8); do
-  run_call "11111111-1111-4111-8111-111111111111" \
-    "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" \
-    "aaaaaaaa-0000-4000-8000-000000000001" \
-    "same-idempotency-key-001" "$tmp/replay-$n" &
-  pids+=("$!")
-done
-for pid_job in "${pids[@]}"; do wait "$pid_job"; done
-first="$(cat "$tmp"/replay-* | awk '$0=="reserved"{n++} END{print n+0}')"
-replays="$(cat "$tmp"/replay-* | awk '$0=="replay:reserved"{n++} END{print n+0}')"
-if [ "$first" -ne 1 ] || [ "$replays" -ne 7 ]; then
-  echo "expected 1 reservation/7 replays for duplicate idempotency; got $first/$replays"
-  exit 1
-fi
 
 # Force an INSERT failure after the SECURITY DEFINER function updates the budget.
 # The exception is caught in a savepoint; the budget update must have rolled back.
