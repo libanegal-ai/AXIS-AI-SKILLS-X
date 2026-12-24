@@ -84,3 +84,12 @@ No package may be promoted to production-approved until its evidence pack includ
 7. **Release governance:** named accountable approvers, exact immutable release commit/image digest, signed evidence records and change-control approval.
 
 The above gates must be evaluated per Skill and per supported battery chemistry/application where relevant. A shared CI pass cannot substitute for a domain-specific acceptance record.
+
+## 9. Security automation added
+
+A dedicated workflow has been added at `.github/workflows/axis-battery-security.yml`:
+
+- **Dependency audit:** runs `pip-audit` against the declared CI requirements file. This covers only the dependencies declared in that file; it is not a complete software bill of materials or audit of every runtime/transitive dependency used by every service.
+- **CodeQL:** runs GitHub CodeQL Python static analysis in no-build mode. Findings require triage and remediation; a clean scan is not a penetration test or security certification.
+
+The workflow has been committed, but its execution result has not yet been verified. Security approval remains blocked pending completed scans, full dependency/SBOM inventory, threat modelling, tenant-isolation testing, secrets review and independent penetration testing.
