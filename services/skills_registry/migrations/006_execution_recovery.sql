@@ -140,6 +140,21 @@ BEGIN
     RETURN QUERY SELECT NULL::uuid,'not_found'::text,0;
     RETURN;
   END IF;
+  -- If normal execution already settled/cancelled the quota reservation, close
+  -- the recovery case without consulting or dispatching to the runtime.
+  SELECT * INTO v_res FROM axis_skill_quota_reservations
+   WHERE reservation_id=p_reservation_id AND tenant_id=v_tenant AND actor_id=v_actor;
+  IF FOUND AND v_res.status<>'reserved' THEN
+    UPDATE axis_skill_execution_recovery
+      SET status='settled',lease_owner=NULL,lease_expires_at=NULL,
+          updated_at=now(),settled_at=coalesce(settled_at,now())
+      WHERE recovery_id=v_case.recovery_id;
+    PERFORM axis_skill_recovery_append_event(v_case.recovery_id,
+      'recovery.closed_without_dispatch',
+      jsonb_build_object('reservation_status',v_res.status));
+    RETURN QUERY SELECT v_case.recovery_id,'settled'::text,v_case.attempt_count;
+    RETURN;
+  END IF;
   IF v_case.status='settled' OR v_case.status='needs_review' THEN
     RETURN QUERY SELECT v_case.recovery_id,v_case.status,v_case.attempt_count;
     RETURN;
