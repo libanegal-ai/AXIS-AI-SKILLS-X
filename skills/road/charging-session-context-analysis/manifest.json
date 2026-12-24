@@ -1,0 +1,72 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.road.charging-session-context-analysis",
+    "name": "Charging Session Context Analysis",
+    "version": "0.1.0",
+    "summary": "Validates supplied charging session quantities and calculates descriptive average power only.",
+    "description": "Read-only charging-session arithmetic; no battery health, safety or charger control.",
+    "domain": "road_electric_mobility",
+    "category": "charging-context",
+    "tags": [
+      "charging",
+      "ev",
+      "data-validation",
+      "human-review"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    }
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-stdlib",
+    "entrypoint": "src/skill.py:run",
+    "timeoutSeconds": 10,
+    "networkAccess": false,
+    "idempotency": true,
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [
+      "road.charging.session.analyse"
+    ],
+    "dataClasses": [
+      "internal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Caller-supplied quantities and timestamps are not independently verified.",
+      "No battery safety, health or charger control."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Internal-Restricted",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": true,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Rights-status notice only; no commercial permission is granted."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  }
+}
