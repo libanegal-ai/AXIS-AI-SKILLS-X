@@ -46,7 +46,7 @@ class InfrastructureWSGIApp:
             if method not in ("POST","GET"):
                 return self._send(start_response,405,{"error":"method_not_allowed"})
             if path=="/healthz" and method=="GET":
-                return self._send(start_response,200,{"status":"ok","mode":"application-ready"})
+                return self._send(start_response,200,{"status":"ok","mode":"process-liveness"})
             if method!="POST":
                 return self._send(start_response,404,{"error":"not_found"})
             if environ.get("CONTENT_TYPE","").split(";",1)[0].strip().lower()!="application/json":
