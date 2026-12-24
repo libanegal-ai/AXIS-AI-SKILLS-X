@@ -15,6 +15,12 @@ on:
   pull_request:
     paths:
       - 'services/battery_api/**'
+      - 'services/battery_energy_integration/**'
+      - 'services/battery_energy_repository/**'
+      - 'services/identity/src/oidc_context.py'
+      - 'services/secure-runtime/src/security.py'
+      - 'requirements-battery-runtime.txt'
+      - 'requirements-battery-ci.txt'
       - 'apps/battery-energy-dashboard/**'
       - 'standards/api-contracts/openapi.yaml'
       - '.github/workflows/battery-api-dashboard-conformance.yml'
@@ -33,7 +39,5 @@ jobs:
       - name: Run API tests
         working-directory: services/battery_api
         run: python -m unittest discover -s tests -v
-      - name: Run authenticated MVP composition tests
-        run: python -m unittest discover -s services/battery_api/tests -v
       - name: Validate dashboard artifact
         run: test -s apps/battery-energy-dashboard/index.html
