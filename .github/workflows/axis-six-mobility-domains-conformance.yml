@@ -27,6 +27,8 @@ on:
       - 'services/skills_policy/src/**'
       - 'services/skills_runtime/src/**'
       - 'services/skills_registry/src/**'
+      - 'services/skills_registry/tests/**'
+      - 'services/skills_registry/migrations/**'
       - 'standards/skill-manifest/**'
       - '.github/workflows/axis-six-mobility-domains-conformance.yml'
   workflow_dispatch:
@@ -208,6 +210,38 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d axis_test -f services/infrastructure-persistence/tests/integration/live_infrastructure_persistence.sql
 
+
+
+  skills-live-quota-concurrency-stress:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: axis_quota_stress
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d axis_quota_stress"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run concurrent tenant quota and idempotency stress test
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: axis_quota_stress
+        run: bash services/skills_registry/tests/integration/run_live_quota_stress.sh
 
   infrastructure-live-signed-two-tenant-postgres:
     runs-on: ubuntu-latest
