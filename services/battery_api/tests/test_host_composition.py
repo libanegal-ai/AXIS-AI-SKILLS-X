@@ -24,7 +24,6 @@ class HostCompositionTests(unittest.TestCase):
     def test_composition_loads_all_sixteen_skill_adapters(self):
         app=build_battery_wsgi_app(
             repository=object(),
-            transaction_audit_append=lambda *args:None,
             execution_audit_append=lambda event:None,
             evidence_authorise=lambda *args:True,
             authenticator=lambda *args:None,
