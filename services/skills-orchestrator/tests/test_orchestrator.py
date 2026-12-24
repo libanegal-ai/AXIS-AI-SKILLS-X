@@ -70,6 +70,31 @@ class Tests(unittest.TestCase):
         self.subject.runtime.execute=lambda **kw:(_ for _ in ()).throw(RuntimeError("down"))
         with self.assertRaisesRegex(SkillOrchestrationError,"Runtime failed"): self.call()
         self.assertEqual(self.settlements[0]["status"],"failed")
+    def test_duplicate_idempotency_replay_never_dispatches_twice(self):
+        calls={"count":0}
+        def reserve(**kw):
+            calls["count"]+=1
+            if calls["count"]==1:
+                return {"status":"reserved","reservation_id":"res-1"}
+            return {"status":"replay","reservation_id":"res-1","existing_status":"settled"}
+        self.subject.reserve=reserve
+        self.call()
+        with self.assertRaisesRegex(SkillOrchestrationError,"quota unavailable or idempotency"):
+            self.call()
+        self.assertEqual(len(self.runtime.calls),1)
+        self.assertEqual(calls["count"],2)
+
+    def test_settlement_failure_fences_replay_after_runtime_success(self):
+        self.subject.settle=lambda **kw:(_ for _ in ()).throw(RuntimeError("database unavailable"))
+        with self.assertRaisesRegex(SkillOrchestrationError,"reconcile reservation"):
+            self.call()
+        self.assertEqual(len(self.runtime.calls),1)
+        # Simulate the durable idempotency row still being present after the outage.
+        self.subject.reserve=lambda **kw:{"status":"replay","reservation_id":"res-1","existing_status":"reserved"}
+        with self.assertRaisesRegex(SkillOrchestrationError,"quota unavailable or idempotency"):
+            self.call()
+        self.assertEqual(len(self.runtime.calls),1)
+
     def test_production_environment_blocked(self):
         self.principal.context.environment="production"
         with self.assertRaisesRegex(SkillOrchestrationError,"restricted to test"): self.call()
