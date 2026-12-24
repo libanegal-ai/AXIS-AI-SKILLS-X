@@ -1,0 +1,42 @@
+name: AXIS Live Skills Governance PostgreSQL Integration
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/skills_registry/**"
+      - "services/identity/migrations/**"
+      - ".github/workflows/axis-live-skills-governance-postgres.yml"
+  pull_request:
+    paths:
+      - "services/skills_registry/**"
+      - "services/identity/migrations/**"
+      - ".github/workflows/axis-live-skills-governance-postgres.yml"
+permissions:
+  contents: read
+jobs:
+  live-skills-governance-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: axis_skills_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d axis_skills_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply migrations and run live governance tests
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d axis_skills_test -v ON_ERROR_STOP=1 \
+            -f services/skills_registry/tests/integration/live_gcti_quota_evidence.sql
