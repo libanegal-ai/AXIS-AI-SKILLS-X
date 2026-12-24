@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Parking Facility Intelligence Output",
+  "type": "object",
+  "required": ["facility_ref", "operator_ref", "jurisdiction_ref", "purpose", "status", "observed_at", "total_spaces", "occupied_spaces", "available_spaces_estimate", "availability_is_live", "review_status", "source_ref", "source_record_sha256", "limitations"],
+  "properties": {
+    "facility_ref": {"type": "string"},
+    "operator_ref": {"type": "string"},
+    "jurisdiction_ref": {"type": "string"},
+    "purpose": {"type": "string"},
+    "status": {"type": "string"},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "total_spaces": {"type": "integer", "minimum": 0},
+    "occupied_spaces": {"type": "integer", "minimum": 0},
+    "available_spaces_estimate": {"type": ["integer", "null"], "minimum": 0},
+    "availability_is_live": {"const": false},
+    "review_status": {"const": "human_review_required"},
+    "source_ref": {"type": "string"},
+    "source_record_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}
