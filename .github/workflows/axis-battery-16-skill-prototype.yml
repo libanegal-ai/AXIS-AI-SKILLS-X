@@ -1,0 +1,48 @@
+name: AXIS Battery 16-Skill Prototype
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "prototype/**"
+      - "tests/prototype/**"
+      - "skills/battery-energy/**"
+      - "requirements-battery-ci.txt"
+      - "scripts/validate_battery_energy.py"
+      - ".github/workflows/axis-battery-16-skill-prototype.yml"
+  pull_request:
+    paths:
+      - "prototype/**"
+      - "tests/prototype/**"
+      - "skills/battery-energy/**"
+      - "requirements-battery-ci.txt"
+      - "scripts/validate_battery_energy.py"
+      - ".github/workflows/axis-battery-16-skill-prototype.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prototype-conformance:
+    name: Prototype registry and 16-package conformance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-battery-ci.txt
+
+      - name: Install pinned CI dependencies
+        run: python -m pip install -r requirements-battery-ci.txt
+
+      - name: Validate all 16 package contracts
+        run: python scripts/validate_battery_energy.py
+
+      - name: Test prototype registry and schema contracts
+        run: python -m unittest discover -s tests/prototype -v
