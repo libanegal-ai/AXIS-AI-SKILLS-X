@@ -13,6 +13,7 @@ on:
       - 'services/mobility-domain-integration/**'
       - 'services/infrastructure-digital-twin/**'
       - 'services/infrastructure-connectors/**'
+      - 'services/infrastructure-dependency-graph/**'
       - 'services/skills-orchestrator/**'
       - 'services/developer-api/src/**'
       - 'services/developer-api/tests/**'
@@ -119,3 +120,15 @@ jobs:
         run: python -m unittest discover -s services/infrastructure-connectors/tests -v
       - name: Run telemetry quality tests
         run: python -m unittest discover -s services/infrastructure-connectors/tests -p 'test_telemetry.py' -v
+
+  infrastructure-dependency-graph-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile dependency graph engine
+        run: python -m compileall -q services/infrastructure-dependency-graph
+      - name: Run dependency graph and declared impact tests
+        run: python -m unittest discover -s services/infrastructure-dependency-graph/tests -v
