@@ -94,8 +94,23 @@ A release candidate requires:
 9. Backup/restore, monitoring, alerting and rollback rehearsal.
 10. Named operational owner and explicit release approval.
 
-## 6. Current release decision
+## 6. CI evidence snapshot
 
-**Not approved for production.** The repository has substantial engineering foundations and an interactive prototype, but the complete product, production deployment, external identity/KMS/payment integrations and independent assurance are not evidenced as finished.
+The following exact-commit workflow evidence has been collected:
+
+| Workflow | Commit | Result | Interpretation |
+|---|---|---|---|
+| AI Engine & Agent Catalogue Conformance | `5131f8f214112af9b6fb151c729883c1ee2b4054` | Success — run [51620715374](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51620715374) | 30 engine definitions and 16 agent-role catalogue contracts passed |
+| MVP API Client Conformance | `ff61ee1f522de18212af5e1104a734a8a255f5ca` | Success — run [51620928844](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51620928844) | Browser API client tests passed, including evidence catalogue request |
+| Mobility & Safety Skills Conformance | `b6db9717abf8f532ed33b2f0634ee3d1b490a403` | Success — run [51621053513](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51621053513), 23/23 jobs | Includes domain Skill tests, product catalogues, infrastructure host, identity, persistence and orchestration jobs |
+| Live Road & Skills PostgreSQL Integration | `6792a9858e221f8a56d81e56afd0a6026f268c95` | Success — run [51620992751](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51620992751) | Live PostgreSQL Road/Skills integration on that commit |
+| Live Skills Governance PostgreSQL Integration | `a2065f84cacc9504385daa0054f59033370a8e72` | In progress at snapshot — run [51621131742](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51621131742) | Retest after correcting a PostgreSQL DO-block quoting defect; do not mark passed until completed |
+| Prototype Conformance | `663c4ebcbbef9ae6055047a57d9ed2252b7fe099` | Success — run [51619677824](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51619677824) | Static prototype checks passed on that earlier commit |
+
+A success on one commit does not automatically validate later commits. Pending, queued, cancelled or failed workflows are not passes. This table records scope-specific CI only; it does not certify production deployment, security, legal compliance or domain safety.
+
+## 7. Release decision
+
+**Not approved for production.** The repository has substantial engineering foundations, tested catalogues and a working prototype, but the complete product, production deployment, external identity/KMS/payment integrations and independent assurance are not evidenced as finished.
 
 This register is the master work tracker. Update it only from repository facts, test logs, staging evidence and approved decisions.
