@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "status": "draft",
   "domain": "battery-energy",
-  "entrypoint": "src/triage.py",
+  "entrypoint": "src/triage.py:triage",
   "commercialUseAllowed": false,
   "execution": {
     "mode": "local-reference",
