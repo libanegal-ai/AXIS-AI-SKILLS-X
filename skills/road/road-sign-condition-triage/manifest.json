@@ -1,0 +1,81 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.road.sign-condition-triage",
+    "name": "Road Sign Condition & Maintenance Triage",
+    "version": "0.1.0",
+    "summary": "Structures authorised road-sign observations into traceable, human-review records.",
+    "description": "Deterministic reference Skill for validating caller-supplied road-sign condition observations. It does not recognise images, interpret law, certify compliance or initiate operational action.",
+    "domain": "road_electric_mobility",
+    "category": "road_infrastructure_operations",
+    "tags": [
+      "road-signs",
+      "asset-condition",
+      "maintenance-triage",
+      "evidence",
+      "human-review"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    }
+  },
+  "execution": {
+    "mode": "human_in_the_loop",
+    "runtime": "python-stdlib",
+    "entrypoint": "src/triage.py:assess_observation",
+    "timeoutSeconds": 5,
+    "memoryMb": 64,
+    "networkAccess": false,
+    "idempotency": true,
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [
+      "road.signs.assess"
+    ],
+    "dataClasses": [
+      "internal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Caller-supplied condition, confidence, location and authority references are not independently verified.",
+      "No image recognition, statutory interpretation, safety certification, traffic control, enforcement or dispatch.",
+      "Host runtime must enforce identity, tenant isolation, permission checks and audit."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Internal-Restricted",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": true,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Rights-status notice only; no redistribution, sublicensing or commercial-use permission is granted.",
+      "Obtain documented rights-holder permission before external or commercial use."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-24T00:00:00Z",
+    "updatedAt": "2026-12-24T00:00:00Z"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  }
+}
