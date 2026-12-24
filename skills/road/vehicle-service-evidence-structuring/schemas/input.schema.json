@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vehicle Service Evidence Structuring Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "asset_ref",
+    "records"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "asset_ref": {
+      "type": "string"
+    },
+    "records": {
+      "type": "array"
+    }
+  }
+}
