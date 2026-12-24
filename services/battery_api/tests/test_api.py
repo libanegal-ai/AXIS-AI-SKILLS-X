@@ -3,11 +3,11 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 from battery_api import BatteryAPI,BatteryPrincipal
 class Repo:
- def passport_get(self,*a): return ({"serial":"declared"},None,None)
+ def passport_get(self,*a,**kw): return ({"serial":"declared"},None,None)
  def passport_put(self,*a): self.saved=a
- def evidence_list(self,*a): return []
+ def evidence_list(self,*a,**kw): return []
  def evidence_register(self,*a,**kw): self.ev=kw; return kw["evidence_ref"]
- def regulatory_obligations_list(self,*a): return []
+ def regulatory_obligations_list(self,*a,**kw): return []
 class Service:
  def execute(self,**kw): return {"run_id":"r1","verification_state":"not_verified","human_review_required":True}
 class Tests(unittest.TestCase):
