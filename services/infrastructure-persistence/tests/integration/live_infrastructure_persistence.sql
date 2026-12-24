@@ -1,4 +1,4 @@
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 -- CI-only tenant context shim. Production MUST use signed identity context.
 DO $$
 BEGIN
@@ -12,7 +12,7 @@ RETURNS uuid LANGUAGE sql STABLE AS $$
  SELECT nullif(current_setting('axis.tenant_id', true), '')::uuid
 $$;
 
-\\i services/infrastructure-persistence/migrations/001_infrastructure_snapshots_and_events.sql
+\i services/infrastructure-persistence/migrations/001_infrastructure_snapshots_and_events.sql
 
 GRANT USAGE ON SCHEMA public TO axis_infra_app;
 GRANT SELECT, INSERT ON axis_infrastructure_graph_snapshots TO axis_infra_app;
@@ -104,4 +104,4 @@ BEGIN
    RAISE EXCEPTION 'application role must not bypass RLS';
  END IF;
 END $$;
-\\echo 'LIVE INFRASTRUCTURE POSTGRESQL PERSISTENCE, IDEMPOTENCY AND TENANT-RLS TESTS PASSED'
+\echo 'LIVE INFRASTRUCTURE POSTGRESQL PERSISTENCE, IDEMPOTENCY AND TENANT-RLS TESTS PASSED'
