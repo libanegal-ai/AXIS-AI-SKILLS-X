@@ -16,7 +16,7 @@ GRANT EXECUTE ON FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,chara
 GRANT EXECUTE ON FUNCTION axis_skill_quota_settle(uuid,varchar,bigint) TO axis_skills_app;
 INSERT INTO axis_skill_quota_budgets(tenant_id,actor_id,currency,quota_limit_minor)
 VALUES
- ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','GBP',600),
+ ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','GBP',700),
  ('22222222-2222-4222-8222-222222222222','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','GBP',500),
  ('11111111-1111-4111-8111-111111111111','cccccccc-cccc-4ccc-8ccc-cccccccccccc','GBP',100);
 INSERT INTO axis_gcti_policy_decisions
@@ -28,14 +28,14 @@ VALUES
 
 -- Inject a deterministic insert failure to prove the budget update rolls back.
 CREATE OR REPLACE FUNCTION axis_test_fail_quota_insert()
-RETURNS trigger LANGUAGE plpgsql AS $
+RETURNS trigger LANGUAGE plpgsql AS $axis$
 BEGIN
   IF NEW.idempotency_key='rollback-check-001' THEN
     RAISE EXCEPTION 'AXIS_TEST_FORCED_INSERT_FAILURE';
   END IF;
   RETURN NEW;
 END;
-$;
+$axis$;
 CREATE TRIGGER axis_test_quota_insert_failure
   BEFORE INSERT ON axis_skill_quota_reservations
   FOR EACH ROW EXECUTE FUNCTION axis_test_fail_quota_insert();
