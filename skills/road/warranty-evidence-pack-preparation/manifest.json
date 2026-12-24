@@ -1,0 +1,71 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.road.warranty-evidence-pack-preparation",
+    "name": "Warranty Evidence Pack Preparation",
+    "version": "0.1.0",
+    "summary": "Assembles supplied evidence against a caller-provided checklist.",
+    "description": "Read-only evidence checklist preparation; does not interpret law or determine warranty entitlement.",
+    "domain": "road_electric_mobility",
+    "category": "warranty-evidence",
+    "tags": [
+      "warranty",
+      "evidence",
+      "human-review"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    }
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-stdlib",
+    "entrypoint": "src/skill.py:run",
+    "timeoutSeconds": 10,
+    "networkAccess": false,
+    "idempotency": true,
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [
+      "road.warranty.evidence.prepare"
+    ],
+    "dataClasses": [
+      "internal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Evidence is caller-supplied and not authenticated.",
+      "No legal entitlement, causation or policy interpretation."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Internal-Restricted",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": true,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Rights-status notice only; no commercial permission is granted."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  }
+}
