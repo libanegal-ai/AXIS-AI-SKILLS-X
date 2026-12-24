@@ -1,0 +1,10 @@
+{
+  "name": "axis-ai-skills-x",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AXIS AI Skills X - the deployable app is the static universal mobility prototype served from dist/.",
+  "packageManager": "npm@11.19.1",
+  "scripts": {
+    "build": "node scripts/build-site.mjs"
+  }
+}
