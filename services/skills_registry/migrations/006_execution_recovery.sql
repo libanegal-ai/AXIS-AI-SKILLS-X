@@ -75,8 +75,8 @@ CREATE OR REPLACE FUNCTION axis_skill_recovery_append_event(
 ) RETURNS void LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp AS $$
 DECLARE v_tenant uuid := axis_current_tenant_id();
-DECLARE v_actor uuid := axis_current_actor_id();
-DECLARE v_body text := p_payload::text;
+  v_actor uuid := axis_current_actor_id();
+  v_body text := p_payload::text;
 BEGIN
   INSERT INTO axis_skill_execution_recovery_events
     (tenant_id,actor_id,recovery_id,event_type,payload_json,payload_sha256)
@@ -126,9 +126,9 @@ CREATE OR REPLACE FUNCTION axis_skill_recovery_claim(
 ) RETURNS TABLE(recovery_id uuid, recovery_status text, attempts integer)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE v_tenant uuid := axis_current_tenant_id();
-DECLARE v_actor uuid := axis_current_actor_id();
-DECLARE v_case axis_skill_execution_recovery%ROWTYPE;
-DECLARE v_res axis_skill_quota_reservations%ROWTYPE;
+  v_actor uuid := axis_current_actor_id();
+  v_case axis_skill_execution_recovery%ROWTYPE;
+  v_res axis_skill_quota_reservations%ROWTYPE;
 BEGIN
   IF v_tenant IS NULL OR v_actor IS NULL OR p_worker_id IS NULL
      OR p_lease_seconds IS NULL OR p_lease_seconds<5 OR p_lease_seconds>900 THEN
