@@ -56,7 +56,7 @@ jobs:
           python-version: '3.12'
       - name: Compile safety and security Skills
         run: python -m compileall -q skills/safety-security
-      - name: Run all 12 safety and security Skill test suites
+      - name: Run all 18 safety and security Skill test suites
         run: |
           set -e
           count=0
@@ -65,7 +65,7 @@ jobs:
             python -m unittest discover -s "$test_dir" -v
             count=$((count + 1))
           done
-          test "$count" -eq 12
+          test "$count" -eq 18
 
   catalog-integration:
     runs-on: ubuntu-latest
@@ -76,7 +76,7 @@ jobs:
           python-version: '3.12'
       - name: Compile integration adapter
         run: python -m compileall -q services/mobility-domain-integration
-      - name: Validate manifests, schemas and package integrity across all 30 Skills
+      - name: Validate manifests, schemas and package integrity across all 36 Skills
         run: python -m unittest discover -s services/mobility-domain-integration/tests -v
 
   orchestration-integration:
