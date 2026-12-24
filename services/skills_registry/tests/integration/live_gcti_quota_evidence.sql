@@ -200,7 +200,7 @@ BEGIN
   RAISE EXCEPTION 'application role unexpectedly claimed recovery';
  EXCEPTION WHEN insufficient_privilege THEN NULL;
  END;
-END $;
+END $$;
 RESET ROLE;
 SET ROLE axis_skills_recovery_worker;
 SELECT recovery_id AS recovery_lease_id
