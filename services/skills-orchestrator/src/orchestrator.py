@@ -7,7 +7,7 @@ class SkillOrchestrationError(RuntimeError):
     """A request was denied or a required trusted integration failed."""
 
 _SKILL_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{2,127}$")
-_VERSION = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$")
+_VERSION = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$")
 _IDEMPOTENCY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$")
 
 class SkillOrchestrator:
