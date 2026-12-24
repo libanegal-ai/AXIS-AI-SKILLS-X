@@ -141,7 +141,8 @@ BEGIN
   SELECT reservation_id INTO v_reservation
    FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0',
         'recovery-atomic-rollback-0001',repeat('a',64),25,'GBP',
-        :'policy_decision_id'::uuid)
+        (SELECT decision_id FROM axis_gcti_policy_decisions
+          WHERE input_sha256=repeat('a',64) LIMIT 1))
    WHERE reservation_status='reserved';
   PERFORM axis_skill_recovery_register(v_reservation,
         'different-rollback-key-0001');
