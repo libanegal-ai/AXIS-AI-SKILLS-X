@@ -11,8 +11,7 @@ from service import BatteryEnergyService
 from orchestrator import BatteryEnergyOrchestrator
 from adapters import build_skill_adapters
 
-def build_battery_wsgi_app(*, repository, transaction_audit_append,
-                           execution_audit_append, evidence_authorise,
+def build_battery_wsgi_app(*, repository, execution_audit_append, evidence_authorise,
                            authenticator, repository_root: str | Path):
     """Build API -> OIDC principal -> tenant-scoped service -> 16 allowlisted Skills.
 
@@ -20,8 +19,8 @@ def build_battery_wsgi_app(*, repository, transaction_audit_append,
     context factory and same-transaction durable audit writer. The authenticator
     must be BatteryOIDCAuthenticator or an equivalent trusted host callback.
     """
-    if not callable(transaction_audit_append) or not callable(execution_audit_append):
-        raise TypeError("durable audit adapters required")
+    if not callable(execution_audit_append):
+        raise TypeError("execution audit adapter required")
     if not callable(evidence_authorise) or not callable(authenticator):
         raise TypeError("evidence authorizer and trusted authenticator required")
     adapters=build_skill_adapters(repository_root)
