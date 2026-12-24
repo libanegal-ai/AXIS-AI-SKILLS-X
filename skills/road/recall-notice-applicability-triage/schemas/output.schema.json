@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Recall Notice Triage Output",
+  "type": "object",
+  "required": [
+    "request_id",
+    "skill_id",
+    "skill_version",
+    "recall_applicability_determined",
+    "human_review_required"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "skill_id": {
+      "const": "axis.road.recall-notice-applicability-triage"
+    },
+    "skill_version": {
+      "const": "0.1.0"
+    },
+    "recall_applicability_determined": {
+      "const": false
+    },
+    "human_review_required": {
+      "const": true
+    }
+  }
+}
