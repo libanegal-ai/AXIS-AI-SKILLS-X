@@ -228,3 +228,14 @@ No live Registry/PostgreSQL registration, API-to-policy-to-runtime transaction, 
 - Verified integration plan: [AXIS Mobility Registry–GCTI–Runtime–API Integration Plan v1.0](../engineering/AXIS-MOBILITY-REGISTRY-GCTI-RUNTIME-API-INTEGRATION-PLAN-v1.0.md).
 - **Not end-to-end complete:** catalog does not yet register into live PostgreSQL; GCTI policy is not yet enforced as a mandatory step in the API execution path; Developer API and Skills Execution Engine remain separate paths; no independently reviewed production sandbox or live durable evidence path is claimed.
 - Production, commercial and safety release gates remain closed pending live integration and independent reviews.
+
+## 2026-12-24 — GCTI → Runtime → Developer API orchestration adapter
+
+- Added `services/skills-orchestrator/src/orchestrator.py` and host adapter contract documentation.
+- Added a deny-by-default sequence: tenant-bound Registry lookup → server-side cost estimate → GCTI policy decision → atomic quota reservation adapter → pre-dispatch audit → existing package-verifying Skills Execution Engine → quota settlement and outcome evidence.
+- DeveloperAPIGateway now accepts an injected `orchestrator`; when configured, it routes execution through this path and bypasses its legacy direct SecureSkillRuntime handler route.
+- Added 10 orchestration tests and a Developer API delegation test.
+- CI run **51600206848 — success; all 8 jobs passed**. Orchestration job confirms **10 orchestrator tests** and **12 Developer API tests**. The six domain suites and catalog integration also passed.
+- CI: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51600206848
+- Integration plan: [AXIS Mobility Registry–GCTI–Runtime–API Integration Plan v1.0](../engineering/AXIS-MOBILITY-REGISTRY-GCTI-RUNTIME-API-INTEGRATION-PLAN-v1.0.md)
+- **Still outstanding:** live PostgreSQL/RLS, atomic quota ledger implementation, live policy and evidence stores, real sandbox backend isolation/egress controls, concurrency/failure recovery and independent reviews. CI uses fake adapters; no production integration or release approval is claimed.
