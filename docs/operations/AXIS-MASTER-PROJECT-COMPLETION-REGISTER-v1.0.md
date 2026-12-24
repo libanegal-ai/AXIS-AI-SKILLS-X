@@ -2,7 +2,7 @@
 
 **Product:** AXIS Universal Mobility Intelligence Infrastructure  
 **Repository:** `libanegal-ai/AXIS-AI-SKILLS-X`  
-**Snapshot:** 24 December 2026  
+**Snapshot:** 24 December 2026 — refreshed after baseline catalogue alignment  
 **Status:** Active engineering programme — partial implementation; not a production release.
 
 ## 1. Definition of complete
@@ -108,6 +108,8 @@ A release candidate requires:
 | MVP API Client Conformance | `9fdc8e3ef8c5b21b6dacacc5044a69fe21c6b01d` | Success [Run 51624047970](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51624047970) | Browser API client |
 
 A successful run validates only the exact commit and scope shown. Later commits require their own runs. The completion workflow's 66 tests and other green CI jobs are not proof of production deployment, external provider integration, legal compliance, domain safety or independent security assurance.
+
+| AXIS Completion Release Conformance (catalogue status alignment) | `d84b5917abb47357747dff46c0fc12f1b3bfc370` | Success [Run 51626011552](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51626011552) | Re-ran all 30 engine, 16 agent, 12 surface, commerce/finance, OIDC/readiness and HTTP host suites after aligning catalogue metadata with tested baseline algorithms |
 
 ## 7. Release decision
 
