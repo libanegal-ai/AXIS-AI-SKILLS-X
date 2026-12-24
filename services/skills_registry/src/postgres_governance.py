@@ -49,7 +49,7 @@ class PostgresSkillsGovernanceStore:
 
     def __init__(self, *, transaction_for_identity: Callable,
                  policy_transaction_for_identity: Callable | None = None,
-                 recovery_transaction_for_identity: Callable):
+                 recovery_transaction_for_identity: Callable | None = None):
         if not callable(transaction_for_identity):
             raise TypeError("trusted transaction_for_identity adapter required")
         if policy_transaction_for_identity is not None and not callable(policy_transaction_for_identity):
