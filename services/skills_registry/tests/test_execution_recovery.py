@@ -113,6 +113,36 @@ class ExecutionRecoveryTests(unittest.TestCase):
         self.assertEqual(runtime.calls, [])
         self.assertEqual(store.finalizations, [])
 
+    def test_invalid_tenant_actor_and_reservation_ids_are_rejected_before_lookup(self):
+        store, runtime = FakeStore(), FakeRuntime(receipt())
+        worker = self.coordinator(store, runtime)
+        with self.assertRaisesRegex(ValueError, "tenant_id must be a UUID"):
+            worker.recover(tenant_id="bad", actor_id=ACTOR,
+                reservation_id=RESERVATION, idempotency_key=KEY)
+        with self.assertRaisesRegex(ValueError, "reservation_id must be a UUID"):
+            worker.recover(tenant_id=TENANT, actor_id=ACTOR,
+                reservation_id="bad", idempotency_key=KEY)
+        self.assertEqual(store.claims, [])
+        self.assertEqual(runtime.calls, [])
+
+    def test_malformed_status_type_is_fenced_without_type_error(self):
+        store = FakeStore(final_status="needs_review")
+        self.call(self.coordinator(store, FakeRuntime(receipt(status=[]))))
+        self.assertEqual(store.finalizations[0]["runtime_status"], "unknown")
+
+    def test_batch_continues_after_one_bad_recovery_record(self):
+        class BatchStore(FakeStore):
+            def recovery_pending(self, **kwargs):
+                return [
+                    {"reservation_id": "not-a-uuid", "idempotency_key": KEY},
+                    {"reservation_id": RESERVATION, "idempotency_key": KEY},
+                ]
+        store, runtime = BatchStore(), FakeRuntime(receipt())
+        results = self.coordinator(store, runtime).recover_pending(
+            tenant_id=TENANT, actor_id=ACTOR, limit=2)
+        self.assertEqual([x["status"] for x in results], ["worker_error", "settled"])
+        self.assertEqual(len(runtime.calls), 1)
+
     def test_actual_cost_above_reservation_is_left_to_db_review_gate(self):
         store = FakeStore(final_status="needs_review")
         self.call(self.coordinator(store, FakeRuntime(receipt(actual_cost_minor=9999))))
