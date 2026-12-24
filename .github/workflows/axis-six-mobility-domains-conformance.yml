@@ -115,6 +115,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install authenticated identity cryptographic dependency
+        run: python -m pip install --disable-pip-version-check -r services/identity/requirements.txt
       - name: Compile asset, Skills and catalogue API services
         run: python -m compileall -q services/asset_registry services/skills_registry services/product_catalog_api
       - name: Test tenant-scoped asset and Skills catalogues
@@ -122,11 +124,10 @@ jobs:
           python -m unittest discover -s services/asset_registry/tests -v
           python -m unittest discover -s services/skills_registry/tests -p 'test_catalog_reader.py' -v
           python -m unittest discover -s services/skills_registry/tests -p 'test_evidence_reader.py' -v
-          python -m unittest discover -s services/skills_registry/tests -p 'test_evidence_reader.py' -v
           python -m unittest discover -s services/product_catalog_api/tests -v
       - name: Test authenticated HTTP host routes and composition
         env:
-          PYTHONPATH: services/asset_registry/src:services/skills_registry/src:services/product_catalog_api/src
+          PYTHONPATH: services/identity/src:services/secure-runtime/src:services/asset_registry/src:services/skills_registry/src:services/product_catalog_api/src:services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src:services/infrastructure-persistence/src
         run: python -m unittest discover -s services/infrastructure-http-host/tests -v
 
   infrastructure-digital-twin-tests:
