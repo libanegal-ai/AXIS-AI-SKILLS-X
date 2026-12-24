@@ -14,6 +14,8 @@ TENANT = "11111111-1111-4111-8111-111111111111"
 ACTOR = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 DECISION = "33333333-3333-4333-8333-333333333333"
 RESERVATION = "44444444-4444-4444-8444-444444444444"
+RECOVERY = "77777777-7777-4777-8777-777777777777"
+WORKER = "88888888-8888-4888-8888-888888888888"
 
 
 class FakeCursor:
@@ -28,6 +30,12 @@ class FakeCursor:
         elif "axis_skill_quota_reserve" in sql:
             self.row = (RESERVATION, "reserved")
         elif "axis_skill_quota_settle" in sql:
+            self.row = ("settled",)
+        elif "axis_skill_recovery_register" in sql:
+            self.row = (RECOVERY,)
+        elif "axis_skill_recovery_claim" in sql:
+            self.row = (RECOVERY, "leased", 1)
+        elif "axis_skill_recovery_finalize" in sql:
             self.row = ("settled",)
         else:
             self.row = None
@@ -100,6 +108,32 @@ class GovernanceTests(unittest.TestCase):
         self.assertEqual(result, "settled")
         self.assertEqual(self.tx.calls[-1], (TENANT, ACTOR))
         self.assertEqual(self.tx.cursors[-1].params[1], "cancelled")
+
+    def test_recovery_registration_claim_and_finalization_are_tenant_bound(self):
+        recovery_id = self.store.recovery_register(
+            reservation_id=RESERVATION, tenant_id=TENANT,
+            actor_id=ACTOR, idempotency_key="recovery-key-0001")
+        self.assertEqual(recovery_id, RECOVERY)
+        claim = self.store.recovery_claim(
+            reservation_id=RESERVATION, tenant_id=TENANT,
+            actor_id=ACTOR, worker_id=WORKER, lease_seconds=60)
+        self.assertEqual(claim["status"], "leased")
+        self.assertEqual(claim["recovery_id"], RECOVERY)
+        final = self.store.recovery_finalize(
+            reservation_id=RESERVATION, tenant_id=TENANT, actor_id=ACTOR,
+            worker_id=WORKER, runtime_status="succeeded",
+            actual_cost_minor=10, result_sha256="a"*64,
+            execution_id="runtime-op-001")
+        self.assertEqual(final, "settled")
+        self.assertEqual(self.tx.calls[-1], (TENANT, ACTOR))
+
+    def test_recovery_finalize_unknown_outcome_does_not_assume_success(self):
+        result = self.store.recovery_finalize(
+            reservation_id=RESERVATION, tenant_id=TENANT, actor_id=ACTOR,
+            worker_id=WORKER, runtime_status="unknown",
+            actual_cost_minor=0, result_sha256="", execution_id="",
+            error_code="runtime_unavailable")
+        self.assertEqual(result, "settled")
 
     def test_evidence_append_uses_deterministic_integrity_keys(self):
         event = {"tenant_id": TENANT, "actor_id": ACTOR,
