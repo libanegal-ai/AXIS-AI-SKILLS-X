@@ -42,7 +42,7 @@
         "description": { "type": "string", "maxLength": 10000 },
         "domain": {
           "type": "string",
-          "enum": ["road_electric_mobility", "aviation", "maritime", "railway", "heavy_equipment", "public_transport", "micromobility", "cross_domain"]
+          "enum": ["road_electric_mobility", "aviation", "maritime", "railway", "heavy_equipment", "public_transport", "micromobility", "cross_domain", "safety_security"]
         },
         "category": { "type": "string", "minLength": 1, "maxLength": 100 },
         "tags": {
