@@ -3,95 +3,113 @@
 **Assessment date:** 2026-12-25  
 **Repository:** `libanegal-ai/AXIS-AI-SKILLS-X`  
 **Branch:** `production-readiness/axis-battery-skills-2026-12-25`  
+**Latest inspected commit:** `ef6d409c8cc9b05b9ffcf63a9034fb16111761b5`  
 **Decision:** **NOT APPROVED FOR PRODUCTION OR PUBLIC COMMERCIAL RELEASE**
 
-This record captures a fresh read-only inspection of the repository and the Render resources already provisioned for the AXIS Battery Skills work. It is not a security certification, legal opinion, battery safety case or release approval.
+This is an evidence-based engineering readiness record. It is not a security certification, legal opinion, battery safety case or release approval.
 
-## 1. What exists
+## 1. Verified engineering checks on the latest inspected commit
 
-- 16 Battery & Energy Skill packages are present in `skills/battery-energy/`.
-- The API, WSGI adapter, OIDC validation components, signed tenant-context components, PostgreSQL repository interfaces and browser dashboard exist in source.
-- The API composition is intentionally fail-closed. It requires trusted host-provided identity, membership, permissions, signing-key, database transaction and evidence adapters.
-- The dashboard is a reference API client. It is not itself the Skills execution backend.
-- The repository's latest recorded 16-Skill Production Matrix result is green on commit `d2c0cb6`. Other previously recorded SBOM/security/conformance results refer to earlier commits and must not be represented as fresh checks on a release candidate.
+The following GitHub Actions runs were inspected for commit `ef6d409c8cc9b05b9ffcf63a9034fb16111761b5`:
 
-## 2. Live Render inspection
+| Check | Run | Result |
+|---|---:|---|
+| Skills Production Matrix (all 16 Skills and repository manifest/schema checks) | 51689672010 | SUCCESS |
+| Battery & Energy conformance (16 Skills) | 51689672026 | SUCCESS |
+| Battery API and dashboard conformance | 51689671984 | SUCCESS |
+| Prototype registry / 16 package conformance | 51689672034 | SUCCESS |
+| SPDX SBOM generation | 51689672068 | SUCCESS |
+| Dependency audit | 51689672057 | SUCCESS |
+| CodeQL Python security analysis | 51689672057 | SUCCESS |
+
+These results verify only the checks implemented by those workflows. They do not constitute an independent penetration test, cloud configuration review, battery-domain validation or production acceptance.
+
+## 2. What exists
+
+- 16 Battery & Energy Skill packages, their manifests, schemas and package-level checks.
+- API, WSGI adapter, OIDC validation components, signed tenant-context components, PostgreSQL repository interfaces and reference dashboard.
+- Explicit composition root that connects the API to the fixed 16-Skill allowlist.
+- API composition intentionally fails closed until trusted host identity, tenant membership, permissions, KMS signing, database transaction and evidence adapters are supplied.
+- The dashboard is a reference API client; it is not itself the Skills execution backend.
+
+## 3. Live hosting inspection
 
 | Resource | Observed state | Production implication |
 |---|---|---|
-| Web service `axis-battery-skills-platform` | Free plan; Python; Singapore; live service | Live status alone does not prove Skills API readiness |
-| Configured start command | `gunicorn your_application.wsgi:application --bind 0.0.0.0:$PORT` | Placeholder target; not the repository's verified Battery API entrypoint |
-| Health check | `/healthz` | A health response does not prove API/auth/database/Skill operation |
-| Service environment variables | No variables returned by the service environment audit | Required API configuration is not present in the service-level environment |
-| PostgreSQL `axis-battery-staging-db` | Available; PostgreSQL 16; free; Oregon | Staging database only; do not use as durable production storage |
-| PostgreSQL expiry | 2027-01-23 | Free database is temporary and must not be treated as production persistence |
-| PostgreSQL external IP allowlist | Empty | External connector SQL diagnostics are blocked; Render-internal service networking is a separate path |
-| Render service source | GitHub repository, branch `main`, root directory empty | Confirm service build/start settings against the intended Battery dashboard/API before changing them |
+| Render web service `axis-battery-skills-platform` | Free plan; Python; Singapore; service reports live | Live status does not prove the authenticated Skills API is operating |
+| Configured start command | `gunicorn your_application.wsgi:application --bind 0.0.0.0:$PORT` | Placeholder dashboard target; not the Battery API runtime |
+| Health check | `/healthz` | Does not prove API/auth/database/Skill operation |
+| Service environment variable audit | No service-level variables returned | Required API runtime configuration is absent |
+| PostgreSQL `axis-battery-staging-db` | Available; PostgreSQL 16; free; Oregon | Temporary staging database only |
+| PostgreSQL expiry | 2027-01-23 | Not suitable for durable production data |
+| PostgreSQL external IP allowlist | Empty | External SQL diagnostics blocked; internal Render networking is separate |
+| Render source branch | `main` | The production-readiness PR branch is not the deployed service branch |
 
-No database password, connection string, OIDC issuer/audience, KMS key, production object-store account or verified host-factory module was supplied or confirmed in this inspection. Secrets must be entered only in the hosting provider's secure environment settings, never committed to Git or pasted into chat.
+The existing WSGI runtime entrypoint imports the fail-closed application factory. It cannot safely be made the Render start target until the trusted host factory and its dependencies exist. Do not replace the current placeholder with a guessed module or an unconfigured API entrypoint.
 
-## 3. Skills rights and lifecycle audit
+No verified production database DSN, OIDC issuer/audience, KMS provider/key, object-store account or trusted host-factory implementation is configured. Never commit credentials or paste secrets into chat.
 
-All 16 inspected manifests identify their lifecycle as `draft`.
+## 4. Skills rights and lifecycle audit
 
+- All 16 manifests remain at lifecycle `draft`.
 - 14 manifests explicitly set `commercialUseAllowed: false`.
-- 2 manifests do not expose a `commercialUseAllowed` value in the inspected manifest schema; absence is not commercial permission.
-- Security review status is not established as approved across the package set.
-- Each Skill's LICENSE and all third-party dependencies, datasets, examples and assets still require a documented rights/provenance review for the intended distribution and commercial use.
+- 2 manifests omit that field; omission is not permission.
+- The package set does not have evidence of completed independent security review.
+- Each Skill's LICENSE and every bundled dependency, dataset, example and asset require a documented rights/provenance review for the intended distribution and commercial use.
 
-Do not change manifest flags or relicense packages merely to pass a release gate. Commercial distribution must remain disabled until the rights holder has documented permission for each included component and any licence conditions have been satisfied.
+Do not alter licence flags or relicense packages merely to pass a release gate. Public commercial distribution must remain disabled until rights and licence conditions are documented and cleared. The owner's assertion of project ownership is not, by itself, a rights audit of third-party components.
 
-## 4. Work required before a production deployment
+## 5. Exact remaining production gates
 
-### A. Hosting and runtime
-- Replace the placeholder start command only after a real host-composition module has been implemented and tested.
-- Add a pinned, reproducible production dependency set and a verified build/start configuration for the correct dashboard/API service.
-- Configure environment values through the hosting provider's secret manager.
-- Separate staging and production resources. Do not promote the expiring free PostgreSQL instance to production.
+### A. Runtime host and deployment
+- Implement a real trusted host-composition module that wires the OIDC verifier, membership/permission resolver, PostgreSQL pool, KMS signer, audit writer and evidence authorizer.
+- Add and pin the production dependencies, including the approved PostgreSQL driver/pool and JWKS transport.
+- Build and test the correct WSGI target in an isolated staging environment before changing Render's start command.
+- Configure separate staging and production services and secret stores.
 
 ### B. Identity and access
-- Configure an actual OIDC issuer and API audience.
-- Implement and test a bounded HTTPS JWKS fetcher with issuer allow-listing, redirect restrictions, timeouts and key rotation.
-- Connect authoritative account, active tenant membership and permission stores.
-- Verify MFA/session policy, tenant isolation, access denial and token expiry with integration tests.
+- Supply a real OIDC issuer and API audience.
+- Implement bounded HTTPS JWKS retrieval, issuer allow-listing, redirect restrictions, timeouts and key rotation.
+- Connect authoritative account, tenant-membership and permission stores.
+- Verify token expiry, MFA/session policy, tenant isolation and denial paths in integration tests.
 
-### C. Database and evidence
-- Provision durable production PostgreSQL with TLS verification.
-- Apply the documented migrations in order using a DBA/migration identity.
-- Create a runtime database role that is not table owner, not superuser and has no RLS bypass.
-- Verify signed tenant context, row-level security, append-only audit behaviour, backup/restore and point-in-time recovery.
-- Configure controlled object storage and tenant-scoped evidence access; the current dashboard only submits evidence metadata.
+### C. Durable data and evidence
+- Provision durable production PostgreSQL; do not promote the temporary free staging database.
+- Apply migrations in the documented order using a migration/DBA identity.
+- Use a runtime DB role that is not table owner, not superuser and has no RLS bypass.
+- Verify signed tenant context, row-level security, same-transaction append-only audit, backup/restore and recovery.
+- Configure controlled object storage and tenant-scoped evidence authorisation.
 
-### D. Signing, operations and security
-- Integrate a real KMS-backed signing-key provider with rotation and revocation.
-- Add monitoring, alerting, redacted structured logs, rate limits, ingress controls, incident response and rollback.
-- Complete independent security review, dependency/SBOM review, secret scanning and load/reliability tests on the exact release commit.
+### D. Signing and operations
+- Integrate a real cloud KMS-backed signing-key provider, including key rotation and revocation.
+- Configure TLS ingress, rate limits, request limits, redacted logs, monitoring, alerts, incident response and rollback.
+- Complete independent application security review and load/reliability testing on the exact release candidate.
 
-### E. Battery-domain and commercial controls
-- Validate each Skill with representative, lawfully licensed or permissioned data and qualified battery-domain reviewers.
-- Keep chemistry-, pack-, BMS- and application-specific interpretations; do not introduce universal battery safety thresholds.
+### E. Battery-domain and commercial approval
+- Validate each Skill using representative, lawfully licensed or permissioned data and qualified battery-domain reviewers.
+- Keep all interpretations chemistry-, pack-, BMS- and application-specific; no universal battery safety thresholds.
 - Keep outputs informational and human-reviewed. Do not control batteries or replace BMS/protection electronics, manufacturer controls or accredited laboratories.
-- Close rights clearance, publisher terms, payment/tax/refund/reconciliation and customer-support controls before public sales.
+- Complete rights clearance, publisher terms, payments, tax, refunds, reconciliation and customer-support controls before public sales.
 
-## 5. Release acceptance checklist
+## 6. Release acceptance checklist
 
-A production release may be considered only when every item below has linked, reviewable evidence tied to the exact release commit:
+A production release may be considered only when every item has reviewable evidence tied to the exact release commit:
 
-- [ ] All required CI workflows pass on the release commit.
-- [ ] 16 Skills pass package, schema, interface, unit and integration tests.
+- [x] Repository CI, all 16 Skill package/schema checks, API/dashboard conformance, SBOM, dependency audit and CodeQL pass on the inspected commit.
+- [ ] Trusted host factory implemented and tested with real identity and tenant-permission adapters.
+- [ ] OIDC issuer, audience, JWKS, membership, permission and MFA/session integration tests pass.
+- [ ] Production KMS signing, key rotation and revocation are verified.
+- [ ] Durable production PostgreSQL migrations, RLS, least privilege, audit, backup and restore are verified.
+- [ ] Evidence object storage and tenant authorisation are verified.
 - [ ] Independent security review is complete and critical/high findings are resolved.
 - [ ] All 16 Skills and every bundled dependency/data/content asset have documented distribution and commercial rights.
 - [ ] Battery-domain validation and qualified reviewer sign-off are complete.
-- [ ] OIDC, tenant membership, permission and MFA/session controls pass integration tests.
-- [ ] Production KMS signing, key rotation and revocation are verified.
-- [ ] Production PostgreSQL migrations, RLS, least privilege, audit, backup and restore are verified.
-- [ ] Evidence object storage and authorisation are verified.
 - [ ] Monitoring, incident response, load/reliability and rollback rehearsals pass.
 - [ ] Legal/commercial operating controls are approved.
 - [ ] Product owner and independent reviewers sign the release decision.
 
-## 6. Current release boundary
+## 7. Current release boundary
 
-**Current state: engineering foundation and reference dashboard; not a production SaaS deployment.**
+**Current state: CI-validated engineering foundation and reference dashboard; not a production SaaS deployment.**
 
-The safe next deployment target is an isolated staging environment after the real host adapters and service configuration are implemented. The present free database is temporary and should be used only for non-production testing. No live customer data, payments, safety-critical workflow or public commercial Skill listing should be enabled before all release gates are closed.
+The next safe technical milestone is a fully wired staging deployment with real provider adapters and a durable non-production database. No live customer data, payments, safety-critical workflow or public commercial Skill listing should be enabled until all gates above are closed.
