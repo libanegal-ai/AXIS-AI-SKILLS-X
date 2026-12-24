@@ -111,6 +111,8 @@ A successful run validates only the exact commit and scope shown. Later commits 
 
 | AXIS Completion Release Conformance (catalogue status alignment) | `d84b5917abb47357747dff46c0fc12f1b3bfc370` | Success [Run 51626011552](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51626011552) | Re-ran all 30 engine, 16 agent, 12 surface, commerce/finance, OIDC/readiness and HTTP host suites after aligning catalogue metadata with tested baseline algorithms |
 
+| Production readiness hardening (single-snapshot dependency probes; per-gate evidence provenance and exact gate binding) | `8a27f362654d23abc0f055a99ff5d0b4cf74cca4` | Success [Run 51626523245](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51626523245) | Unit-test evidence only; does not provision OIDC/KMS/HSM, deploy infrastructure or establish production approval |
+
 ## 7. Release decision
 
 **Not approved for production.** The repository has substantial engineering foundations, tested catalogues and a working prototype, but the complete product, production deployment, external identity/KMS/payment integrations and independent assurance are not evidenced as finished.
