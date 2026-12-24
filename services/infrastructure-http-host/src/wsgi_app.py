@@ -6,6 +6,8 @@ operational-control capability. Deploy behind a hardened production WSGI server.
 """
 from __future__ import annotations
 import json
+import time
+from metrics import RequestMetrics
 from contextlib import nullcontext
 from urllib.parse import parse_qs
 from pipeline import InfrastructureIntelligencePipeline, InfrastructurePipelineError
@@ -23,7 +25,7 @@ class InfrastructureWSGIApp:
     def __init__(self, *, principal_resolver, pipeline: InfrastructureIntelligencePipeline,
                  resilience_api: InfrastructureResilienceReadAPI, actor_context=None,
                  asset_catalog_api=None, skills_catalog_api=None, evidence_catalog_api=None,
-                 surface_gateway=None, readiness_check=None):
+                 surface_gateway=None, readiness_check=None, metrics=None):
         if not callable(principal_resolver):
             raise InfrastructureHTTPError("trusted principal resolver required")
         self._principal_resolver=principal_resolver
@@ -35,8 +37,32 @@ class InfrastructureWSGIApp:
         self._evidence_catalog_api=evidence_catalog_api
         self._surface_gateway=surface_gateway
         self._readiness_check=readiness_check
+        self._metrics=metrics or RequestMetrics()
 
     def __call__(self,environ,start_response):
+        started=time.monotonic()
+        route=self._metric_route(environ.get("PATH_INFO",""))
+        def observed_start(status,headers,exc_info=None):
+            try:code=int(status.split(" ",1)[0])
+            except (ValueError,AttributeError):code=500
+            self._metrics.record(route,code,max(0.0,time.monotonic()-started))
+            if exc_info is None:return start_response(status,headers)
+            return start_response(status,headers,exc_info)
+        return self._dispatch(environ,observed_start)
+
+    @staticmethod
+    def _metric_route(path):
+        if path=="/healthz":return "health"
+        if path=="/readyz":return "readiness"
+        if path=="/metrics":return "metrics"
+        if path.startswith("/v1/surfaces/"):return "surface"
+        if path in {"/v1/assets","/v1/skills","/v1/evidence"}:return "catalogue"
+        if path.startswith("/v1/infrastructure/resilience/"):return "resilience"
+        if path=="/v1/infrastructure/events":return "ingest"
+        if path=="/v1/infrastructure/graph-snapshots":return "snapshot"
+        return "other"
+
+    def _dispatch(self,environ,start_response):
         method=environ.get("REQUEST_METHOD","")
         path=environ.get("PATH_INFO","")
         query={k:v[-1] for k,v in parse_qs(environ.get("QUERY_STRING",""),keep_blank_values=True).items()}
@@ -66,6 +92,12 @@ class InfrastructureWSGIApp:
                 return self._send(start_response,result["status"],result["body"],result.get("headers"))
             if method not in ("POST","GET"):
                 return self._send(start_response,405,{"error":"method_not_allowed"})
+            if path=="/metrics" and method=="GET":
+                payload=self._metrics.render()
+                start_response("200 OK",[("Content-Type","text/plain; version=0.0.4; charset=utf-8"),
+                    ("Content-Length",str(len(payload))),("Cache-Control","no-store"),
+                    ("X-Content-Type-Options","nosniff")])
+                return [payload]
             if path=="/readyz" and method=="GET":
                 if not callable(self._readiness_check):
                     return self._send(start_response,503,{"status":"not_ready","reason":"readiness_not_configured"})
@@ -135,7 +167,7 @@ class InfrastructureWSGIApp:
         payload=json.dumps(body,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode("utf-8")
         labels={200:"OK",201:"Created",202:"Accepted",400:"Bad Request",401:"Unauthorized",
                 403:"Forbidden",404:"Not Found",405:"Method Not Allowed",413:"Payload Too Large",
-                415:"Unsupported Media Type"}
+                415:"Unsupported Media Type",503:"Service Unavailable"}
         headers=[("Content-Type","application/json; charset=utf-8"),("Content-Length",str(len(payload))),
                  ("Cache-Control","no-store"),("X-Content-Type-Options","nosniff"),
                  ("Referrer-Policy","no-referrer")]
