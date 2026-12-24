@@ -1,3 +1,4 @@
+import hashlib
 import json
 import unittest
 import uuid
@@ -115,11 +116,13 @@ class GovernanceTests(unittest.TestCase):
                                         "event_type": "skills.execution.completed"})
 
     def test_policy_adapter_persists_and_returns_decision_reference(self):
-        engine = SimpleNamespace(evaluate=lambda **kw: {
-            "decision": "allow", "tenant_id": TENANT, "actor_id": ACTOR,
-            "skill_id": "axis.demo.skill", "skill_version": "1.0.0",
-            "input_sha256": "f"*64,
-        })
+        def evaluate(**kw):
+            digest = hashlib.sha256(json.dumps(kw["input_payload"], sort_keys=True,
+                separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+            return {"decision": "allow", "tenant_id": TENANT, "actor_id": ACTOR,
+                "skill_id": "axis.demo.skill", "skill_version": "1.0.0",
+                "input_sha256": digest}
+        engine = SimpleNamespace(evaluate=evaluate)
         adapter = DurableGCTIPolicyAdapter(
             engine=engine, store=self.store, policy_version="gcti-v1")
         principal = SimpleNamespace(tenant_id=TENANT, account_id=ACTOR)
