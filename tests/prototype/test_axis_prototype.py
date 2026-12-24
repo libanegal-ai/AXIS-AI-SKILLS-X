@@ -56,11 +56,14 @@ class PrototypeTests(unittest.TestCase):
         duplicates = sorted({x for x in self.parser.ids if self.parser.ids.count(x) > 1})
         self.assertEqual(duplicates, [])
 
-    def test_no_external_scripts_frames_or_form_submissions(self):
-        self.assertEqual(self.parser.external_scripts, [])
+    def test_only_local_api_client_script_and_no_remote_frames_or_forms(self):
+        self.assertEqual(self.parser.external_scripts, ["./axis-api.js"])
         self.assertEqual(self.parser.external_frames, [])
         self.assertEqual(self.parser.external_forms, [])
         self.assertNotRegex(self.html, r'''(?:src|href)\s*=\s*["']https?://''')
+        api_client = HTML.parent / "axis-api.js"
+        self.assertTrue(api_client.is_file())
+        self.assertIn("credentials:\"same-origin\"", api_client.read_text(encoding="utf-8"))
 
     def test_prototype_does_not_make_network_calls_or_persist_browser_data(self):
         for forbidden in (
