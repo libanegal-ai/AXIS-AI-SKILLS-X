@@ -67,9 +67,11 @@ isolation is tested separately.
 
 ## Execution recovery and reconciliation
 
-The orchestrator now requires a durable recovery-registration callback after quota
-reservation and before dispatch. If recovery registration fails, it cancels the
-reservation and blocks dispatch. The recovery worker uses the original tenant,
+The PostgreSQL quota adapter now creates the recovery case in the same database
+transaction as the quota reservation, so both commit or neither does. The
+orchestrator accepts that atomic recovery-case reference; other host adapters must
+supply a durable recovery-registration callback before dispatch. If no durable
+recovery case can be created, it cancels the reservation and blocks dispatch. The recovery worker uses the original tenant,
 actor and idempotency key to inspect an existing runtime operation; it never
 re-executes a Skill.
 
