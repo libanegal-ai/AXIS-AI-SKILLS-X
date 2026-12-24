@@ -31,6 +31,8 @@ def evaluate_release(*,release_sha:str,evidence:Mapping[str,Mapping[str,Any]],ev
    results.append(GateResult(gate,False,ref,"independent_evidence_verification_failed"));continue
   if item.get("release_sha")!=release_sha:
    results.append(GateResult(gate,False,ref,"evidence_not_bound_to_release_commit"));continue
+  if item.get("gate_id")!=gate or not isinstance(item.get("issued_at"),str) or not item.get("issuer"):
+   results.append(GateResult(gate,False,ref,"evidence_provenance_or_gate_binding_missing"));continue
   if gate=="independent_security_review" and item.get("reviewer_independent") is not True:
    results.append(GateResult(gate,False,ref,"independent_reviewer_not_confirmed"));continue
   if gate in {"staging_acceptance","backup_restore_dr","monitoring_alerting","domain_safety_and_privacy_review"} and item.get("status")!="passed":
