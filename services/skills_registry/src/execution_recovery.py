@@ -10,6 +10,14 @@ import uuid
 from typing import Any, Callable, Mapping
 
 _SHA = re.compile(r"^[a-f0-9]{64}$")
+_KEY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$")
+
+
+def _uuid(value: Any, field: str) -> str:
+    try:
+        return str(uuid.UUID(value))
+    except (TypeError, ValueError, AttributeError):
+        raise ExecutionRecoveryError(f"{field} must be a UUID") from None
 
 
 class ExecutionRecoveryError(RuntimeError):
@@ -40,22 +48,43 @@ class ExecutionRecoveryCoordinator:
         """Discover and reconcile expired/pending cases for one tenant actor."""
         if not callable(getattr(self.store, "recovery_pending", None)):
             raise TypeError("store.recovery_pending is required for batch recovery")
+        tenant = _uuid(tenant_id, "tenant_id")
+        actor = _uuid(actor_id, "actor_id")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise ExecutionRecoveryError("limit must be between 1 and 500")
         cases = self.store.recovery_pending(
-            tenant_id=tenant_id, actor_id=actor_id, limit=limit)
-        return [self.recover(
-            tenant_id=tenant_id, actor_id=actor_id,
-            reservation_id=item["reservation_id"],
-            idempotency_key=item["idempotency_key"])
-            for item in cases]
+            tenant_id=tenant, actor_id=actor, limit=limit)
+        if not isinstance(cases, list):
+            raise ExecutionRecoveryError("recovery_pending must return a list")
+        results = []
+        for item in cases:
+            try:
+                if not isinstance(item, Mapping):
+                    raise ExecutionRecoveryError("recovery case must be an object")
+                results.append(self.recover(
+                    tenant_id=tenant, actor_id=actor,
+                    reservation_id=item.get("reservation_id"),
+                    idempotency_key=item.get("idempotency_key")))
+            except Exception as exc:
+                results.append({"status": "worker_error",
+                                "error_code": type(exc).__name__})
+        return results
 
     def recover(self, *, tenant_id: str, actor_id: str, reservation_id: str,
                 idempotency_key: str) -> Mapping[str, Any]:
         """Reconcile one reservation; never starts or repeats runtime work."""
+        tenant = _uuid(tenant_id, "tenant_id")
+        actor = _uuid(actor_id, "actor_id")
+        reservation = _uuid(reservation_id, "reservation_id")
+        if not isinstance(idempotency_key, str) or not _KEY.fullmatch(idempotency_key):
+            raise ExecutionRecoveryError("idempotency_key is invalid")
         claim = self.store.recovery_claim(
-            reservation_id=reservation_id, tenant_id=tenant_id,
-            actor_id=actor_id, worker_id=self.worker_id,
+            reservation_id=reservation, tenant_id=tenant,
+            actor_id=actor, worker_id=self.worker_id,
             lease_seconds=self.lease_seconds,
         )
+        if not isinstance(claim, Mapping):
+            raise ExecutionRecoveryError("recovery claim must return an object")
         if claim.get("status") != "leased":
             return {"status": claim.get("status", "invalid_claim"),
                     "recovery_id": claim.get("recovery_id"),
@@ -63,7 +92,7 @@ class ExecutionRecoveryCoordinator:
 
         try:
             receipt = self.runtime.lookup(
-                tenant_id=tenant_id, actor_id=actor_id,
+                tenant_id=tenant, actor_id=actor,
                 idempotency_key=idempotency_key,
             )
         except Exception:
@@ -74,8 +103,8 @@ class ExecutionRecoveryCoordinator:
         # never redispatch.
         if not isinstance(receipt, Mapping) or receipt.get("verified") is not True:
             result = self.store.recovery_finalize(
-                reservation_id=reservation_id, tenant_id=tenant_id,
-                actor_id=actor_id, worker_id=self.worker_id,
+                reservation_id=reservation, tenant_id=tenant,
+                actor_id=actor, worker_id=self.worker_id,
                 runtime_status="unknown", actual_cost_minor=0,
                 result_sha256="", execution_id="",
                 error_code="runtime_receipt_unavailable_or_unverified",
@@ -83,8 +112,8 @@ class ExecutionRecoveryCoordinator:
             return {"status": result, "recovery_id": claim.get("recovery_id")}
 
         expected = {
-            "tenant_id": tenant_id,
-            "actor_id": actor_id,
+            "tenant_id": tenant,
+            "actor_id": actor,
             "idempotency_key": idempotency_key,
         }
         if any(receipt.get(k) != v for k, v in expected.items()):
@@ -101,7 +130,7 @@ class ExecutionRecoveryCoordinator:
         actual = receipt.get("actual_cost_minor")
         digest = receipt.get("result_sha256")
         execution_id = receipt.get("execution_id")
-        if (status not in {"succeeded", "failed"}
+        if (not isinstance(status, str) or status not in {"succeeded", "failed"}
             or isinstance(actual, bool) or not isinstance(actual, int) or actual < 0
             or not isinstance(digest, str) or not _SHA.fullmatch(digest)
             or not isinstance(execution_id, str) or not execution_id or len(execution_id) > 256):
@@ -115,8 +144,8 @@ class ExecutionRecoveryCoordinator:
             return {"status": result, "recovery_id": claim.get("recovery_id")}
 
         result = self.store.recovery_finalize(
-            reservation_id=reservation_id, tenant_id=tenant_id,
-            actor_id=actor_id, worker_id=self.worker_id,
+            reservation_id=reservation, tenant_id=tenant,
+            actor_id=actor, worker_id=self.worker_id,
             runtime_status=status, actual_cost_minor=actual,
             result_sha256=digest, execution_id=execution_id,
         )
