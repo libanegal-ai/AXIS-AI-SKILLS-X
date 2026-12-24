@@ -20,7 +20,7 @@ Required invariants:
 6. A stale worker cannot finalize after its lease expires or ownership changes.
 7. The recovery database role is separate from ordinary application credentials.
 8. Recovery events are append-only and tenant/actor scoped by forced RLS.
-9. Eight expired/crashed lease attempts are the automatic retry ceiling; further work requires manual review.
+9. Eight lease claims are the automatic retry ceiling; crashes leave an expiring lease for a later claim, and further attempts require manual review.
 10. No operator action may cause a second runtime dispatch under the original idempotency key.
 
 ## 2. Database roles and migration order
