@@ -15,16 +15,16 @@ GRANT USAGE ON SCHEMA public TO axis_skills_app;
 GRANT SELECT, INSERT ON axis_skill_registry_versions TO axis_skills_app;
 GRANT SELECT, INSERT ON axis_gcti_policy_decisions TO axis_skills_app;
 GRANT SELECT, INSERT ON axis_skill_execution_evidence TO axis_skills_app;
-GRANT SELECT, INSERT, UPDATE ON axis_skill_quota_budgets TO axis_skills_app;
-GRANT SELECT ON axis_skill_quota_reservations TO axis_skills_app;
+GRANT SELECT ON axis_skill_quota_budgets, axis_skill_quota_reservations TO axis_skills_app;
 GRANT EXECUTE ON FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,char(64),bigint,char(3),uuid) TO axis_skills_app;
 GRANT EXECUTE ON FUNCTION axis_skill_quota_settle(uuid,varchar,bigint) TO axis_skills_app;
+
+INSERT INTO axis_skill_quota_budgets(tenant_id,actor_id,currency,quota_limit_minor)
+VALUES ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','GBP',1000);
 
 SET ROLE axis_skills_app;
 SELECT set_config('axis.tenant_id','11111111-1111-4111-8111-111111111111',false);
 SELECT set_config('axis.actor_id','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
-INSERT INTO axis_skill_quota_budgets(tenant_id,actor_id,currency,quota_limit_minor)
-VALUES ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','GBP',1000);
 INSERT INTO axis_gcti_policy_decisions
  (tenant_id,actor_id,skill_id,skill_version,input_sha256,policy_version,decision,reason_codes)
 VALUES
@@ -78,7 +78,7 @@ BEGIN
  SELECT reserved_minor,spent_minor INTO v_reserved,v_spent FROM axis_skill_quota_budgets
   WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP';
  IF v_reserved<>0 OR v_spent<>250 THEN RAISE EXCEPTION 'settlement accounting incorrect'; END IF;
- IF axis_skill_quota_settle(:'first_reservation_id'::uuid,'settled',250)<>'idempotent_replay' THEN
+ IF axis_skill_quota_settle((SELECT reservation_id FROM axis_skill_quota_reservations WHERE idempotency_key='idem-live-000001'),'settled',250)<>'idempotent_replay' THEN
    RAISE EXCEPTION 'settlement replay failed';
  END IF;
 END $$;
