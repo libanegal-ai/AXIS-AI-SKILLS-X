@@ -25,7 +25,7 @@ This service composes tenant-scoped Registry lookup, GCTI SkillPolicyEngine, ato
 - cost_estimator(...): server-side integer minor-unit estimate and currency.
 - quota_reserve(...): atomic tenant budget/quota reservation and unique constraint on tenant + actor + idempotency key. Never implement as read then write.
 - quota_settle(...): idempotent settlement/cancellation tied to reservation ID and tenant.
-- recovery_register(reservation_id, tenant_id, actor_id, idempotency_key): fallback durable recovery case creation before dispatch when quota_reserve did not return an atomic recovery_case_id.
+- quota_reserve(...): must atomically create the quota reservation and recovery case and return both reservation_id and recovery_case_id.
 - audit_append(event): durable append-only evidence store.
 - clock(): trusted UTC Unix timestamp.
 - policy_engine: existing SkillPolicyEngine.
@@ -45,9 +45,9 @@ Pass the orchestrator instance to DeveloperAPIGateway(..., orchestrator=...). In
 
 ## Recovery safety
 
-SkillOrchestrator requires a durable recovery case before dispatch. The PostgreSQL
-quota adapter returns that case atomically with the reservation; alternate host
-adapters must provide recovery_register as a fallback. The registry recovery module exposes
+SkillOrchestrator requires a durable recovery case before dispatch. The PostgreSQL quota adapter returns that case atomically with the reservation.
+Every host quota adapter must implement the same atomic reservation-plus-recovery
+contract; no non-atomic fallback is accepted. The registry recovery module exposes
 ExecutionRecoveryCoordinator.recover_pending(...) for scheduled workers.
 The worker may inspect and reconcile an existing runtime operation by its original
 idempotency key, but has no runtime execution capability. It only settles quota
