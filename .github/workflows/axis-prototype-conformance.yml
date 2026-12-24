@@ -1,0 +1,40 @@
+name: AXIS Interactive Prototype Conformance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/axis-universal-mobility-prototype/**"
+      - "tests/prototype/**"
+      - ".github/workflows/axis-prototype-conformance.yml"
+  pull_request:
+    paths:
+      - "apps/axis-universal-mobility-prototype/**"
+      - "tests/prototype/**"
+      - ".github/workflows/axis-prototype-conformance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: axis-prototype-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prototype-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate interactive prototype
+        run: python -m unittest discover -s tests/prototype -p 'test_*.py' -v
