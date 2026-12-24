@@ -98,13 +98,23 @@ No production or commercial activation until all of these are evidenced:
 
 ## 8. Current completion statement
 
-**Completed and CI-verified:**
+**Completed and CI-verified at code and PostgreSQL integration-test level:**
 - Six-domain catalog conformance and the 18 package contract checks.
-- A new Skills Orchestrator composes tenant-bound Registry lookup, GCTI policy evaluation, atomic-quota adapter contract, the verified Skills Execution Engine, settlement and evidence callbacks.
-- DeveloperAPIGateway now supports an injected orchestrator execution path; when configured, it bypasses the legacy direct SecureSkillRuntime handler path.
-- Ten orchestrator unit tests and twelve Developer API tests passed in CI run 51600206848. The Developer API suite includes a delegation test proving the configured orchestrator path is used instead of the legacy registry/handler path.
-- All eight jobs in run 51600206848 succeeded, including all six domain suites and catalog integration.
+- Skills Orchestrator composes tenant-bound Registry lookup, GCTI policy evaluation, quota reservation, Skills Execution Engine, settlement and evidence callbacks. Developer API delegates through the injected orchestrator when configured.
+- PostgreSQL Registry now has a tenant-scoped immutable version read method for orchestrator lookup.
+- Added `services/skills_registry/src/postgres_governance.py`: host-injected durable GCTI decision, atomic quota, settlement and append-only evidence adapters. Added a durable GCTI policy wrapper that persists allow/deny outcomes and binds the returned decision ID to the exact tenant, actor, Skill/version and input digest.
+- Added migration `005_gcti_quota_evidence.sql`: forced RLS for quota budgets, GCTI decisions, reservations and execution evidence; append-only decision/evidence triggers; idempotent quota reservation and settlement functions; deterministic evidence event keys.
+- The quota functions are owned by a dedicated `axis_skills_owner` role with `NOSUPERUSER NOBYPASSRLS`; policy-decision writes are separated into a GCTI writer role. Runtime roles are not granted direct quota-budget or reservation mutation.
+- Live PostgreSQL 16 CI run **51602426373 — success**. It applied migrations 004/005 and tested Registry RLS, quota reservation, replay/no double reservation, idempotency conflict, quota ceiling, settlement/replay, append-only evidence, cross-tenant read/write isolation, FORCE RLS and non-BYPASSRLS roles.
+- Skills Registry CI run **51602426598 — success; 33 unit tests passed**. Includes tenant-bound Registry read and PostgreSQL governance adapter contract/policy-binding tests.
+- Six-domain orchestration integration run **51601995645 — all 8 jobs passed**, including orchestrator/API delegation, catalog integration and all six domain Skill suites.
+- Live Road/Skills PostgreSQL integration run **51602426610 — success**.
 
-**Not yet completed:** live Registry registration/readback, production-grade atomic quota adapter, live GCTI policy store, live durable evidence store, independently reviewed external sandbox operation, database/RLS/concurrency testing and production release gates. The orchestration unit tests use fake adapters and do not prove those host services are deployed or secure.
+**Still not completed / release gates remain closed:**
+- The live PostgreSQL test harness uses a CI-only GUC tenant/actor context shim. Production must use the signed identity context in identity migration 003, KMS-provisioned keys, real OIDC authentication and non-owner role grants. This CI run does not prove production identity or KMS configuration.
+- The new Python PostgreSQL adapters are host-injected and unit-tested; they are not yet wired into a deployed HTTP/API host or production service composition. No production database connection or secret provisioning has been performed.
+- No concurrent multi-session quota stress test, full API → GCTI → PostgreSQL quota → external sandbox → evidence end-to-end test, or failure/recovery chaos test is yet claimed.
+- External sandbox isolation, network egress denial, resource limits, secret isolation and cleanup still require independent review and live negative tests.
+- Package-store signing/attestation, licence/rights clearance, key rotation, revocation propagation, privacy/legal review, domain expert review and production operational ownership remain outstanding.
 
-This document records the verified boundary and defines the next implementation work. It is not a certification, regulatory opinion, safety assurance, production-readiness declaration or commercial-use permission.
+A successful CI run proves only the exact code and test environment in that run. It is not a production-readiness declaration, security certification, regulatory opinion, safety assurance or commercial-use permission.
