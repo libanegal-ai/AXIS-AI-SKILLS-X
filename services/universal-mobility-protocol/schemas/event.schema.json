@@ -1,0 +1,16 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"AXIS UMP Job Event",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["event_id","event_type","job_id","tenant_id","actor_id","occurred_at"],
+  "properties":{
+    "event_id":{"type":"string","minLength":1,"maxLength":128},
+    "event_type":{"type":"string","pattern":"^job\\.[a-z_]+$"},
+    "job_id":{"type":"string","minLength":1,"maxLength":128},
+    "tenant_id":{"type":"string","format":"uuid"},
+    "actor_id":{"type":"string","minLength":1,"maxLength":128},
+    "occurred_at":{"type":"string","format":"date-time"},
+    "payload_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}
+  }
+}
