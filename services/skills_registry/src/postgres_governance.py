@@ -205,6 +205,37 @@ class PostgresSkillsGovernanceStore:
             finally:
                 cur.close()
 
+    def recovery_review_queue(self, *, tenant_id: str, actor_id: str,
+                              limit: int = 100) -> list[Mapping[str, Any]]:
+        """Read-only manual-review queue, scoped to the active tenant and actor."""
+        tenant, actor = _identity(tenant_id, actor_id)
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise GovernanceStoreError("recovery review limit must be between 1 and 500")
+        with self.recovery_tx(tenant, actor) as conn:
+            cur = conn.cursor()
+            try:
+                cur.execute("""SELECT recovery_id::text,reservation_id::text,
+                    idempotency_key,last_error_code,attempt_count,runtime_status,
+                    execution_id,actual_cost_minor,created_at::text,updated_at::text
+                    FROM axis_skill_execution_recovery
+                    WHERE tenant_id=%s AND actor_id=%s AND status='needs_review'
+                    ORDER BY updated_at LIMIT %s""", (tenant, actor, limit))
+                rows = cur.fetchall()
+                return [{
+                    "recovery_id": str(uuid.UUID(row[0])),
+                    "reservation_id": str(uuid.UUID(row[1])),
+                    "idempotency_key": row[2],
+                    "last_error_code": row[3],
+                    "attempt_count": row[4],
+                    "runtime_status": row[5],
+                    "execution_id": row[6],
+                    "actual_cost_minor": row[7],
+                    "created_at": row[8],
+                    "updated_at": row[9],
+                } for row in rows]
+            finally:
+                cur.close()
+
     def recovery_claim(self, *, reservation_id: str, tenant_id: str,
                        actor_id: str, worker_id: str, lease_seconds: int = 60) -> Mapping[str, Any]:
         tenant, actor = _identity(tenant_id, actor_id)
