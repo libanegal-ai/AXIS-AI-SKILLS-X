@@ -19,3 +19,7 @@ Run:
 ```sh
 python -m unittest discover -s services/universal-mobility-protocol/tests -p 'test_*.py' -v
 ```
+
+
+## v0.2 implemented contracts
+Capability negotiation, authorised profile intersection, approval-bound invocation creation, idempotent accepted jobs, asynchronous state transitions, cancellation approval and atomic state/event persistence contracts are implemented in `src/protocol.py`. These remain host-adapter contracts and are not a live network or broker implementation.
