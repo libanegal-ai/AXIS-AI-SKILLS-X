@@ -317,5 +317,7 @@ No live Registry/PostgreSQL registration, API-to-policy-to-runtime transaction, 
 - Added architecture document `docs/engineering/AXIS-SMART-INFRASTRUCTURE-DIGITAL-TWIN-ARCHITECTURE-v1.0.md`.
 - Expanded catalog target from 36 to **42 packages**, with **24 Safety & Security Skills** and 18 Skills across six additional mobility domains. Added a dedicated CI job for the digital-twin core.
 - Safety/security and digital-twin capabilities remain read-only. No live BMS, SCADA, IoT, GIS, CMMS or access-control connectors; no writes, alarms, switching, machinery control, dispatch or automated work orders.
-- CI evidence will be added after the expanded workflow completes. No production deployment, live integration, safety certification, statutory compliance, cybersecurity assurance or commercial-use permission is claimed.
+- Final CI run **51605497864 — success; all 10 jobs passed**. Safety & Security job ran 24 suites × 4 tests = **96 passing tests**; digital-twin core ran **8 passing tests**; catalog integration ran **5 passing tests**; all six mobility-domain jobs and orchestration/API integration passed.
+- CI: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51605497864
+- This CI validates offline package contracts and synthetic reference logic only. No production deployment, live integration, safety certification, statutory compliance, cybersecurity assurance or commercial-use permission is claimed.
 - Outstanding: connector-specific permissions and contracts, signed source identity, production identity/KMS, secure ingestion and event storage, site acceptance, data retention and privacy review, graph scale/performance testing, recovery/availability testing, independent cyber and engineering assurance.
