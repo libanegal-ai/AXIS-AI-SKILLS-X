@@ -10,6 +10,8 @@ This service provides tenant-scoped Skill version metadata registration and offl
 - `migrations/004_skill_registry.sql`: PostgreSQL metadata table, forced RLS and immutable-row trigger.
 - `migrations/005_gcti_quota_evidence.sql`: tenant-scoped GCTI decisions, quota reservations/settlement and append-only execution evidence.
 - `migrations/006_execution_recovery.sql`: lease-fenced recovery cases and append-only recovery events.
+- `migrations/007_skill_catalogue_index.sql`: tenant/lifecycle discovery index for bounded catalogue reads.
+- `src/catalog_reader.py`: tenant-scoped read-only catalogue reader using the host signed-context transaction factory.
 - `tests/`: unit tests using local/fake adapters and in-memory ZIP archives.
 
 ## Package contract
