@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fleet Maintenance Pattern Summary Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "records"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "records": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}
