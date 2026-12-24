@@ -135,8 +135,8 @@ class ExecutionRecoveryCoordinator:
             or not isinstance(digest, str) or not _SHA.fullmatch(digest)
             or not isinstance(execution_id, str) or not execution_id or len(execution_id) > 256):
             result = self.store.recovery_finalize(
-                reservation_id=reservation_id, tenant_id=tenant_id,
-                actor_id=actor_id, worker_id=self.worker_id,
+                reservation_id=reservation, tenant_id=tenant,
+                actor_id=actor, worker_id=self.worker_id,
                 runtime_status="unknown", actual_cost_minor=0,
                 result_sha256="", execution_id="",
                 error_code="runtime_receipt_fields_invalid",
