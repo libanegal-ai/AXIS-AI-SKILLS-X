@@ -1,0 +1,9 @@
+{
+ "skill_id":"axis.road.roadside_assistance_breakdown_coordination",
+ "name":"AXIS Roadside Assistance & Breakdown Coordination","version":"0.1.0","status":"draft",
+ "description":"Structures caller-reported roadside assistance requests for human operator review; does not dispatch.",
+ "entrypoint":"src/skill.py:structure_request","input_schema":"schemas/input.schema.json","output_schema":"schemas/output.schema.json",
+ "permissions":["roadside.assistance.request.intake"],"tenant_isolation_required":true,"network_access":false,
+ "human_approval_required":true,"risk_level":"high","dependencies":[],
+ "rights":{"origin":"first_party_clean_room","external_commercial_use_allowed":false,"written_approval_required_for_external_distribution":true}
+}
