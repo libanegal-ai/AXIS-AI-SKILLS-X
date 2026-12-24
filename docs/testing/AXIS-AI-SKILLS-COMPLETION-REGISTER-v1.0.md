@@ -141,7 +141,7 @@ A Skill is not complete merely because its directory exists. Required gates:
 
 ## 9. Additional six mobility domains — first implementation tranche (18 Skills)
 
-Repository inventory updated 24 December 2026. All 18 packages below have a `SKILL.md`, Python source file and unit-test module present in the recursive Git tree. Each package contains eight unit-test cases in its test module (144 test cases in total). The dedicated CI workflow was created and its first run is queued; **no pass result is claimed until completed logs are inspected**.
+Repository inventory updated 24 December 2026. All 18 packages below have a `SKILL.md`, Python source file and unit-test module present in the recursive Git tree. Each package contains eight unit-test cases in its test module (144 test cases in total). The dedicated CI workflow completed successfully across all six domain matrix jobs. Logs were inspected: each domain ran 3 package test modules × 8 tests = 24 passing tests; 144 tests passed in total.
 
 ### Aviation (3)
 - `skills/aviation/aircraft-asset-configuration-intelligence/`
@@ -176,7 +176,9 @@ Repository inventory updated 24 December 2026. All 18 packages below have a `SKI
 ### Conformance workflow
 - Workflow: `.github/workflows/axis-six-mobility-domains-conformance.yml`
 - First run: [GitHub Actions run 51598474935](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51598474935)
-- Status at register update: queued; six-domain matrix not yet confirmed passed.
+- Status: completed successfully; six of six matrix jobs passed.
+- Evidence: each of the six job logs records three separate `Ran 8 tests` summaries and `OK`.
+- Total: 18 package test modules; 144 unit tests passed.
 - Tests use synthetic fixtures and check tenant scoping, timezone-aware timestamps, evidence references, purpose allowlists, deterministic digests, human-review marking and rejection of control/personal-data fields.
 
 ### Important implementation limitation
@@ -197,4 +199,4 @@ These are first-party baseline implementations with shared evidence-envelope val
 | Micromobility | 3 | 3 |
 | **Total** | **70** | **60** |
 
-The 10 rights-restricted Road specification-only packages remain quarantined. CI verification for Foundational 10 and Battery & Energy 16 remains a separate outstanding task. The six-domain workflow must complete successfully and its logs must be inspected before these 18 Skills can be called CI-passed. Integration through the central AXIS Skills Registry/Runtime, tenant/policy controls, audit/revocation and cross-domain end-to-end tests remains open.
+The 10 rights-restricted Road specification-only packages remain quarantined. CI verification for Foundational 10 and Battery & Energy 16 remains a separate outstanding task. The six-domain workflow completed successfully and all six job logs were inspected; these 18 Skills have CI unit-test pass evidence. This remains test evidence only, not production approval, domain certification or independent validation. Integration through the central AXIS Skills Registry/Runtime, tenant/policy controls, audit/revocation and cross-domain end-to-end tests remains open.
