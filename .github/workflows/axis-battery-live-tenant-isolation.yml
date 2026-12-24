@@ -1,0 +1,52 @@
+name: AXIS Battery Live Tenant Isolation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/identity/migrations/003_signed_tenant_context.sql"
+      - "services/infrastructure-persistence/migrations/**"
+      - "services/infrastructure-persistence/tests/integration/live_signed_two_tenant_rls.sql"
+      - ".github/workflows/axis-battery-live-tenant-isolation.yml"
+  pull_request:
+    paths:
+      - "services/identity/migrations/003_signed_tenant_context.sql"
+      - "services/infrastructure-persistence/migrations/**"
+      - "services/infrastructure-persistence/tests/integration/live_signed_two_tenant_rls.sql"
+      - ".github/workflows/axis-battery-live-tenant-isolation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-rls:
+    name: Real PostgreSQL signed-context two-tenant RLS
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: axis_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d axis_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Execute signed tenant-context and cross-tenant RLS tests
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d axis_test -v ON_ERROR_STOP=1 \
+            -f services/infrastructure-persistence/tests/integration/live_signed_two_tenant_rls.sql
