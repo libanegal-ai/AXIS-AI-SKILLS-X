@@ -223,6 +223,29 @@ BEGIN
  END IF;
 END $$;
 
+-- Expired/crashed worker attempts are bounded and eventually enter review.
+RESET ROLE;
+SET ROLE axis_skills_app;
+SELECT reservation_id AS recovery_retry_reservation_id
+ FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','recovery-retry-0001',
+      repeat('a',64),40,'GBP',:'policy_decision_id'::uuid)
+ WHERE reservation_status='reserved' \gset
+SELECT axis_skill_recovery_register(:'recovery_retry_reservation_id'::uuid,
+       'recovery-retry-0001');
+RESET ROLE;
+UPDATE axis_skill_execution_recovery SET attempt_count=8
+ WHERE reservation_id=:'recovery_retry_reservation_id'::uuid;
+SET ROLE axis_skills_recovery_worker;
+SELECT recovery_status AS retry_status
+ FROM axis_skill_recovery_claim(:'recovery_retry_reservation_id'::uuid,
+      '55555555-5555-4555-8555-555555555555'::uuid,60) \gset
+DO $
+BEGIN
+ IF :'retry_status' <> 'needs_review' THEN
+   RAISE EXCEPTION 'recovery attempt limit did not fence case';
+ END IF;
+END $;
+
 -- Same-tenant different-actor isolation for the recovery worker.
 SELECT set_config('axis.actor_id','99999999-9999-4999-8999-999999999999',false);
 DO $$
