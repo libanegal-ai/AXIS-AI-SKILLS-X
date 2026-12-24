@@ -1,0 +1,26 @@
+name: Road Traffic Mobility Flow Intelligence Conformance
+on:
+  push:
+    paths:
+      - 'skills/road/traffic-mobility-flow-intelligence/**'
+      - '.github/workflows/road-traffic-mobility-flow-intelligence.yml'
+  pull_request:
+    paths:
+      - 'skills/road/traffic-mobility-flow-intelligence/**'
+      - '.github/workflows/road-traffic-mobility-flow-intelligence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSON documents
+        run: |
+          python -c "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('skills/road/traffic-mobility-flow-intelligence').rglob('*.json')]"
+      - name: Run unit tests
+        run: python -m unittest discover -s skills/road/traffic-mobility-flow-intelligence/tests -v
