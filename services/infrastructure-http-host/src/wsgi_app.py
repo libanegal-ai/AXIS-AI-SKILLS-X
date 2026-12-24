@@ -22,7 +22,7 @@ class InfrastructureHTTPError(ValueError):
 class InfrastructureWSGIApp:
     def __init__(self, *, principal_resolver, pipeline: InfrastructureIntelligencePipeline,
                  resilience_api: InfrastructureResilienceReadAPI, actor_context=None,
-                 asset_catalog_api=None, skills_catalog_api=None)
+                 asset_catalog_api=None, skills_catalog_api=None):
         if not callable(principal_resolver):
             raise InfrastructureHTTPError("trusted principal resolver required")
         self._principal_resolver=principal_resolver
