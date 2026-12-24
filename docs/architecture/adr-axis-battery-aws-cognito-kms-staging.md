@@ -68,14 +68,21 @@ Do not reuse this asymmetric signature format for PostgreSQL RLS context unless 
 
 These are configuration identifiers, not credentials. Never commit real secret values, bearer tokens, database URLs, AWS access keys or private key material.
 
-## Required engineering work before staging
+## Implementation progress and remaining work
 
-1. Implement Cognito JWKS verification with a maintained JWT library, bounded cache, strict access-token profile validation and deterministic tests.
-2. Adapt the AXIS identity validator to accept a verified Cognito access-token principal without weakening issuer/client/token-use checks.
-3. Implement authoritative AXIS external-subject, account, membership, role and permission lookups.
-4. Implement AWS Secrets Manager HMAC retrieval and coordinated PostgreSQL key provisioning/rotation; retain fail-closed behaviour.
-5. Compose the actual Battery host factory, PostgreSQL pool, repository, audit/evidence adapters and all 16 Skill adapters.
-6. Pin and review runtime dependencies and licences; generate the SBOM.
+The repository now contains:
+- `RS256JWKSVerifier` for strict RS256/JWKS signature verification with bounded cache and key-rotation refresh.
+- `CognitoAccessTokenVerifier` to enforce exact Cognito issuer, `token_use=access`, exact `client_id`, and configured API scopes before mapping the verified client ID to the AXIS generic audience field.
+- `AWSSecretsManagerHMACKeyProvider` to retrieve a versioned HMAC secret through an injected AWS client, with a bounded in-process cache and explicit invalidation.
+- Unit tests for Cognito profile rejection and Secrets Manager key retrieval/cache behaviour.
+
+These are source additions, not verified live AWS integrations. The tests have not yet been run in CI for the latest commit. Remaining work:
+1. Implement and review the bounded HTTPS JWKS transport for the exact Cognito JWKS URL (timeouts, redirects, response-size cap and egress policy).
+2. Compose the Cognito verifier with `OIDCConfig` and `BatteryOIDCAuthenticator`; configure expected issuer, app client and API scopes from the real staging User Pool.
+3. Implement authoritative AXIS external-subject, account, membership, role and permission lookups against the approved identity data source.
+4. Instantiate the AWS SDK clients using a verified least-privilege workload identity path; pin and review the SDK dependency and licences.
+5. Provision and rotate the matching PostgreSQL HMAC verifier key through a separate privileged process; verify app-role access restrictions.
+6. Compose the actual Battery host factory, PostgreSQL pool, repository, audit/evidence adapters and all 16 Skill adapters.
 7. Test Cognito invalid/expired/wrong-client/ID-token/unknown-kid cases; Secrets Manager and KMS denial/outage; HMAC rotation/revocation; and two-tenant RLS isolation.
 8. Run migrations against the dedicated staging PostgreSQL database and verify backup/restore.
 9. Only then create a restricted, synthetic-data-only Render staging web service. Do not alter the existing LIVE service.
