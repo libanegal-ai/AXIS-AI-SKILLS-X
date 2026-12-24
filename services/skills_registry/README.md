@@ -34,6 +34,8 @@ Migration `migrations/005_gcti_quota_evidence.sql` adds tenant-scoped GCTI decis
 The quota SECURITY DEFINER functions are owned by a separately provisioned `axis_skills_owner` role that must be `NOSUPERUSER NOBYPASSRLS`; the migration transfers function ownership to this role and grants only the table operations required by those functions. Do not assign these functions to `postgres`, a superuser or a role with `BYPASSRLS`. The live CI harness provisions this role explicitly.
 
 - `src/postgres_governance.py`: host-injected DB-API adapters for durable GCTI decision records, atomic quota reservation/settlement, recovery registration/claim/finalization and append-only evidence. It requires trusted tenant+actor transaction factories; it does not open connections or load secrets.
+- `src/runtime_receipts.py`: read-only runtime-operation inspector that accepts only a compact signed receipt JWT, validates issuer/audience/time/type and tenant+actor+idempotency binding, and returns an allow-listed verified claim set. Inject `RS256JWKSVerifier` from the identity package for RS256/JWKS key rotation; inject a bounded HTTPS GET-only transport.
+- `src/recovery_worker_service.py`: bounded polling loop driven by a trusted control-plane tenant/actor work source; no cross-tenant database scan and no execution/dispatch capability.
 - `src/execution_recovery.py`: recovery worker that discovers pending cases, claims expiring leases, inspects the original runtime operation by idempotency key and reconciles only verified receipts. It has no execute/dispatch method; unknown or unverified outcomes go to manual review.
 - `recovery_review_queue(...)`: read-only tenant/actor-scoped listing for cases awaiting human review. Automatic lease recovery is capped at eight attempts.
 - Operational procedure: `docs/operations/AXIS-EXECUTION-RECOVERY-RUNBOOK-v1.0.md`.
@@ -87,14 +89,10 @@ re-executes a Skill.
 - If the normal execution path has already settled or cancelled the reservation,
   a later recovery claim closes the recovery case without calling the runtime.
 - ExecutionRecoveryCoordinator.recover_pending(...) is the batch entry point.
-  The host must schedule it and provide an authenticated runtime-inspection adapter
-  that verifies the runtime receipt signature and request binding before
-  returning verified=true. The worker's recovery_transaction_for_identity adapter
+  The host should compose it with `SignedRuntimeReceiptInspector`, an `RS256JWKSVerifier` from `services/identity/src/jwks_verifier.py`, and `RecoveryWorkerService`. The injected operation transport must be HTTPS GET-only with strict timeouts, response-size limits, redirects disabled or allow-listed, and egress restrictions. The trusted control-plane identity source supplies bounded tenant/actor pairs; no worker-wide RLS bypass is permitted. The worker's recovery_transaction_for_identity adapter
   must use the dedicated axis_skills_recovery_worker database role; ordinary
   application credentials must not be granted recovery claim/finalization.
 
 The SQL integration checks cover successful reconciliation, lease contention,
 unknown-outcome fencing, append-only recovery evidence, tenant/actor RLS and bounded retry-to-review transitions. These are
-CI tests with a test-only tenant-context shim, not a deployed worker, live runtime
-connector, production KMS/signature-verification integration or production
-recovery SLA.
+CI tests with a test-only tenant-context shim, not a deployed worker, live runtime connector, production OIDC/KMS configuration, external signed-receipt issuer integration or production recovery SLA.
