@@ -5,7 +5,7 @@ Transport-neutral, read-only ingestion contracts for pre-authorised infrastructu
 ## Included
 - Tenant/source/asset/event allowlists and injected signature verification.
 - Strict event-envelope validation, timezone-aware timestamps and canonical SHA-256.
-- Injected atomic persistence/idempotency adapter.
+- Injected atomic persistence/idempotency adapter.\n- PostgreSQL persistence adapter package in `services/infrastructure-persistence/` for tenant-scoped graph snapshots and source events.
 - Telemetry quality assessment: field allowlisting, timestamp sanity, freshness flags and deterministic payload digest.
 - Explicit review-only outputs; no operational action or control-plane calls.
 
