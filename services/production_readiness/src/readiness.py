@@ -7,15 +7,12 @@ class ReadinessProbe:
   if not isinstance(checks,Mapping) or set(checks)!=set(REQUIRED_DEPENDENCIES) or any(not callable(x) for x in checks.values()):
    raise ValueError("all six production dependency checks are mandatory")
   self.checks=dict(checks)
- def __call__(self):
-  results={}
-  for name,check in self.checks.items():
-   try:results[name]=check() is True
-   except Exception:results[name]=False
-  return all(results.values())
  def details(self):
+  # Evaluate every dependency exactly once per probe snapshot.
   results={}
   for name,check in self.checks.items():
    try:results[name]=check() is True
    except Exception:results[name]=False
   return {"ready":all(results.values()),"dependencies":results}
+ def __call__(self):
+  return self.details()["ready"]
