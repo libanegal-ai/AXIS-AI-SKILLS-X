@@ -1,0 +1,16 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"AXIS UMP Capability",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["provider_id","profile_id","profile_version","domains","operations","required_scope","max_payload_bytes"],
+  "properties":{
+    "provider_id":{"type":"string","minLength":1,"maxLength":128},
+    "profile_id":{"type":"string","minLength":1,"maxLength":128},
+    "profile_version":{"type":"string","pattern":"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"},
+    "domains":{"type":"array","uniqueItems":true,"items":{"enum":["road_automotive","aviation","maritime","railway","heavy_equipment","public_transport","micromobility"]}},
+    "operations":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":128}},
+    "required_scope":{"type":"string","minLength":1,"maxLength":128},
+    "max_payload_bytes":{"type":"integer","minimum":1,"maximum":1048576}
+  }
+}
