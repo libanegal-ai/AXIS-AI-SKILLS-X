@@ -29,6 +29,7 @@ The browser sends `Authorization: Bearer` and `X-Axis-Tenant-ID`. This matches t
 - `GET /healthz`
 - `GET /v1/assets?limit=50&offset=0` — requires `assets:read`
 - `GET /v1/skills?limit=50&offset=0` — requires `skills:catalogue:read`
+- `GET /v1/evidence?limit=50&offset=0` — requires `evidence:read`
 - `GET /v1/infrastructure/resilience/summary`
 - `GET /v1/infrastructure/resilience/impact?asset_ref=...`
 - `POST /v1/infrastructure/events`
@@ -36,7 +37,7 @@ The browser sends `Authorization: Bearer` and `X-Axis-Tenant-ID`. This matches t
 
 ## Important boundaries
 
-- The Developer page can load the live tenant Asset Registry and Skills Catalogue when the host, API and database are configured. The dedicated asset and Skills pages remain synthetic demo screens until their data views are connected. Evidence, marketplace, finance and Skill execution remain demo-only.
+- The Asset, Skills and Evidence pages can load their respective tenant-scoped read APIs when the host, API and database are configured. The demo create action still writes only to browser memory. Marketplace, finance and Skill execution remain demo-only.
 - The execution studio is a simulation. It must not be represented as executing an actual Skill.
 - Do not connect live actuation or safety-critical control systems.
 - Never put client secrets, signing keys, database credentials or long-lived tokens in this static application.
