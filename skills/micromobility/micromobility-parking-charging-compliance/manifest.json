@@ -1,0 +1,93 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.micromobility.micromobility-parking-charging-compliance",
+    "name": "AXIS Micromobility Parking & Charging Evidence",
+    "version": "0.1.0",
+    "summary": "Provides tenant-scoped, evidence-linked micromobility parking & charging evidence from authorised records.",
+    "description": "Domain-specific read-only intelligence for micromobility. It does not actuate devices, override OEM safeguards, autonomously enforce parking rules or determine statutory compliance.",
+    "domain": "micromobility",
+    "category": "parking-intelligence",
+    "tags": [
+      "axis",
+      "micromobility",
+      "parking",
+      "read-only",
+      "human-review"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": [
+      "micromobility.parking_charging_evidence.assessed",
+      "micromobility.parking_charging_evidence.review_required"
+    ]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-reference",
+    "entrypoint": "src/skill.py:assess",
+    "timeoutSeconds": 10,
+    "memoryMb": 64,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [
+      "micromobility:read"
+    ],
+    "dataClasses": [
+      "internal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Informational analysis only; no device actuation, remote start/stop or OEM safety override.",
+      "No autonomous enforcement or statutory parking/charging compliance determination.",
+      "Use privacy-minimised and de-identified evidence; local rules and competent review remain authoritative."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Pending-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": true,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "First-party clean-room baseline; no third-party material included.",
+      "No licence or permission to distribute or commercially use this package is granted."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-24T00:00:00Z",
+    "updatedAt": "2026-12-24T00:00:00Z"
+  },
+  "verification": {
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "packageStandard": "AXIS-USPT-001",
+    "executionStandard": "AXIS-USS-001",
+    "releaseGate": "not-approved-for-production"
+  }
+}
