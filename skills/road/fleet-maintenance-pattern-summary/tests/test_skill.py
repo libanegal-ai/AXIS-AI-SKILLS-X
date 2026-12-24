@@ -8,7 +8,7 @@ class Tests(unittest.TestCase):
  def test_valid(self):
   out=run(self.payload()); self.assertTrue(out["human_review_required"]); self.assertEqual(out["skill_version"],"0.1.0")
  def test_no_approval_claim(self):
-  out=run(self.payload()); self.assertFalse(out["predictive_failure_probability"] is None)
+  out=run(self.payload()); self.assertIsNone(out["predictive_failure_probability"])
  def test_bad_shape(self):
   with self.assertRaises(ValueError): run({"bad":True})
 if __name__=="__main__": unittest.main()
