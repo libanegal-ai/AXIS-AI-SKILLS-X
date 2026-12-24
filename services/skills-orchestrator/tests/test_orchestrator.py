@@ -28,9 +28,8 @@ class Tests(unittest.TestCase):
         self.subject=SkillOrchestrator(registry_get=lambda *a:self.record,
             policy_engine=self.policy,execution_engine=self.runtime,
             cost_estimator=lambda **kw:{"estimated_cost_minor":25,"currency":"GBP"},
-            quota_reserve=lambda **kw:{"status":"reserved","reservation_id":"res-1"},
+            quota_reserve=lambda **kw:{"status":"reserved","reservation_id":"res-1","recovery_case_id":"recovery-case-1"},
             quota_settle=lambda **kw:self.settlements.append(kw),
-            recovery_register=lambda **kw:"recovery-case-1",
             audit_append=lambda e:self.events.append(e),clock=lambda:2000)
     def call(self,**kw):
         args={"principal":self.principal,"skill_id":"axis.demo.skill",
@@ -43,15 +42,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(self.policy.calls),1); self.assertEqual(len(self.runtime.calls),1)
         self.assertEqual(self.settlements[0]["status"],"settled")
         self.assertEqual(self.events[-1]["event_type"],"skills.orchestration.execution_settlement_requested")
-    def test_recovery_registration_failure_cancels_and_blocks_dispatch(self):
-        self.subject.recovery_register=lambda **kw:(_ for _ in ()).throw(RuntimeError("recovery store offline"))
-        with self.assertRaisesRegex(SkillOrchestrationError,"recovery registration failed"):
-            self.call()
-        self.assertEqual(self.runtime.calls,[])
-        self.assertEqual(self.settlements[0]["status"],"cancelled_before_dispatch")
-
     def test_atomic_recovery_case_from_quota_adapter_skips_fallback(self):
-        self.subject.recovery_register=lambda **kw:(_ for _ in ()).throw(AssertionError("fallback must not run"))
         self.subject.reserve=lambda **kw:{"status":"reserved","reservation_id":"res-atomic",
             "recovery_case_id":"recovery-atomic-1"}
         result=self.call()
@@ -60,7 +51,7 @@ class Tests(unittest.TestCase):
 
     def test_missing_atomic_case_and_fallback_blocks_dispatch(self):
         self.subject.recovery_register=None
-        with self.assertRaisesRegex(SkillOrchestrationError,"recovery registration failed"):
+        with self.assertRaisesRegex(SkillOrchestrationError,"durable recovery case"):
             self.call()
         self.assertEqual(self.runtime.calls,[])
         self.assertEqual(self.settlements[0]["status"],"cancelled_before_dispatch")
@@ -99,7 +90,7 @@ class Tests(unittest.TestCase):
         def reserve(**kw):
             calls["count"]+=1
             if calls["count"]==1:
-                return {"status":"reserved","reservation_id":"res-1"}
+                return {"status":"reserved","reservation_id":"res-1","recovery_case_id":"recovery-case-1"}
             return {"status":"replay","reservation_id":"res-1","existing_status":"settled"}
         self.subject.reserve=reserve
         self.call()
