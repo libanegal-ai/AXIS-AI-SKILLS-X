@@ -4,6 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE ROLE axis_skills_app NOLOGIN NOSUPERUSER NOBYPASSRLS;
 CREATE ROLE axis_skills_owner NOLOGIN NOSUPERUSER NOBYPASSRLS;
 CREATE ROLE axis_gcti_writer NOLOGIN NOSUPERUSER NOBYPASSRLS;
+CREATE ROLE axis_skills_recovery_worker NOLOGIN NOSUPERUSER NOBYPASSRLS;
 
 CREATE OR REPLACE FUNCTION axis_current_tenant_id()
 RETURNS uuid LANGUAGE sql STABLE AS $$
@@ -15,7 +16,7 @@ RETURNS uuid LANGUAGE sql STABLE AS $$
 $$;
 
 GRANT USAGE ON SCHEMA public TO axis_skills_app;
-GRANT USAGE ON SCHEMA public TO axis_gcti_writer;
+GRANT USAGE ON SCHEMA public TO axis_gcti_writer,axis_skills_recovery_worker;
 \i services/skills_registry/migrations/004_skill_registry.sql
 \i services/skills_registry/migrations/005_gcti_quota_evidence.sql
 \i services/skills_registry/migrations/006_execution_recovery.sql
@@ -28,8 +29,8 @@ GRANT SELECT ON axis_skill_quota_budgets, axis_skill_quota_reservations TO axis_
 GRANT EXECUTE ON FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,character,bigint,character,uuid) TO axis_skills_app;
 GRANT EXECUTE ON FUNCTION axis_skill_quota_settle(uuid,varchar,bigint) TO axis_skills_app;
 GRANT EXECUTE ON FUNCTION axis_skill_recovery_register(uuid,varchar) TO axis_skills_app;
-GRANT EXECUTE ON FUNCTION axis_skill_recovery_claim(uuid,uuid,integer) TO axis_skills_app;
-GRANT EXECUTE ON FUNCTION axis_skill_recovery_finalize(uuid,uuid,varchar,bigint,character,varchar,varchar) TO axis_skills_app;
+GRANT EXECUTE ON FUNCTION axis_skill_recovery_claim(uuid,uuid,integer) TO axis_skills_recovery_worker;
+GRANT EXECUTE ON FUNCTION axis_skill_recovery_finalize(uuid,uuid,varchar,bigint,character,varchar,varchar) TO axis_skills_recovery_worker;
 
 -- Seed quota as the database administrator; application roles cannot change limits.
 INSERT INTO axis_skill_quota_budgets(tenant_id,actor_id,currency,quota_limit_minor)
@@ -139,6 +140,8 @@ SELECT reservation_id AS recovery_reservation_id
  WHERE reservation_status='reserved' \gset
 SELECT axis_skill_recovery_register(:'recovery_reservation_id'::uuid,
        'recovery-success-0001') AS recovery_case_id \gset
+RESET ROLE;
+SET ROLE axis_skills_recovery_worker;
 SELECT recovery_id AS recovery_lease_id
  FROM axis_skill_recovery_claim(:'recovery_reservation_id'::uuid,
       '55555555-5555-4555-8555-555555555555'::uuid,60)
@@ -170,7 +173,9 @@ BEGIN
     OR v_reserved<>0 OR v_spent<>330 THEN
    RAISE EXCEPTION 'verified recovery settlement/accounting mismatch';
  END IF;
-END $$;
+END $;
+RESET ROLE;
+SET ROLE axis_skills_app;
 
 -- Unknown runtime outcome is never re-dispatched or auto-charged: it is fenced
 -- for manual review and its reservation remains visible as reserved.
@@ -180,6 +185,8 @@ SELECT reservation_id AS recovery_unknown_reservation_id
  WHERE reservation_status='reserved' \gset
 SELECT axis_skill_recovery_register(:'recovery_unknown_reservation_id'::uuid,
        'recovery-unknown-0001');
+RESET ROLE;
+SET ROLE axis_skills_recovery_worker;
 SELECT recovery_id AS recovery_unknown_lease_id
  FROM axis_skill_recovery_claim(:'recovery_unknown_reservation_id'::uuid,
       '55555555-5555-4555-8555-555555555555'::uuid,60)
@@ -244,8 +251,7 @@ BEGIN
  IF (SELECT count(*) FROM axis_skill_quota_reservations)<>0 THEN RAISE EXCEPTION 'reservation RLS isolation failed'; END IF;
  IF (SELECT count(*) FROM axis_gcti_policy_decisions)<>0 THEN RAISE EXCEPTION 'policy RLS isolation failed'; END IF;
  IF (SELECT count(*) FROM axis_skill_execution_evidence)<>0 THEN RAISE EXCEPTION 'evidence RLS isolation failed'; END IF;
- IF (SELECT count(*) FROM axis_skill_execution_recovery)<>0 THEN RAISE EXCEPTION 'recovery RLS isolation failed'; END IF;
- IF (SELECT count(*) FROM axis_skill_execution_recovery_events)<>0 THEN RAISE EXCEPTION 'recovery event RLS isolation failed'; END IF;
+ 
 END $$;
 DO $$
 BEGIN
@@ -260,7 +266,18 @@ BEGIN
 END $$;
 
 RESET ROLE;
-DO $$
+SET ROLE axis_skills_recovery_worker;
+DO $
+BEGIN
+ IF (SELECT count(*) FROM axis_skill_execution_recovery)<>0 THEN
+   RAISE EXCEPTION 'recovery RLS isolation failed for worker';
+ END IF;
+ IF (SELECT count(*) FROM axis_skill_execution_recovery_events)<>0 THEN
+   RAISE EXCEPTION 'recovery event RLS isolation failed for worker';
+ END IF;
+END $;
+RESET ROLE;
+DO $
 DECLARE t text;
 BEGIN
  FOREACH t IN ARRAY ARRAY[
@@ -281,6 +298,9 @@ BEGIN
  END IF;
  IF (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname='axis_gcti_writer') THEN
   RAISE EXCEPTION 'GCTI writer must not bypass RLS';
+ END IF;
+ IF (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname='axis_skills_recovery_worker') THEN
+  RAISE EXCEPTION 'recovery worker must not bypass RLS';
  END IF;
 END $$;
 \echo 'LIVE SKILLS REGISTRY, GCTI, QUOTA, EVIDENCE, EXECUTION RECOVERY, IDEMPOTENCY AND TENANT-RLS TESTS PASSED'
