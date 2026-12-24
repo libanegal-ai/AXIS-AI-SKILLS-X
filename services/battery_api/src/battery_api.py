@@ -42,7 +42,7 @@ class BatteryAPI:
     asset=parts[3]
     if not _ID.fullmatch(asset): return self._r(400,{"error":"invalid_asset_ref"},request_id)
     if method=="GET":
-     self._need(p,"battery.passport.read"); row=self.repository.passport_get(p.tenant_id,asset)
+     self._need(p,"battery.passport.read"); row=self.repository.passport_get(p.tenant_id,asset,actor_id=p.actor_id)
      return self._r(200,{"asset_ref":asset,"passport":row[0] if row else None},request_id)
     if method=="PUT":
      self._need(p,"battery.passport.write")
@@ -53,7 +53,7 @@ class BatteryAPI:
     asset=parts[3]
     if not _ID.fullmatch(asset): return self._r(400,{"error":"invalid_asset_ref"},request_id)
     if method=="GET":
-     self._need(p,"battery.evidence.read"); rows=self.repository.evidence_list(p.tenant_id,asset)
+     self._need(p,"battery.evidence.read"); rows=self.repository.evidence_list(p.tenant_id,asset,actor_id=p.actor_id)
      return self._r(200,{"asset_ref":asset,"evidence":self._plain(rows)},request_id)
     if method=="POST":
      self._need(p,"battery.evidence.register")
@@ -74,7 +74,7 @@ class BatteryAPI:
     return self._r(200,out,request_id)
    if parts==["v1","battery","regulatory-obligations"] and method=="GET":
     self._need(p,"battery.regulatory.read")
-    rows=self.repository.regulatory_obligations_list(p.tenant_id,q.get("jurisdiction"))
+    rows=self.repository.regulatory_obligations_list(p.tenant_id,q.get("jurisdiction"),actor_id=p.actor_id)
     return self._r(200,{"obligations":self._plain(rows)},request_id)
    return self._r(404,{"error":"not_found"},request_id)
   except PermissionError: return self._r(403,{"error":"permission_denied"},request_id)
