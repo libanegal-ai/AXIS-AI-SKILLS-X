@@ -48,8 +48,15 @@ require exactly 700 reserved, zero spent and seven reservation rows for tenant A
 for tenant B.
 
 The test also injects a controlled reservation-insert failure and asserts that
-both the quota budget update and reservation row roll back atomically. It uses a
-CI-only GUC tenant/actor shim and test policy rows. It is a concurrency and
-transaction-atomicity regression test, not production signed-context/KMS
-certification, a high-volume load benchmark, or a guarantee of performance under
-production traffic. Production signed-context isolation is tested separately.
+both the quota budget update and reservation row roll back atomically, then
+removes the fault and retries the same idempotency key to verify recovery. A
+separate adapter contract test simulates database connection-pool exhaustion:
+connection acquisition fails closed without issuing SQL, and a later acquisition
+can succeed. Orchestrator tests verify that duplicate idempotency replays never
+dispatch twice, including after a runtime success whose quota settlement is
+unavailable; that unsettled case is safely fenced for reconciliation, not
+automatically repaired by this change. These are CI regression tests using a
+GUC tenant/actor shim or injected fake adapters, not production signed-context/
+KMS certification, a high-volume load benchmark, real pool saturation, or a
+guarantee of performance under production traffic. Production signed-context
+isolation is tested separately.
