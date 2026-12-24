@@ -142,7 +142,7 @@ class GovernanceTests(unittest.TestCase):
             worker_id=WORKER, runtime_status="unknown",
             actual_cost_minor=0, result_sha256="", execution_id="",
             error_code="runtime_unavailable")
-        self.assertEqual(result, "settled")
+        self.assertEqual(result, "needs_review")
 
     def test_evidence_append_uses_deterministic_integrity_keys(self):
         event = {"tenant_id": TENANT, "actor_id": ACTOR,
