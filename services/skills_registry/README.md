@@ -24,3 +24,7 @@ The verifier enforces configurable archive size, uncompressed size, file-count a
 - No package is executed or extracted. The returned manifest is not automatically trusted for execution.
 - Tests use in-memory data. No live PostgreSQL, deployment, external service or production security test is claimed.
 - Third-party materials must be excluded unless documented permission or a licence clearly permits the intended use, including commercial use.
+
+## Live PostgreSQL governance ledger
+
+Migration `migrations/005_gcti_quota_evidence.sql` adds tenant-scoped GCTI decisions, quota budgets/reservations and append-only execution evidence. Quota reserve and settlement are security-definer transactions with a fixed search path; FORCE RLS remains enabled on all governed tables. The CI test seeds a test budget as the database administrator, then runs assertions using a non-owner role without BYPASSRLS. Production still requires signed tenant context, KMS-managed keys, reviewed role grants and live host-adapter wiring.
