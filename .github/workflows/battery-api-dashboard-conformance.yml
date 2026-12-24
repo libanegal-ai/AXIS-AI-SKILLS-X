@@ -3,6 +3,12 @@ on:
   push:
     paths:
       - 'services/battery_api/**'
+      - 'services/battery_energy_integration/**'
+      - 'services/battery_energy_repository/**'
+      - 'services/identity/src/oidc_context.py'
+      - 'services/secure-runtime/src/security.py'
+      - 'requirements-battery-runtime.txt'
+      - 'requirements-battery-ci.txt'
       - 'apps/battery-energy-dashboard/**'
       - 'standards/api-contracts/openapi.yaml'
       - '.github/workflows/battery-api-dashboard-conformance.yml'
@@ -20,10 +26,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - name: Compile API
-        run: python -m py_compile services/battery_api/src/battery_api.py services/battery_api/src/wsgi.py
+      - name: Install pinned runtime and schema dependencies
+        run: python -m pip install -r requirements-battery-runtime.txt -r requirements-battery-ci.txt
+      - name: Compile API and composition modules
+        run: python -m py_compile services/battery_api/src/battery_api.py services/battery_api/src/wsgi.py services/battery_api/src/oidc_auth.py services/battery_api/src/host_composition.py
       - name: Run API tests
         working-directory: services/battery_api
         run: python -m unittest discover -s tests -v
+      - name: Run authenticated MVP composition tests
+        run: python -m unittest discover -s services/battery_api/tests -v
       - name: Validate dashboard artifact
         run: test -s apps/battery-energy-dashboard/index.html
