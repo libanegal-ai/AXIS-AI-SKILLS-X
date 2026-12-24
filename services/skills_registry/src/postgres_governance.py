@@ -37,7 +37,7 @@ def _canonical(value: Mapping[str, Any]) -> tuple[str, str]:
 
 
 class PostgresSkillsGovernanceStore:
-    """Durable host adapters backed by the 005 governance migration.
+    """Durable host adapters backed by governance migrations 005 and 006.
 
     transaction_for_identity(tenant_id, actor_id) must establish trusted signed
     PostgreSQL context and return a transaction context manager yielding a DB-API
