@@ -35,6 +35,19 @@ class ExecutionRecoveryCoordinator:
         self.runtime = runtime_inspector
         self.lease_seconds = lease_seconds
 
+    def recover_pending(self, *, tenant_id: str, actor_id: str,
+                        limit: int = 50) -> list[Mapping[str, Any]]:
+        """Discover and reconcile expired/pending cases for one tenant actor."""
+        if not callable(getattr(self.store, "recovery_pending", None)):
+            raise TypeError("store.recovery_pending is required for batch recovery")
+        cases = self.store.recovery_pending(
+            tenant_id=tenant_id, actor_id=actor_id, limit=limit)
+        return [self.recover(
+            tenant_id=tenant_id, actor_id=actor_id,
+            reservation_id=item["reservation_id"],
+            idempotency_key=item["idempotency_key"])
+            for item in cases]
+
     def recover(self, *, tenant_id: str, actor_id: str, reservation_id: str,
                 idempotency_key: str) -> Mapping[str, Any]:
         """Reconcile one reservation; never starts or repeats runtime work."""
