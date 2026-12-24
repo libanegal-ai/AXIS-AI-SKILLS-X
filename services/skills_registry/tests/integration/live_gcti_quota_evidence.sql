@@ -143,7 +143,7 @@ SELECT reservation_id AS recovery_reservation_id
 SELECT axis_skill_recovery_register(:'recovery_reservation_id'::uuid,
        'recovery-success-0001') AS recovery_case_id \gset
 COMMIT;
-DO $
+DO $$
 BEGIN
  BEGIN
   PERFORM * FROM axis_skill_recovery_claim(
