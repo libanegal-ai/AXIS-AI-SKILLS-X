@@ -239,13 +239,13 @@ SET ROLE axis_skills_recovery_worker;
 SELECT recovery_status
  FROM axis_skill_recovery_claim(:'recovery_retry_reservation_id'::uuid,
       '55555555-5555-4555-8555-555555555555'::uuid,60);
-DO $
+DO $$
 BEGIN
  IF (SELECT status FROM axis_skill_execution_recovery
       WHERE idempotency_key='recovery-retry-0001') <> 'needs_review' THEN
    RAISE EXCEPTION 'recovery attempt limit did not fence case';
  END IF;
-END $;
+END $$;
 
 -- Same-tenant different-actor isolation for the recovery worker.
 SELECT set_config('axis.actor_id','99999999-9999-4999-8999-999999999999',false);
