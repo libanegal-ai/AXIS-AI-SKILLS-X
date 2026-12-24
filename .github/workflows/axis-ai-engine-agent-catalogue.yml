@@ -25,5 +25,6 @@ jobs:
           python-version: "3.12"
       - name: Validate 30-engine and 16-agent catalogues
         run: |
+          python -m compileall -q services/ai_engine_registry services/agent_registry
           python -m unittest discover -s services/ai_engine_registry/tests -p 'test_*.py' -v
           python -m unittest discover -s services/agent_registry/tests -p 'test_*.py' -v
