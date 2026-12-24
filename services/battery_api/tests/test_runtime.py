@@ -1,4 +1,3 @@
-import os
 import sys
 import unittest
 from pathlib import Path
@@ -51,30 +50,37 @@ class RuntimeSettingsTests(unittest.TestCase):
 
 class RuntimeHealthTests(unittest.TestCase):
     class Pool:
-        def __init__(self, fail=False):
-            self.fail = fail
-        def connection(self, timeout):
-            if self.fail:
-                raise RuntimeError("database unavailable")
-            return self.Connection()
-        class Connection:
-            def __enter__(self):
-                return self
-            def __exit__(self, *args):
-                return False
-            def execute(self, sql):
-                if sql != "SELECT 1":
-                    raise AssertionError(sql)
-                return RuntimeHealthTests.Cursor()
         class Cursor:
             def fetchone(self):
                 return (1,)
 
+        class Connection:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def execute(self, sql):
+                if sql != "SELECT 1":
+                    raise AssertionError(sql)
+                return RuntimeHealthTests.Pool.Cursor()
+
+        def __init__(self, fail=False):
+            self.fail = fail
+
+        def connection(self, timeout):
+            if self.fail:
+                raise RuntimeError("database unavailable")
+            return self.Connection()
+
     def call(self, app, path):
         captured = {}
+
         def start_response(status, headers):
             captured["status"] = status
             captured["headers"] = dict(headers)
+
         body = b"".join(app({"PATH_INFO": path}, start_response))
         return captured, body
 
