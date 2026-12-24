@@ -268,3 +268,29 @@ No live Registry/PostgreSQL registration, API-to-policy-to-runtime transaction, 
 - **Orchestration integration CI 51601995645 — all 8 jobs passed**, including orchestrator/API integration and six mobility domain suites.
 - Verified plan: [Registry–GCTI–Runtime–API Integration Plan](../engineering/AXIS-MOBILITY-REGISTRY-GCTI-RUNTIME-API-INTEGRATION-PLAN-v1.0.md).
 - **Important boundary:** PostgreSQL CI uses a test-only GUC tenant/actor context shim. Production signed context (identity migration 003), KMS keys, real OIDC, deployment role provisioning and HTTP host wiring remain outstanding. No multi-session quota stress test, external sandbox assurance, production readiness, legal/commercial clearance or safety certification is claimed.
+
+## 2026-12-24 — Universal Infrastructure, Human & Asset Safety-Security vertical
+
+- Added the cross-domain `safety-security` Skill domain to the Universal Skill Manifest schema and the mobility-domain catalog adapter. This is a separate cross-domain vertical, not an eighth mobility domain.
+- Added **12 first-party Safety & Security Skills** under `skills/safety-security/`:
+  1. Human Safety Hazard Intake & Triage
+  2. Emergency Evacuation Readiness
+  3. Crowd Safety Density Assessment
+  4. Lone Worker Check-in Assurance
+  5. Structural Asset Condition Risk
+  6. Fire & Life Safety Readiness
+  7. Critical Utility Resilience
+  8. Physical Access Control Review
+  9. Security Incident Evidence Triage
+  10. Contractor Work Permit Safety
+  11. Environmental Exposure Risk Assessment
+  12. Business Continuity Dependency Intelligence
+- All 12 are draft v0.1.0, network-disabled, tenant-isolated, no third-party dependencies, no commercial permission, and require human approval. Outputs are informational; they do not actuate controls, dispatch responders, issue evacuation orders, grant/deny access or operate fire/life-safety systems.
+- Added shared input/output schemas and four unit tests per Skill: **48 Safety & Security unit tests passed**.
+- Extended catalog integration to validate **30 packages total** (18 additional mobility Skills + 12 Safety & Security Skills); catalog integration **5 tests passed**.
+- Added [AXIS Universal Infrastructure, Human & Asset Safety-Security Architecture v1.0](../engineering/AXIS-UNIVERSAL-INFRASTRUCTURE-HUMAN-ASSET-SAFETY-SECURITY-v1.0.md) and [AXIS Safety & Security Threat Model v1.0](../security/AXIS-SAFETY-SECURITY-THREAT-MODEL-v1.0.md).
+- Updated README and added a dedicated CI job to compile and test all 12 Safety & Security Skills.
+- **Final CI run 51603722167 — success; all 9 jobs passed**, including all six mobility domain suites, 12 Safety & Security suites, catalog integration and orchestration/API integration. Safety test logs show 12 suites × 4 tests = 48 passing tests; catalog integration shows 5 passing tests.
+- CI: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51603722167
+- Earlier runs 51603355024 and 51603551294 exposed, respectively, an unsupported manifest-domain enum, a missing test import path and an incomplete package source file. These were corrected before the final successful run; failed runs are retained as engineering history.
+- **Outstanding:** customer-specific hazard taxonomies and jurisdictional rules; cyber-resilience Skills; live facility/sensor/access-control integrations; signed source provenance; site acceptance; production OIDC/KMS host wiring; independent safety, privacy, legal and cybersecurity assurance; commercial rights clearance. No production readiness, safety certification, statutory compliance or guaranteed protection is claimed.
