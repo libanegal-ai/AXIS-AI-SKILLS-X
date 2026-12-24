@@ -22,7 +22,7 @@ API:
 - `GET /api/skills`
 - `POST /api/run/{skill-slug}` with a JSON object body
 
-The browser page lists all 16 Skills, accepts JSON input and displays structured JSON output. For accurate request shapes, consult each package's `schemas/input.schema.json` and `examples/synthetic-example.json`.
+The browser page lists all 16 Skills, automatically loads each package's synthetic example, accepts edited JSON input and displays structured JSON output. Each example can be executed directly as a smoke test. For accurate request shapes, consult each package's `schemas/input.schema.json` and `examples/synthetic-example.json`.
 
 ## Security and product boundaries
 
