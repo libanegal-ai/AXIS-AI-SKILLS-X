@@ -3,14 +3,25 @@
 **Assessment date:** 2026-12-25  
 **Repository:** `libanegal-ai/AXIS-AI-SKILLS-X`  
 **Branch:** `production-readiness/axis-battery-skills-2026-12-25`  
-**Latest inspected commit:** `ef6d409c8cc9b05b9ffcf63a9034fb16111761b5`  
+**Latest inspected commit:** `d060a0ce22f73dcd06dd1c612ec61044b463c461`  
 **Decision:** **NOT APPROVED FOR PRODUCTION OR PUBLIC COMMERCIAL RELEASE**
 
 This is an evidence-based engineering readiness record. It is not a security certification, legal opinion, battery safety case or release approval.
 
 ## 1. Verified engineering checks on the latest inspected commit
 
-The following GitHub Actions runs were inspected for commit `ef6d409c8cc9b05b9ffcf63a9034fb16111761b5`:
+The following six GitHub Actions workflows were inspected for commit `d060a0ce22f73dcd06dd1c612ec61044b463c461`; all six completed successfully:
+
+| Check | Run | Result |
+|---|---:|---|
+| AXIS Battery 16-Skill Prototype | 51690023577 | SUCCESS |
+| AXIS Battery SBOM Generation | 51690023621 | SUCCESS |
+| AXIS Battery & Energy Conformance | 51690023612 | SUCCESS |
+| Battery API and dashboard conformance | 51690023660 | SUCCESS |
+| AXIS Battery Skills Production Matrix | 51690023604 | SUCCESS |
+| AXIS Battery Security and Dependency Audit | 51690023560 | SUCCESS |
+
+The following earlier detailed checks were also inspected on commit `ef6d409c8cc9b05b9ffcf63a9034fb16111761b5`:
 
 | Check | Run | Result |
 |---|---:|---|
