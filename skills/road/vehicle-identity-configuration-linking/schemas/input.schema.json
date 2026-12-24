@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vehicle Identity & Configuration Linking Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "identifiers",
+    "records"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "identifiers": {
+      "type": "array"
+    },
+    "records": {
+      "type": "array"
+    }
+  }
+}
