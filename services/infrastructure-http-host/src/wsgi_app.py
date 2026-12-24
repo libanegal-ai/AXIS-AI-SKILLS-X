@@ -6,6 +6,7 @@ operational-control capability. Deploy behind a hardened production WSGI server.
 """
 from __future__ import annotations
 import json
+from contextlib import nullcontext
 from urllib.parse import parse_qs
 from pipeline import InfrastructureIntelligencePipeline, InfrastructurePipelineError
 from api import InfrastructureResilienceReadAPI
@@ -20,10 +21,11 @@ class InfrastructureHTTPError(ValueError):
 
 class InfrastructureWSGIApp:
     def __init__(self, *, principal_resolver, pipeline: InfrastructureIntelligencePipeline,
-                 resilience_api: InfrastructureResilienceReadAPI):
+                 resilience_api: InfrastructureResilienceReadAPI, actor_context=None):
         if not callable(principal_resolver):
             raise InfrastructureHTTPError("trusted principal resolver required")
         self._principal_resolver=principal_resolver
+        self._actor_context=actor_context
         self._pipeline=pipeline
         self._api=resilience_api
 
@@ -34,7 +36,12 @@ class InfrastructureWSGIApp:
         request={"method":method,"path":path,"query":query,"environ":environ}
         try:
             if path in ("/v1/infrastructure/resilience/summary","/v1/infrastructure/resilience/impact"):
-                result=self._api.handle(request)
+                principal=self._principal_resolver(request)
+                if not isinstance(principal,dict) or not isinstance(principal.get("actor_id"),str):
+                    return self._send(start_response,401,{"error":"authentication_required"})
+                scope=self._actor_context.bind(principal["actor_id"]) if self._actor_context is not None else nullcontext()
+                with scope:
+                    result=self._api.handle(request)
                 return self._send(start_response,result["status"],result["body"],result.get("headers"))
             if method not in ("POST","GET"):
                 return self._send(start_response,405,{"error":"method_not_allowed"})
