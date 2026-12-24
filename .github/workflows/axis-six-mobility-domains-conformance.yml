@@ -1,0 +1,39 @@
+name: AXIS Six Mobility Domains Skills Conformance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'skills/aviation/**'
+      - 'skills/maritime/**'
+      - 'skills/railway/**'
+      - 'skills/heavy-equipment/**'
+      - 'skills/public-transport/**'
+      - 'skills/micromobility/**'
+      - '.github/workflows/axis-six-mobility-domains-conformance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  skill-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: [aviation, maritime, railway, heavy-equipment, public-transport, micromobility]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile domain Skills
+        run: python -m compileall -q skills/${{ matrix.domain }}
+      - name: Run domain Skill unit tests
+        run: |
+          set -e
+          count=0
+          for test_dir in skills/${{ matrix.domain }}/*/tests; do
+            [ -d "$test_dir" ] || continue
+            python -m unittest discover -s "$test_dir" -v
+            count=$((count + 1))
+          done
+          test "$count" -eq 3
