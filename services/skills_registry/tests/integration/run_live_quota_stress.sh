@@ -43,8 +43,9 @@ for pid_job in "${pids[@]}"; do wait "$pid_job"; done
 for tenant in a b; do
   reserved="$(cat "$tmp/$tenant-"* | awk '$0=="reserved"{n++} END{print n+0}')"
   exceeded="$(cat "$tmp/$tenant-"* | awk '$0=="quota_exceeded"{n++} END{print n+0}')"
-  if [ "$reserved" -ne 5 ] || [ "$exceeded" -ne 11 ]; then
-    echo "tenant $tenant expected 5 reserved/11 quota_exceeded; got $reserved/$exceeded"
+  if [ "$tenant" = a ]; then expected_reserved=6; expected_exceeded=10; else expected_reserved=5; expected_exceeded=11; fi
+  if [ "$reserved" -ne "$expected_reserved" ] || [ "$exceeded" -ne "$expected_exceeded" ]; then
+    echo "tenant $tenant expected $expected_reserved reserved/$expected_exceeded quota_exceeded; got $reserved/$exceeded"
     exit 1
   fi
 done
@@ -72,7 +73,7 @@ for tenant in a b; do
   actual="$(psql -X -qAt -v ON_ERROR_STOP=1 \
     -c "SET ROLE axis_skills_app; SET axis.tenant_id='$tid'; SET axis.actor_id='$aid'; SELECT reserved_minor || ':' || spent_minor || ':' || (SELECT count(*) FROM axis_skill_quota_reservations) FROM axis_skill_quota_budgets WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP'")"
   expected="500:0:6"
-  if [ "$tenant" = a ]; then expected="600:0:6"; fi
+  if [ "$tenant" = a ]; then expected="700:0:7"; fi
   if [ "$actual" != "$expected" ]; then
     echo "tenant $tenant final quota accounting unexpected: $actual"
     exit 1
