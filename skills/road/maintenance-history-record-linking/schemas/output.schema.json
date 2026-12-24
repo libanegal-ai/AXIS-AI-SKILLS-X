@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Maintenance History Record Linking Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "skill_id",
+    "skill_version",
+    "status",
+    "target_asset_ref",
+    "linked_records",
+    "linked_record_count",
+    "excluded_records",
+    "excluded_record_count",
+    "odometer_review_flags",
+    "human_review_required",
+    "asset_identity_independently_verified",
+    "service_history_completeness_verified",
+    "record_authenticity_verified",
+    "limitations"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "skill_id": {
+      "const": "axis.road.maintenance-history-record-linking"
+    },
+    "skill_version": {
+      "const": "0.1.0"
+    },
+    "status": {
+      "const": "linked_records_draft_for_human_review"
+    },
+    "target_asset_ref": {
+      "type": "string"
+    },
+    "linked_records": {
+      "type": "array"
+    },
+    "linked_record_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500
+    },
+    "excluded_records": {
+      "type": "array"
+    },
+    "excluded_record_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500
+    },
+    "odometer_review_flags": {
+      "type": "array"
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "asset_identity_independently_verified": {
+      "const": false
+    },
+    "service_history_completeness_verified": {
+      "const": false
+    },
+    "record_authenticity_verified": {
+      "const": false
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
