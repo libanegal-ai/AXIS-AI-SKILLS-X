@@ -208,7 +208,7 @@ SELECT recovery_id AS recovery_lease_id
       '55555555-5555-4555-8555-555555555555'::uuid,60)
  WHERE recovery_status='leased' \gset
 SELECT set_config('axis.test.recovery_reservation_id', :'recovery_reservation_id', false);
-DO $
+DO $$
 DECLARE v_status text;
 BEGIN
  SELECT recovery_status INTO v_status
@@ -221,7 +221,7 @@ SELECT axis_skill_recovery_finalize(:'recovery_reservation_id'::uuid,
   '55555555-5555-4555-8555-555555555555'::uuid,'succeeded',80,
   repeat('e',64),'runtime-op-001',NULL);
 RESET ROLE;
-DO $
+DO $$
 DECLARE v_recovery text; v_reservation text; v_reserved bigint; v_spent bigint;
 BEGIN
  SELECT status INTO v_recovery FROM axis_skill_execution_recovery
@@ -259,7 +259,7 @@ SELECT axis_skill_recovery_finalize(:'recovery_unknown_reservation_id'::uuid,
   '55555555-5555-4555-8555-555555555555'::uuid,'unknown',0,
   NULL,NULL,'runtime_lookup_timeout');
 RESET ROLE;
-DO $
+DO $$
 DECLARE v_recovery text; v_reservation text; v_reserved bigint;
 BEGIN
  SELECT status INTO v_recovery FROM axis_skill_execution_recovery
