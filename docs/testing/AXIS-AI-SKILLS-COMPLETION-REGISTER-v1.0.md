@@ -137,3 +137,64 @@ A Skill is not complete merely because its directory exists. Required gates:
 7. Publish a versioned final catalogue only after package-by-package evidence review.
 
 **Current conclusion:** 42 repository packages contain executable source and tests; 16 Road Skills have CI success evidence with 133 passing tests in the checked runs. This is a partial implementation baseline, not completion of the full AXIS universal mobility Skills catalogue.
+
+
+## 9. Additional six mobility domains — first implementation tranche (18 Skills)
+
+Repository inventory updated 24 December 2026. All 18 packages below have a `SKILL.md`, Python source file and unit-test module present in the recursive Git tree. Each package contains eight unit-test cases in its test module (144 test cases in total). The dedicated CI workflow was created and its first run is queued; **no pass result is claimed until completed logs are inspected**.
+
+### Aviation (3)
+- `skills/aviation/aircraft-asset-configuration-intelligence/`
+- `skills/aviation/aviation-maintenance-evidence-linking/`
+- `skills/aviation/aviation-operations-disruption-intelligence/`
+
+### Maritime (3)
+- `skills/maritime/vessel-identity-voyage-context/`
+- `skills/maritime/maritime-port-call-coordination/`
+- `skills/maritime/maritime-maintenance-evidence/`
+
+### Railway (3)
+- `skills/railway/rail-asset-condition-intelligence/`
+- `skills/railway/railway-maintenance-possession-planning/`
+- `skills/railway/railway-service-disruption-intelligence/`
+
+### Heavy Equipment (3)
+- `skills/heavy-equipment/heavy-equipment-asset-configuration/`
+- `skills/heavy-equipment/heavy-equipment-maintenance-predictive-context/`
+- `skills/heavy-equipment/heavy-equipment-site-utilisation/`
+
+### Public Transport (3)
+- `skills/public-transport/public-transport-fleet-availability/`
+- `skills/public-transport/public-transport-service-performance/`
+- `skills/public-transport/public-transport-accessibility-evidence/`
+
+### Micromobility (3)
+- `skills/micromobility/micromobility-device-identity-health/`
+- `skills/micromobility/micromobility-shared-fleet-operations/`
+- `skills/micromobility/micromobility-parking-charging-compliance/`
+
+### Conformance workflow
+- Workflow: `.github/workflows/axis-six-mobility-domains-conformance.yml`
+- First run: [GitHub Actions run 51598474935](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51598474935)
+- Status at register update: queued; six-domain matrix not yet confirmed passed.
+- Tests use synthetic fixtures and check tenant scoping, timezone-aware timestamps, evidence references, purpose allowlists, deterministic digests, human-review marking and rejection of control/personal-data fields.
+
+### Important implementation limitation
+These are first-party baseline implementations with shared evidence-envelope validation and domain-specific Skill identities and descriptions. They are not yet full operational domain models. Aviation airworthiness, maritime seaworthiness, railway signalling/authority, heavy-equipment machine safety, public-transport statutory accessibility and micromobility local rules require separate domain-specific requirements, data contracts, threat models, expert review and integration tests before production use.
+
+## 10. Updated repository totals
+
+| Catalogue group | Package directories | Executable source + tests present |
+|---|---:|---:|
+| Foundational | 10 | 10 |
+| Battery & Energy | 16 | 16 |
+| Road & Automotive | 26 | 16 |
+| Aviation | 3 | 3 |
+| Maritime | 3 | 3 |
+| Railway | 3 | 3 |
+| Heavy Equipment | 3 | 3 |
+| Public Transport | 3 | 3 |
+| Micromobility | 3 | 3 |
+| **Total** | **70** | **60** |
+
+The 10 rights-restricted Road specification-only packages remain quarantined. CI verification for Foundational 10 and Battery & Energy 16 remains a separate outstanding task. The six-domain workflow must complete successfully and its logs must be inspected before these 18 Skills can be called CI-passed. Integration through the central AXIS Skills Registry/Runtime, tenant/policy controls, audit/revocation and cross-domain end-to-end tests remains open.
