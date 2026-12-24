@@ -1,0 +1,14 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"AXIS Aggregate Traffic Data Quality Input","type":"object","additionalProperties":false,
+ "required":["tenant_ref","purpose","observations"],
+ "properties":{
+  "tenant_ref":{"type":"string","minLength":1},"purpose":{"const":"data_quality_review"},
+  "observations":{"type":"array","minItems":1,"maxItems":500,"items":{
+   "type":"object","additionalProperties":false,
+   "required":["segment_ref","window_start","window_end","vehicle_count","source_ref"],
+   "properties":{"segment_ref":{"type":"string","minLength":1},"window_start":{"type":"string","format":"date-time"},"window_end":{"type":"string","format":"date-time"},"vehicle_count":{"type":"integer","minimum":0},"source_ref":{"type":"string","minLength":1}},
+   "not":{"anyOf":[{"required":["vehicle_id"]},{"required":["registration_number"]},{"required":["driver_id"]},{"required":["person_id"]},{"required":["device_id"]},{"required":["face_embedding"]}]}
+  }}
+ }
+}
