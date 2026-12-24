@@ -2,7 +2,7 @@ import sys,unittest
 from pathlib import Path
 from contextlib import contextmanager
 ROOT=Path(__file__).resolve().parents[3]
-for p in ("services/secure-runtime/src","services/identity/src","services/infrastructure-persistence/src","services/infrastructure-intelligence/src","services/infrastructure-connectors/src","services/infrastructure-dependency-graph/src","services/infrastructure-resilience-api/src","services/asset_registry/src","services/skills_registry/src","services/product_catalog_api/src","services/infrastructure-http-host/src","services/product_surface_gateway/src"):
+for p in ("services/secure-runtime/src","services/identity/src","services/infrastructure-persistence/src","services/infrastructure-intelligence/src","services/infrastructure-connectors/src","services/infrastructure-dependency-graph/src","services/infrastructure-resilience-api/src","services/asset_registry/src","services/skills_registry/src","services/product_catalog_api/src","services/infrastructure-http-host/src","services/product_surface_gateway/src","services/production_readiness/src"):
  sys.path.insert(0,str(ROOT/p))
 from composition import build_infrastructure_wsgi_app
 from signed_context import SignedTenantContext
