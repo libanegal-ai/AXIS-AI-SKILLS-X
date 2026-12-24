@@ -16,6 +16,7 @@ on:
       - 'services/infrastructure-dependency-graph/**'
       - 'services/infrastructure-resilience-api/**'
       - 'services/infrastructure-resilience-dashboard/**'
+      - 'services/infrastructure-persistence/**'
       - 'services/skills-orchestrator/**'
       - 'services/developer-api/src/**'
       - 'services/developer-api/tests/**'
@@ -148,3 +149,15 @@ jobs:
         env:
           PYTHONPATH: services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src
         run: python -m unittest discover -s services/infrastructure-resilience-api/tests -v
+
+  infrastructure-persistence-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile infrastructure persistence adapters
+        run: python -m compileall -q services/infrastructure-persistence
+      - name: Run PostgreSQL adapter contract tests
+        run: python -m unittest discover -s services/infrastructure-persistence/tests -v
