@@ -50,6 +50,33 @@ class RegistryTests(unittest.TestCase):
     def register(self,m=None,principal=None,sha="a"*64,commit="b"*40):
         return self.registry.register_version(principal=principal or self.principal,now=NOW,
             manifest=m or manifest(),package_sha256=sha,source_commit=commit)
+    def test_tenant_scoped_registry_read_returns_execution_record(self):
+        class Cursor:
+            def execute(self, sql, params):
+                self.params = params
+                self.row = (TENANT, "axis.road.vehicle-report", "0.1.0",
+                    json.dumps(manifest()), "a"*64, "b"*64, "c"*40, "approved_for_testing")
+            def fetchone(self): return self.row
+            def close(self): pass
+        class Connection:
+            def cursor(self): return Cursor()
+        class Transaction:
+            def __enter__(self): return Connection()
+            def __exit__(self, *args): return False
+        registry = PostgresSkillRegistry(validator=self.validator,
+            transaction_for_tenant=lambda tenant: Transaction(), audit_append=lambda *a: None)
+        record = registry.get_version(tenant_id=TENANT,
+            skill_id="axis.road.vehicle-report", skill_version="0.1.0")
+        self.assertEqual(record["tenant_id"], TENANT)
+        self.assertEqual(record["lifecycle_status"], "approved_for_testing")
+        self.assertEqual(record["package_sha256"], "b"*64)
+        self.assertEqual(record["manifest"]["skill"]["id"], "axis.road.vehicle-report")
+
+    def test_registry_read_rejects_invalid_tenant(self):
+        with self.assertRaisesRegex(SkillRegistryError, "tenant_id must be a UUID"):
+            self.registry.get_version(tenant_id="not-a-uuid",
+                skill_id="axis.road.vehicle-report", skill_version="0.1.0")
+
     def test_valid_manifest_passes_canonical_schema(self):
         self.assertTrue(self.validator.validate(manifest())["valid"])
     def test_missing_required_property_rejected(self):
