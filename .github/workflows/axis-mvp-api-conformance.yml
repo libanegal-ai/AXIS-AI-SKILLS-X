@@ -1,0 +1,30 @@
+name: AXIS MVP API Client Conformance
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/axis-universal-mobility-prototype/axis-api.js"
+      - "tests/mvp-api/**"
+      - ".github/workflows/axis-mvp-api-conformance.yml"
+  pull_request:
+    paths:
+      - "apps/axis-universal-mobility-prototype/axis-api.js"
+      - "tests/mvp-api/**"
+      - ".github/workflows/axis-mvp-api-conformance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: axis-mvp-api-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  api-client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run API client tests
+        run: node --test tests/mvp-api/*.test.cjs
