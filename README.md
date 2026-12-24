@@ -295,3 +295,7 @@ Its long-term ambition is to become an interoperable intelligence infrastructure
 **AXIS AI SKILLS X**
 
 *One Infrastructure. Seven Mobility Domains. An Interoperable AI Skills Ecosystem.*
+
+### Cyber Resilience & Critical Infrastructure Protection
+
+Six additional defensive, read-only Skills extend the cross-domain Safety & Security vertical: Cyber Asset Inventory Intelligence; Vulnerability Exposure Prioritisation; Secure Configuration Posture Review; Backup & Recovery Resilience Assurance; Identity & Access Governance Review; and Security Event Evidence Correlation. They analyse authorised, pre-collected evidence only. They do not scan target systems, exploit vulnerabilities, collect credentials, execute malware, change accounts, remediate systems or contain incidents. All outputs require qualified human review. These remain draft Skills without production approval or commercial permission.
