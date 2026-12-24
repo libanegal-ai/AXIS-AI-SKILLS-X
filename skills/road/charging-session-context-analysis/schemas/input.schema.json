@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Charging Session Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "sessions"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "sessions": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "required": [
+          "session_ref",
+          "asset_ref",
+          "energy_kwh",
+          "duration_minutes",
+          "started_at",
+          "ended_at",
+          "source_ref"
+        ]
+      }
+    }
+  }
+}
