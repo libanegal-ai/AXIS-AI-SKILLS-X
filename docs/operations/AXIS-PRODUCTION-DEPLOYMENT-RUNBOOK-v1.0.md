@@ -31,4 +31,4 @@
 - Production approval requires every gate to pass and independent evidence verification. A green CI run is not a production approval.
 
 ## Monitoring limitations
-PrometheusRule currently covers Kubernetes availability and restarts only. Application latency, request/error rates, queue depth, database saturation, KMS failures, webhook delay, reconciliation exceptions and security events require instrumented exporters, dashboards and alert routing.
+The HTTP host now exposes bounded-cardinality request counters and duration histograms at `/metrics`; PrometheusRule includes Kubernetes availability/restarts plus application 5xx-rate and p95-latency alerts. Queue depth, database saturation, KMS failures, webhook delay, reconciliation exceptions and security events still require dedicated exporters, dashboards, alert routing and operational runbooks. The templates have not been installed in a live cluster.
