@@ -4,13 +4,12 @@
     "id": "axis.road.vehicle-service-evidence-structuring",
     "name": "Vehicle Service Evidence Structuring",
     "version": "0.1.0",
-    "summary": "Structures caller-supplied service and repair records with provenance; it does not validate work quality or return-to-service.",
-    "description": "Structures caller-supplied service and repair records with provenance; it does not validate work quality or return-to-service.",
+    "summary": "Deterministic read-only structuring of caller-supplied road mobility records.",
+    "description": "Vehicle Service Evidence Structuring; no external connections or automated operational decisions.",
     "domain": "road_electric_mobility",
     "category": "road-automotive-intelligence",
     "tags": [
       "road",
-      "automotive",
       "read-only",
       "human-review"
     ]
@@ -32,7 +31,6 @@
     "runtime": "python-stdlib",
     "entrypoint": "src/skill.py:run",
     "timeoutSeconds": 10,
-    "memoryMb": 64,
     "networkAccess": false,
     "idempotency": true,
     "dependencies": []
@@ -52,9 +50,8 @@
     "humanApprovalRequired": true,
     "safetyImpact": "indirect",
     "knownLimitations": [
-      "Structures caller-supplied service and repair records with provenance; it does not validate work quality or return-to-service.",
-      "Caller-supplied references and data are not independently authenticated.",
-      "No statutory, safety, certification or operational control decisions."
+      "Caller-supplied records are not authenticated.",
+      "No safety, statutory, compliance or certification determination."
     ]
   },
   "licensing": {
@@ -64,8 +61,7 @@
     "attributionRequired": false,
     "shareAlikeRequired": false,
     "notices": [
-      "Rights-status notice only; no reuse, redistribution or commercial-use permission is granted.",
-      "Obtain documented rights-holder permission before external or commercial use."
+      "Rights-status notice only; no reuse or commercial permission granted."
     ]
   },
   "lifecycle": {
