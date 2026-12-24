@@ -127,10 +127,10 @@ class PostgresSkillsGovernanceStore:
             finally:
                 cur.close()
 
-    def quota_settle(self, *, reservation_id: str, tenant_id: str,
+    def quota_settle(self, *, reservation_id: str, tenant_id: str, actor_id: str,
                      status: str, actual_cost_minor: int, currency: str | None = None,
                      outcome: str | None = None) -> str:
-        tenant, actor = _identity(tenant_id, getattr(self, "_actor_id", tenant_id))
+        tenant, actor = _identity(tenant_id, actor_id)
         try:
             rid = str(uuid.UUID(reservation_id))
         except (TypeError, ValueError, AttributeError):
