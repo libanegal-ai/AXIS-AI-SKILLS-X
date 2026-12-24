@@ -14,7 +14,7 @@ This service composes tenant-scoped Registry lookup, GCTI SkillPolicyEngine, ato
 4. Obtain a server-side cost estimate; callers cannot set their own trusted price.
 5. Require GCTI policy allow bound to tenant, actor, Skill/version and canonical input digest.
 6. Atomically reserve quota and a unique idempotency reservation before dispatch.
-7. Register a durable recovery case against the reservation and original idempotency key. If registration fails, cancel the reservation and do not dispatch.
+7. Require a durable recovery case against the reservation and original idempotency key. The PostgreSQL quota adapter creates it atomically with reservation; alternate adapters use recovery_register. If no case can be created, cancel the reservation and do not dispatch.
 8. Persist pre-dispatch authorisation evidence. If this fails, cancel the reservation; the recovery worker later closes the case without runtime dispatch.
 9. Call the existing Skills Execution Engine, which independently validates lifecycle, manifest, package digests, approval and external sandbox dispatch.
 10. Settle quota and append outcome evidence. Settlement/evidence failures require reconciliation and must not be reported as a clean success.
@@ -25,7 +25,7 @@ This service composes tenant-scoped Registry lookup, GCTI SkillPolicyEngine, ato
 - cost_estimator(...): server-side integer minor-unit estimate and currency.
 - quota_reserve(...): atomic tenant budget/quota reservation and unique constraint on tenant + actor + idempotency key. Never implement as read then write.
 - quota_settle(...): idempotent settlement/cancellation tied to reservation ID and tenant.
-- recovery_register(reservation_id, tenant_id, actor_id, idempotency_key): durable recovery case creation before dispatch.
+- recovery_register(reservation_id, tenant_id, actor_id, idempotency_key): fallback durable recovery case creation before dispatch when quota_reserve did not return an atomic recovery_case_id.
 - audit_append(event): durable append-only evidence store.
 - clock(): trusted UTC Unix timestamp.
 - policy_engine: existing SkillPolicyEngine.
