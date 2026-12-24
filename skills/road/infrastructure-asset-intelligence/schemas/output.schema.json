@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Road Infrastructure Asset Intelligence Output",
+  "type": "object",
+  "required": ["asset_ref", "asset_type", "jurisdiction_ref", "purpose", "condition", "observed_at", "source_ref", "confidence", "review_status", "maintenance_follow_up_flag", "source_record_sha256", "limitations"],
+  "properties": {
+    "asset_ref": {"type": "string"},
+    "asset_type": {"type": "string"},
+    "jurisdiction_ref": {"type": "string"},
+    "purpose": {"type": "string"},
+    "condition": {"type": "string"},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "source_ref": {"type": "string"},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "review_status": {"const": "human_review_required"},
+    "maintenance_follow_up_flag": {"type": "boolean"},
+    "source_record_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}
