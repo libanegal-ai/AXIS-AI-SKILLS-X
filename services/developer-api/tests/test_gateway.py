@@ -57,4 +57,20 @@ class GatewayTests(unittest.TestCase):
  def test_registry_version_binding(self):
   self.gateway.registry_lookup=lambda sid,v:{"descriptor":SkillDescriptor(sid,"9.9.9","approved_for_testing",False,(),("internal",),"low",False)}
   self.assertEqual(self.call().status,403)
+
+ def test_configured_orchestrator_is_mandatory_execution_path(self):
+  calls=[]
+  class Orchestrator:
+   def execute(self,**kw):
+    calls.append(kw)
+    return {"reservation_id":"reservation-1","policy_decision":"allow",
+            "execution":{"sandbox_status":"succeeded"},"quota_status":"settled"}
+  self.gateway.orchestrator=Orchestrator()
+  self.gateway.registry_lookup=lambda *a:(_ for _ in ()).throw(AssertionError("legacy registry path must be bypassed"))
+  response=self.call()
+  self.assertEqual(response.status,200)
+  self.assertEqual(response.body["result"]["reservation_id"],"reservation-1")
+  self.assertEqual(len(calls),1)
+  self.assertEqual(calls[0]["skill_id"],"axis.test.echo")
+
 if __name__=="__main__":unittest.main()
