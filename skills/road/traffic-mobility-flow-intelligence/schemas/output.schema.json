@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Aggregate Traffic Flow Output",
+  "type": "object",
+  "required": ["segment_ref", "jurisdiction_ref", "purpose", "window_start", "window_end", "window_duration_minutes", "aggregate_vehicle_count", "vehicles_per_minute", "mean_speed_kph", "congestion_classification", "review_status", "source_ref", "source_record_sha256", "limitations"],
+  "properties": {
+    "segment_ref": {"type": "string"},
+    "jurisdiction_ref": {"type": "string"},
+    "purpose": {"type": "string"},
+    "window_start": {"type": "string", "format": "date-time"},
+    "window_end": {"type": "string", "format": "date-time"},
+    "window_duration_minutes": {"type": "number", "exclusiveMinimum": 0},
+    "aggregate_vehicle_count": {"type": "integer", "minimum": 0},
+    "vehicles_per_minute": {"type": "number", "minimum": 0},
+    "mean_speed_kph": {"type": ["number", "null"], "minimum": 0},
+    "congestion_classification": {"type": "null"},
+    "review_status": {"const": "human_review_required"},
+    "source_ref": {"type": "string"},
+    "source_record_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}
