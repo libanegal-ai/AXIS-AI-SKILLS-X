@@ -9,6 +9,9 @@ on:
       - 'skills/heavy-equipment/**'
       - 'skills/public-transport/**'
       - 'skills/micromobility/**'
+      - 'services/mobility-domain-integration/**'
+      - 'services/skills_registry/src/**'
+      - 'standards/skill-manifest/**'
       - '.github/workflows/axis-six-mobility-domains-conformance.yml'
   workflow_dispatch:
 permissions:
@@ -37,3 +40,15 @@ jobs:
             count=$((count + 1))
           done
           test "$count" -eq 3
+
+  catalog-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile integration adapter
+        run: python -m compileall -q services/mobility-domain-integration
+      - name: Validate manifests, schemas and package integrity across all 18 Skills
+        run: python -m unittest discover -s services/mobility-domain-integration/tests -v
