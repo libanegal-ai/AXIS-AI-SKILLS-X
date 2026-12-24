@@ -3,6 +3,7 @@ import sys
 import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))  # Enable namespace-package imports from the repository root.
 for item in (
     ROOT/"services"/"battery_api"/"src",
     ROOT/"services"/"battery_energy_repository"/"src",
