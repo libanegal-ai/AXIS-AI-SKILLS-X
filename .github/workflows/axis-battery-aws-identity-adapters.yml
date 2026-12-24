@@ -1,0 +1,47 @@
+name: AXIS Battery AWS Identity Adapter Tests
+
+on:
+  pull_request:
+    paths:
+      - "services/identity/src/**"
+      - "services/identity/tests/**"
+      - "services/identity/requirements.txt"
+      - ".github/workflows/axis-battery-aws-identity-adapters.yml"
+  push:
+    branches: [main]
+    paths:
+      - "services/identity/src/**"
+      - "services/identity/tests/**"
+      - "services/identity/requirements.txt"
+      - ".github/workflows/axis-battery-aws-identity-adapters.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: axis-battery-aws-identity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  identity-adapters:
+    name: Cognito profile, JWKS and Secrets Manager contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/identity/requirements.txt
+      - name: Install reviewed identity dependency
+        run: python -m pip install -r services/identity/requirements.txt
+      - name: Test strict RS256 JWKS verifier
+        run: python services/identity/tests/test_jwks_verifier.py
+      - name: Test OIDC identity and authorisation contracts
+        run: python services/identity/tests/test_identity_security.py
+      - name: Test Cognito and AWS Secrets Manager adapters
+        run: python services/identity/tests/test_aws_cognito_adapters.py
