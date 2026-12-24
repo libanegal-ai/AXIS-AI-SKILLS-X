@@ -1,0 +1,91 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.road.maintenance-history-record-linking",
+    "name": "AXIS Maintenance History Record Linking",
+    "version": "0.1.0",
+    "summary": "Links caller-supplied maintenance records to an asset using exact asset-reference equality and prepares a chronological review draft.",
+    "description": "First-party deterministic read-only Skill. It preserves supplied service record fields, excludes non-matching asset references and flags decreasing odometer values for human review.",
+    "domain": "road_electric_mobility",
+    "category": "maintenance-records",
+    "tags": [
+      "road",
+      "maintenance-history",
+      "service-records",
+      "asset-reference",
+      "evidence",
+      "human-review"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": [
+      "maintenance.records.linked",
+      "maintenance.records.review_required"
+    ]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-stdlib",
+    "entrypoint": "src/skill.py:run",
+    "timeoutSeconds": 10,
+    "memoryMb": 128,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [
+      "road.maintenance.history.link"
+    ],
+    "dataClasses": [
+      "internal",
+      "confidential",
+      "personal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "No identity resolution; exact caller-supplied reference match only.",
+      "No independent source, odometer or record authentication.",
+      "No complete-history, warranty, compliance, safety or roadworthiness claim."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Internal-First-Party",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": true,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "First-party implementation for internal engineering evaluation. Not an open-source licence or external commercial-use grant. Obtain documented rights approval before external distribution or commercial exploitation."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-24T00:00:00Z",
+    "updatedAt": "2026-12-24T00:00:00Z"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  }
+}
