@@ -16,3 +16,10 @@ Provider-specific signature formats and secret rotation, TLS ingress, durable in
 
 ## Exclusions
 No provider integration, live checkout, card handling, payment credentials, live subscriptions, money movement, real settlement, payout transfer or production database adapter. Providers with asymmetric or non-HMAC signatures require their own adapter. A valid webhook does not prove irrevocable settlement.
+
+
+## Payment evidence schema
+
+Migration `migrations/001_payment_events_and_payouts.sql` defines tenant-isolated append-only provider event, payment ledger, subscription-event and publisher payout request/event tables. Apply only after confirming `axis_current_tenant_id()`, database ownership, runtime grants and signed tenant context. The migration intentionally grants no runtime permissions.
+
+Payment code does not connect to a live provider or bank. A payout request is not a payout; settlement requires provider-side execution, signed confirmation, finance journal posting and bank-statement reconciliation.
