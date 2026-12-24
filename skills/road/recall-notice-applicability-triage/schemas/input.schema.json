@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Recall Notice Applicability Triage Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "asset_ref",
+    "configuration_refs",
+    "notice"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "asset_ref": {
+      "type": "string"
+    },
+    "configuration_refs": {
+      "type": "array"
+    },
+    "notice": {
+      "type": "object"
+    }
+  }
+}
