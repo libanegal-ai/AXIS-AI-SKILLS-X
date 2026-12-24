@@ -10,12 +10,12 @@ from security import PolicyDenied
 class RequestGatewayTests(unittest.TestCase):
  def setUp(self):
   self.now=10000;self.config=OIDCConfig("https://issuer.invalid","axis-api",("RS256",),30,900,"axis-web")
-  self.claims={"iss":self.config.issuer,"aud":"axis-api","sub":"subject","iat":9900,"exp":11000,"auth_time":9950,"scope":"infrastructure:read infrastructure:ingest infrastructure:publish","amr":["pwd","mfa"]}
+  self.claims={"iss":self.config.issuer,"aud":"axis-api","sub":"subject","iat":9900,"exp":11000,"auth_time":9950,"scope":"infrastructure:read infrastructure:ingest infrastructure:publish assets:read skills:catalogue:read","amr":["pwd","mfa"]}
   self.member={"account_id":"123e4567-e89b-42d3-a456-426614174001","tenant_id":"123e4567-e89b-42d3-a456-426614174000","status":"active","tenant_status":"active","account_status":"active","roles":["operator"],"data_classes":["internal"]}
   self.resolver=OIDCRequestPrincipalResolver(config=self.config,verifier=lambda t,a:self.claims,
    account_lookup=lambda i,s:{"issuer":i,"subject":s,"account_id":self.member["account_id"],"status":"active"},
    membership_lookup=lambda a,t:self.member if t==self.member["tenant_id"] else None,
-   permission_lookup=lambda a,t:["infrastructure:read","infrastructure:ingest","infrastructure:publish"],
+   permission_lookup=lambda a,t:["infrastructure:read","infrastructure:ingest","infrastructure:publish","assets:read","skills:catalogue:read"],
    environment="test",clock=lambda:self.now,request_id_factory=lambda:"req-1")
  def request(self,path="/v1/infrastructure/resilience/summary",method="GET",**headers):
   return {"path":path,"method":method,"environ":{"HTTP_AUTHORIZATION":"Bearer token","HTTP_X_AXIS_TENANT_ID":self.member["tenant_id"],**headers}}
@@ -42,6 +42,11 @@ class RequestGatewayTests(unittest.TestCase):
  def test_publish_requires_recent_authentication(self):
   self.claims["auth_time"]=9000
   with self.assertRaises(PolicyDenied):self.resolver(self.request("/v1/infrastructure/graph-snapshots","POST"))
+ def test_asset_and_skill_catalogue_routes_require_authoritative_permissions(self):
+  self.assertEqual(self.resolver(self.request("/v1/assets"))["tenant_id"],self.member["tenant_id"])
+  self.assertEqual(self.resolver(self.request("/v1/skills"))["tenant_id"],self.member["tenant_id"])
+  self.resolver.permission_lookup=lambda a,t:["infrastructure:read"]
+  with self.assertRaises(PolicyDenied):self.resolver(self.request("/v1/assets"))
  def test_wrong_method_denied(self):
   with self.assertRaises(PolicyDenied):self.resolver(self.request(method="POST"))
 if __name__=="__main__":unittest.main()
