@@ -1,0 +1,16 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"AXIS Work Zone & Road Closure Input","type":"object","additionalProperties":false,
+ "required":["tenant_ref","purpose","record"],
+ "properties":{"tenant_ref":{"type":"string","minLength":1},"purpose":{"const":"work_zone_record_review"},
+ "record":{"type":"object","additionalProperties":false,
+ "required":["work_zone_ref","jurisdiction_ref","source_ref","work_type","status","start_time","end_time"],
+ "properties":{
+  "work_zone_ref":{"type":"string","minLength":1},"jurisdiction_ref":{"type":"string","minLength":1},"source_ref":{"type":"string","minLength":1},
+  "work_type":{"enum":["maintenance","construction","utility_work","event","emergency_report","other"]},
+  "status":{"enum":["planned","active","completed","cancelled","unknown"]},
+  "start_time":{"type":"string","format":"date-time"},"end_time":{"type":"string","format":"date-time"},
+  "lanes_affected":{"type":"integer","minimum":0},"reported_closure":{"type":"boolean"}
+ },
+ "not":{"anyOf":[{"required":["person_id"]},{"required":["worker_id"]},{"required":["driver_id"]},{"required":["vehicle_id"]},{"required":["registration_number"]},{"required":["face_embedding"]},{"required":["device_id"]}]}
+ }}}
