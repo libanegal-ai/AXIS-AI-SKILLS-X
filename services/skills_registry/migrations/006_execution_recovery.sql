@@ -241,6 +241,7 @@ GRANT SELECT, INSERT, UPDATE ON axis_skill_execution_recovery TO axis_skills_own
 GRANT SELECT, INSERT ON axis_skill_execution_recovery_events TO axis_skills_owner;
 GRANT EXECUTE ON FUNCTION axis_skill_quota_settle(uuid,varchar,bigint) TO axis_skills_owner;
 REVOKE ALL ON axis_skill_execution_recovery,axis_skill_execution_recovery_events FROM PUBLIC;
+GRANT SELECT ON axis_skill_execution_recovery,axis_skill_execution_recovery_events TO axis_skills_app;
 REVOKE ALL ON FUNCTION axis_skill_recovery_register(uuid,varchar) FROM PUBLIC;
 REVOKE ALL ON FUNCTION axis_skill_recovery_claim(uuid,uuid,integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION axis_skill_recovery_finalize(uuid,uuid,varchar,bigint,character,varchar,varchar) FROM PUBLIC;
