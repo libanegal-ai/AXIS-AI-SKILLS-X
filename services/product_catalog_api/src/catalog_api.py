@@ -2,9 +2,10 @@
 class ProductCatalogAPIError(ValueError):pass
 class TenantCatalogAPI:
  def __init__(self,*,store,permission,resource_name):
-  if not callable(getattr(store,"list_assets" if resource_name=="assets" else "list_versions",None)):
+  method={"assets":"list_assets","skills":"list_versions","evidence":"list_evidence"}.get(resource_name)
+  if method is None or not callable(getattr(store,method,None)):
    raise ProductCatalogAPIError("catalogue store contract required")
-  if permission not in {"assets:read","skills:catalogue:read"}:raise ProductCatalogAPIError("unsupported permission")
+  if permission not in {"assets:read","skills:catalogue:read","evidence:read"}:raise ProductCatalogAPIError("unsupported permission")
   self.store,self.permission,self.resource=store,permission,resource_name
  def handle(self,*,principal,query):
   if not isinstance(principal,dict):return {"status":401,"body":{"error":"authentication_required"}}
@@ -20,9 +21,11 @@ class TenantCatalogAPI:
    if self.resource=="assets":
     domain=query.get("mobility_domain")
     items=self.store.list_assets(tenant_id=tenant,mobility_domain=domain,limit=limit,offset=offset)
-   else:
+   elif self.resource=="skills":
     status=query.get("lifecycle_status")
     items=self.store.list_versions(tenant_id=tenant,limit=limit,offset=offset,lifecycle_status=status)
+   else:
+    items=self.store.list_evidence(tenant_id=tenant,limit=limit,offset=offset)
    return {"status":200,"body":{"items":items,"limit":limit,"offset":offset,"count":len(items),"tenant_ref":tenant}}
   except (ValueError,TypeError):
    return {"status":400,"body":{"error":"invalid_catalogue_query"}}
