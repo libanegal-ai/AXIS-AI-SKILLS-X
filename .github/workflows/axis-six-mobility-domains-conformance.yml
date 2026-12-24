@@ -11,6 +11,8 @@ on:
       - 'skills/micromobility/**'
       - 'services/mobility-domain-integration/**'
       - 'services/skills-orchestrator/**'
+      - 'services/developer-api/src/**'
+      - 'services/developer-api/tests/**'
       - 'services/skills_policy/src/**'
       - 'services/skills_runtime/src/**'
       - 'services/skills_registry/src/**'
@@ -69,4 +71,7 @@ jobs:
         working-directory: services/skills-orchestrator/src
         env:
           PYTHONPATH: ../src
+        run: python -m unittest discover -s ../tests -v
+      - name: Run Developer API delegation tests
+        working-directory: services/developer-api/src
         run: python -m unittest discover -s ../tests -v
