@@ -9,11 +9,12 @@ from api import InfrastructureResilienceReadAPI
 from wsgi_app import InfrastructureWSGIApp
 from postgres_asset_store import PostgresAssetStore
 from catalog_reader import PostgresSkillCatalogReader
+from evidence_reader import PostgresEvidenceReader
 from catalog_api import TenantCatalogAPI
 
 def build_infrastructure_wsgi_app(*, principal_resolver:Callable, base_transaction_factory:Callable,
     signer, connector_gateway, tenant_uuid_resolver:Callable,
-    asset_catalog_api=None, skills_catalog_api=None):
+    asset_catalog_api=None, skills_catalog_api=None, evidence_catalog_api=None):
     """Compose shared OIDC principal resolution and signed tenant DB transactions.
 
     The WSGI request binds the actor only after principal authentication. The
@@ -43,6 +44,9 @@ def build_infrastructure_wsgi_app(*, principal_resolver:Callable, base_transacti
     skills_catalog_api = skills_catalog_api or TenantCatalogAPI(
         store=PostgresSkillCatalogReader(transaction_factory=transaction_factory),
         permission="skills:catalogue:read", resource_name="skills")
+    evidence_catalog_api = evidence_catalog_api or TenantCatalogAPI(
+        store=PostgresEvidenceReader(transaction_factory=transaction_factory),
+        permission="evidence:read", resource_name="evidence")
     app=InfrastructureWSGIApp(
         principal_resolver=principal_resolver,
         pipeline=pipeline,
@@ -50,5 +54,6 @@ def build_infrastructure_wsgi_app(*, principal_resolver:Callable, base_transacti
         actor_context=actor_context,
         asset_catalog_api=asset_catalog_api,
         skills_catalog_api=skills_catalog_api,
+        evidence_catalog_api=evidence_catalog_api,
     )
     return app
