@@ -134,7 +134,7 @@ END $$;
 
 -- Atomicity: if recovery-case creation fails, quota reservation and budget
 -- increment must roll back together.
-DO $
+DO $$
 DECLARE v_reservation uuid; v_count integer; v_reserved bigint;
 BEGIN
  BEGIN
@@ -158,7 +158,7 @@ BEGIN
  IF v_count<>0 OR v_reserved<>0 THEN
    RAISE EXCEPTION 'quota and recovery registration did not roll back atomically';
  END IF;
-END $;
+END $$;
 
 -- Durable execution recovery: register before dispatch, lease once, and reconcile
 -- only from a verified runtime receipt. The test worker is deterministic CI-only.
