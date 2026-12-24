@@ -1,0 +1,13 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"AXIS UMP Error",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["job_id","error_code","message","retryable"],
+  "properties":{
+    "job_id":{"type":"string","minLength":1,"maxLength":128},
+    "error_code":{"type":"string","minLength":1,"maxLength":128},
+    "message":{"type":"string","maxLength":512},
+    "retryable":{"type":"boolean"}
+  }
+}
