@@ -191,3 +191,45 @@ Run instructions and limitations are in `prototype/README.md`. The prototype bin
 The prototype CI result confirms registry coverage, importability and input-schema validity. It does not demonstrate that every Skill has been functionally exercised against representative battery datasets or validated by qualified laboratories. Each Skill remains draft and not approved for commercial distribution or production.
 
 Additional end-to-end prototype smoke-test result: [run 51630615167](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51630615167) completed successfully after installing the pinned CI schema-validation dependency. The test executes each of the 16 package-provided synthetic fixtures through its registered entrypoint and asserts a structured result. This is functional smoke coverage on synthetic fixtures, not chemistry-specific field validation, independent lab validation, hardware integration or production approval.
+
+## 16. Battery & Energy MVP composition baseline
+
+### 16.1 Delivered repository components
+
+The MVP foundation now includes:
+- a same-origin browser dashboard listing all 16 Battery Skills with descriptive labels;
+- a WSGI API facade with per-operation permission checks and no-store responses;
+- an OIDC authenticator adapter that delegates JWT/JWKS cryptography and authoritative account, tenant-membership and permission lookups to trusted host providers;
+- a host composition root that wires the fixed 16 Skill adapters, service, orchestrator and API;
+- Draft 2020-12 input-schema validation before every runtime Skill invocation;
+- a PostgreSQL pool transaction adapter, signed tenant/actor transaction context, durable audit writer and tenant-scoped evidence-reference authorizer;
+- a database migration that changes all five battery data tables to use the cryptographically verified axis_current_tenant_id() RLS context;
+- an Nginx same-origin gateway template with request-size and rate limits.
+
+The dashboard restricts the API base to the same-origin /v1/battery path so it cannot forward a bearer token to an arbitrary origin. The browser keeps the short-lived token in page memory rather than local storage.
+
+### 16.2 Verified CI evidence
+
+- Battery API, OIDC authentication, host composition, repository adapter and signed transaction context tests: [51631991492](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51631991492) — success.
+- Ordered identity and battery PostgreSQL migrations, signed-context policy inspection, and live two-tenant battery row-isolation/cross-tenant-write tests: [51631951076](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51631951076) — success.
+- Battery integration and schema-validated 16-Skill adapter tests: [51631405199](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51631405199) — success.
+- Local 16-Skill prototype synthetic-example smoke tests: [51630615167](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51630615167) — success.
+
+The PostgreSQL live test runs on an ephemeral PostgreSQL 16 instance and proves the stated tenant-row isolation behaviour for the tested battery tables and role. It is not a full production IAM assessment or an independent penetration test.
+
+### 16.3 Deployment status and open host dependencies
+
+**MVP composition code and CI baseline: implemented. Public or production deployment: not performed.**
+
+The repository still needs deployment-specific provision and acceptance of:
+1. a real OIDC issuer, audience, JWKS transport and authoritative account/membership/permission data stores;
+2. a real KMS-backed HMAC key provider and rotation/revocation procedure;
+3. a PostgreSQL pool/driver, restricted runtime database role and DBA-approved migration execution;
+4. controlled object storage and independently computed evidence digests (the current API registers metadata only);
+5. HTTPS termination, DNS, secrets management, monitoring, backup/restore, incident response and operational ownership;
+6. representative authorised battery datasets, chemistry/application validation, calibrated equipment and qualified engineering/laboratory review;
+7. independent security review and penetration testing.
+
+No credentials, production key, real issuer, database DSN, storage account, cloud environment or hardware access have been invented or committed. The gateway file is a template, not a running service.
+
+**Release decision remains NOT APPROVED FOR PRODUCTION OR COMMERCIAL DISTRIBUTION.** The MVP code can be exercised in a controlled developer/staging environment once the host dependencies above are provisioned and reviewed.
