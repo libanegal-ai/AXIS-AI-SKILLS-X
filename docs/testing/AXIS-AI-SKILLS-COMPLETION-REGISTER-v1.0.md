@@ -220,3 +220,11 @@ The first catalog integration run (51599353595) failed because the manifest doma
 
 ### Production gates remain closed
 No live Registry/PostgreSQL registration, API-to-policy-to-runtime transaction, package-store persistence, real sandbox execution, durable evidence integration, commercial licensing approval or production deployment has been performed. All 18 Skills remain draft and non-commercial pending review. Passing CI is not domain certification, legal clearance, safety assurance or production approval.
+
+## 2026-12-24 — Six-domain CI and end-to-end integration boundary
+
+- Corrected six-domain conformance run: **51599564266 — all 7 jobs succeeded** (six domain test jobs plus catalog integration).
+- Catalog integration checks all 18 additional mobility Skills, manifest/schema references and deterministic package integrity.
+- Verified integration plan: [AXIS Mobility Registry–GCTI–Runtime–API Integration Plan v1.0](../engineering/AXIS-MOBILITY-REGISTRY-GCTI-RUNTIME-API-INTEGRATION-PLAN-v1.0.md).
+- **Not end-to-end complete:** catalog does not yet register into live PostgreSQL; GCTI policy is not yet enforced as a mandatory step in the API execution path; Developer API and Skills Execution Engine remain separate paths; no independently reviewed production sandbox or live durable evidence path is claimed.
+- Production, commercial and safety release gates remain closed pending live integration and independent reviews.
