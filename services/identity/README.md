@@ -1,4 +1,4 @@
-# AXIS Identity & Authorization Foundation v1.1
+# AXIS Identity & Authorization Foundation v1.2
 
 Reference components for OIDC verified-principal adaptation, active tenant membership, deny-by-default RBAC/ABAC, signed PostgreSQL transaction context, RLS and append-only tenant audit.
 
@@ -8,7 +8,7 @@ Reference components for OIDC verified-principal adaptation, active tenant membe
 ## Signed PostgreSQL context
 `src/signed_context.py` creates the HMAC-SHA256 signature expected by migration 003 and applies all five settings using parameterised, transaction-local `set_config(..., true)` calls. Key bytes must come from a KMS/secret-manager-backed provider; this repository contains no production key. Tenant and actor identifiers must be UUIDs, matching the migration casts.
 
-The database transaction adapter must call `apply_transaction_local` immediately after beginning each transaction and before any tenant-scoped query. Never use session-level settings or caller-provided identity fields.
+`src/transaction_context.py` wraps an injected PostgreSQL transaction factory. For every transaction it resolves the actor from trusted server-side request context, signs tenant + actor + context ID, installs the five transaction-local PostgreSQL settings, and only then yields the connection to the persistence adapter. The wrapped factory must begin the transaction before yielding; it must not accept tenant/actor values from request payloads.
 
 ## Existing identity controls
 - `src/oidc_context.py`: injected cryptographic verifier, issuer/audience/time checks, active account and membership mapping.
@@ -17,4 +17,4 @@ The database transaction adapter must call `apply_transaction_local` immediately
 - Migrations 001–003: account/tenant registry, RLS/audit, signed tenant context.
 
 ## Production gates
-No real OIDC provider, JWKS verifier, KMS, PostgreSQL signing key, durable membership adapter, TLS, cookie session store or production deployment is bundled. CI tests use deterministic fake verifiers and keys only. Production requires provider/JWKS integration, KMS key rotation/revocation, restricted DB role grants, live migration/RLS tests with signed contexts, rate limits, secure transport, operational audit export and independent security review.
+No real OIDC provider, JWKS verifier, KMS, PostgreSQL signing key, durable membership adapter, TLS, cookie session store or production deployment is bundled. CI tests use deterministic fake verifiers and keys only. Production requires provider/JWKS integration, KMS key rotation/revocation, restricted DB role grants, live signed-context/RLS tests for each product table, rate limits, secure transport, operational audit export and independent security review.
