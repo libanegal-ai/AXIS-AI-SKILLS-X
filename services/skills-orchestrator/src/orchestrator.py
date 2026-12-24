@@ -1,0 +1,172 @@
+"""Mandatory GCTI policy -> atomic quota -> verified Skills Runtime orchestration."""
+from __future__ import annotations
+import hashlib, json, uuid
+from typing import Any, Callable, Mapping
+
+class SkillOrchestrationError(RuntimeError):
+    """A request was denied or a required trusted integration failed."""
+
+class SkillOrchestrator:
+    def __init__(self, *, registry_get: Callable, policy_engine: Any,
+                 execution_engine: Any, cost_estimator: Callable,
+                 quota_reserve: Callable, quota_settle: Callable,
+                 audit_append: Callable, clock: Callable):
+        required = (registry_get, cost_estimator, quota_reserve, quota_settle, audit_append, clock)
+        if any(not callable(x) for x in required):
+            raise TypeError("all trusted orchestration adapters are required")
+        if not callable(getattr(policy_engine, "evaluate", None)):
+            raise TypeError("policy_engine.evaluate required")
+        if not callable(getattr(execution_engine, "execute", None)):
+            raise TypeError("execution_engine.execute required")
+        self.registry_get, self.policy = registry_get, policy_engine
+        self.runtime, self.cost_estimator = execution_engine, cost_estimator
+        self.reserve, self.settle = quota_reserve, quota_settle
+        self.audit, self.clock = audit_append, clock
+
+    @staticmethod
+    def _identity(principal):
+        try:
+            tenant = str(uuid.UUID(principal.tenant_id))
+            actor = str(uuid.UUID(principal.account_id))
+        except (AttributeError, TypeError, ValueError):
+            raise SkillOrchestrationError("authenticated UUID principal required") from None
+        ctx = getattr(principal, "context", None)
+        if getattr(ctx, "tenant_id", None) != tenant or getattr(ctx, "actor_id", None) != actor:
+            raise SkillOrchestrationError("authenticated principal context mismatch")
+        return tenant, actor
+
+    @staticmethod
+    def _digest(payload):
+        try:
+            raw = json.dumps(payload, sort_keys=True, separators=(",", ":"),
+                             ensure_ascii=False, allow_nan=False).encode("utf-8")
+        except (TypeError, ValueError):
+            raise SkillOrchestrationError("payload must be finite JSON data") from None
+        if len(raw) > 1024 * 1024:
+            raise SkillOrchestrationError("payload exceeds 1 MiB")
+        return hashlib.sha256(raw).hexdigest()
+
+    def execute(self, *, principal, skill_id: str, skill_version: str,
+                input_payload: Mapping[str, Any], idempotency_key: str,
+                approval_reference: str | None = None):
+        tenant, actor = self._identity(principal)
+        digest = self._digest(input_payload)
+        now = self.clock()
+        if isinstance(now, bool) or not isinstance(now, int) or now < 0:
+            raise SkillOrchestrationError("trusted clock returned invalid timestamp")
+        if principal.context.environment != "test":
+            raise SkillOrchestrationError("orchestrated Skill execution is restricted to test")
+        try:
+            record = self.registry_get(tenant, skill_id, skill_version)
+        except Exception as exc:
+            raise SkillOrchestrationError("trusted registry lookup failed") from exc
+        if not isinstance(record, Mapping) or record.get("tenant_id") != tenant:
+            raise SkillOrchestrationError("registry record missing or tenant mismatch")
+        if record.get("skill_id") != skill_id or record.get("skill_version") != skill_version:
+            raise SkillOrchestrationError("registry Skill/version binding mismatch")
+        manifest = record.get("manifest")
+        skill = manifest.get("skill", {}) if isinstance(manifest, Mapping) else {}
+        if skill.get("id") != skill_id or skill.get("version") != skill_version:
+            raise SkillOrchestrationError("registry manifest identity mismatch")
+        if record.get("lifecycle_status") != "approved_for_testing":
+            raise SkillOrchestrationError("Skill is not approved_for_testing")
+        permissions = manifest.get("permissions", {})
+        scopes, data_classes = permissions.get("scopes"), permissions.get("dataClasses")
+        if not isinstance(scopes, list) or not isinstance(data_classes, list):
+            raise SkillOrchestrationError("manifest permission declarations are invalid")
+        try:
+            estimate = self.cost_estimator(tenant_id=tenant, actor_id=actor,
+                skill_id=skill_id, skill_version=skill_version,
+                input_payload=input_payload, manifest=manifest)
+        except Exception as exc:
+            raise SkillOrchestrationError("trusted cost estimation failed") from exc
+        if not isinstance(estimate, Mapping):
+            raise SkillOrchestrationError("cost estimator returned invalid result")
+        cost, currency = estimate.get("estimated_cost_minor"), estimate.get("currency")
+        if isinstance(cost, bool) or not isinstance(cost, int) or cost < 0:
+            raise SkillOrchestrationError("cost must be a non-negative integer minor-unit amount")
+        if not isinstance(currency, str) or len(currency) != 3 or not currency.isalpha() or currency.upper() != currency:
+            raise SkillOrchestrationError("cost currency must be an uppercase three-letter code")
+        try:
+            decision = self.policy.evaluate(principal=principal, now=now,
+                skill_id=skill_id, skill_version=skill_version,
+                input_payload=input_payload, requested_scopes=scopes,
+                requested_data_classes=data_classes, estimated_cost_minor=cost,
+                currency=currency, approval_reference=approval_reference)
+        except Exception as exc:
+            self._audit_denial(tenant, actor, skill_id, skill_version, digest, "gcti_policy_denied")
+            raise SkillOrchestrationError("GCTI policy denied execution") from exc
+        if not isinstance(decision, Mapping) or any((
+            decision.get("decision") != "allow", decision.get("tenant_id") != tenant,
+            decision.get("actor_id") != actor, decision.get("input_sha256") != digest,
+            decision.get("skill_id") != skill_id, decision.get("skill_version") != skill_version)):
+            raise SkillOrchestrationError("GCTI decision binding invalid")
+
+        # Host adapter contract: atomic budget/quota reservation plus unique
+        # (tenant, actor, idempotency_key) constraint; no read-then-write race.
+        try:
+            reservation = self.reserve(tenant_id=tenant, actor_id=actor,
+                skill_id=skill_id, skill_version=skill_version,
+                idempotency_key=idempotency_key, input_sha256=digest,
+                estimated_cost_minor=cost, currency=currency,
+                policy_decision=dict(decision), created_at=now)
+        except Exception as exc:
+            raise SkillOrchestrationError("atomic quota reservation failed") from exc
+        if not isinstance(reservation, Mapping) or reservation.get("status") != "reserved" or not isinstance(reservation.get("reservation_id"), str) or not reservation["reservation_id"]:
+            raise SkillOrchestrationError("quota unavailable or idempotency reservation conflict")
+        rid = reservation["reservation_id"]
+        try:
+            self.audit({"event_type":"skills.orchestration.execution_authorised",
+                "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
+                "skill_version":skill_version,"input_sha256":digest,
+                "reservation_id":rid,"policy_decision":dict(decision),
+                "package_sha256":record.get("package_sha256"),
+                "manifest_sha256":record.get("manifest_sha256")})
+        except Exception as exc:
+            try:
+                self.settle(reservation_id=rid,tenant_id=tenant,
+                    status="cancelled_before_dispatch",actual_cost_minor=0,
+                    currency=currency,outcome="audit_unavailable")
+            finally:
+                raise SkillOrchestrationError("durable pre-dispatch audit failed") from exc
+        try:
+            outcome = self.runtime.execute(principal=principal,now=now,
+                skill_id=skill_id,skill_version=skill_version,
+                input_payload=input_payload,idempotency_key=idempotency_key,
+                approval_reference=approval_reference)
+        except Exception as exc:
+            try:
+                self.settle(reservation_id=rid,tenant_id=tenant,status="failed",
+                    actual_cost_minor=0,currency=currency,outcome="runtime_failed")
+                self.audit({"event_type":"skills.orchestration.execution_failed",
+                    "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
+                    "skill_version":skill_version,"reservation_id":rid,
+                    "input_sha256":digest})
+            except Exception as settle_exc:
+                raise SkillOrchestrationError("runtime failed and quota settlement/audit also failed") from settle_exc
+            raise SkillOrchestrationError("verified Skills Runtime failed") from exc
+        actual = outcome.get("actual_cost_minor", cost) if isinstance(outcome, Mapping) else cost
+        if isinstance(actual, bool) or not isinstance(actual, int) or actual < 0:
+            actual = cost
+        status = "settled" if isinstance(outcome, Mapping) and outcome.get("sandbox_status") == "succeeded" else "failed"
+        try:
+            self.settle(reservation_id=rid,tenant_id=tenant,status=status,
+                actual_cost_minor=actual,currency=currency,
+                outcome=outcome.get("sandbox_status","invalid_outcome"))
+            self.audit({"event_type":"skills.orchestration.execution_settled",
+                "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
+                "skill_version":skill_version,"reservation_id":rid,
+                "input_sha256":digest,"settlement_status":status,
+                "actual_cost_minor":actual,"currency":currency})
+        except Exception as exc:
+            raise SkillOrchestrationError("execution occurred but durable settlement/evidence failed; reconcile reservation") from exc
+        return {"reservation_id":rid,"policy_decision":"allow",
+                "execution":outcome,"quota_status":status}
+
+    def _audit_denial(self, tenant, actor, skill_id, skill_version, digest, reason):
+        try:
+            self.audit({"event_type":"skills.orchestration.execution_denied",
+                "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
+                "skill_version":skill_version,"input_sha256":digest,"reason":reason})
+        except Exception:
+            pass
