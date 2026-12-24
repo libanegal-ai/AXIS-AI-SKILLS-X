@@ -15,6 +15,8 @@ ROUTES={
  "/v1/infrastructure/graph-snapshots":("POST","infrastructure:publish","infrastructure:publish",True,300),
  "/v1/infrastructure/resilience/summary":("GET","infrastructure:read","infrastructure:read",False,3600),
  "/v1/infrastructure/resilience/impact":("GET","infrastructure:read","infrastructure:read",False,3600),
+ "/v1/assets":("GET","assets:read","assets:read",False,3600),
+ "/v1/skills":("GET","skills:catalogue:read","skills:catalogue:read",False,3600),
 }
 
 class OIDCRequestPrincipalResolver:
