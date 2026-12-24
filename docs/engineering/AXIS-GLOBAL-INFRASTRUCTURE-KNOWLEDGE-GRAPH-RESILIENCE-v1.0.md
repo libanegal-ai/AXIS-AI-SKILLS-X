@@ -19,6 +19,9 @@ An edge A -> B means A depends on B. If B is selected as unavailable for analysi
 ## Resilience analysis boundary
 Initial release provides structural dependency visibility and data-quality limitations only. Future resilience metrics may include single-source dependency, alternate-path coverage, recovery evidence completeness and freshness, but only where authoritative, tenant-approved data and validated calculation rules exist. No universal safety threshold or probability score is assumed.
 
+## Structural resilience indicators
+The reference engine reports dependency groups with one declared provider, groups with multiple declared providers, reverse dependency fan-out and the proportion of assets carrying at least one recovery-evidence reference. These are inventory indicators, not probabilistic risk scores. Multiple declared providers do not prove independence, spare capacity, automatic failover or operational readiness. A recovery-evidence reference does not prove that a recovery plan is tested or effective.
+
 ## Security and privacy
 Authenticated tenant context must come from the host identity layer, never solely from payload fields. Enforce tenant isolation, source allowlists, evidence provenance, least privilege, data minimisation, encryption, retention, audit, key rotation/revocation and role-based access. Do not model personal identities where operational roles suffice. Restrict sensitive site topology.
 
