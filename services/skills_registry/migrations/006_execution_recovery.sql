@@ -196,7 +196,7 @@ BEGIN
     RETURN QUERY SELECT v_case.recovery_id,'needs_review'::text,v_case.attempt_count;
     RETURN;
   END IF;
-  UPDATE axis_skill_execution_recovery
+  UPDATE axis_skill_execution_recovery AS rec
     SET status='leased',lease_owner=p_worker_id,
         lease_expires_at=now()+make_interval(secs=>p_lease_seconds),
         attempt_count=attempt_count+1,updated_at=now()
@@ -231,12 +231,12 @@ BEGIN
     RETURN 'lease_lost';
   END IF;
   IF p_runtime_status IS NULL OR p_runtime_status NOT IN ('succeeded','failed') THEN
-    UPDATE axis_skill_execution_recovery
+    UPDATE axis_skill_execution_recovery AS rec
       SET status='needs_review',runtime_status='unknown',
           lease_owner=NULL,lease_expires_at=NULL,
           last_error_code=coalesce(p_error_code,'runtime_outcome_unverified'),
           updated_at=now()
-      WHERE recovery_id=v_case.recovery_id;
+      WHERE rec.recovery_id=v_case.recovery_id;
     PERFORM axis_skill_recovery_append_event(v_case.recovery_id,'recovery.manual_review',
       jsonb_build_object('reason',coalesce(p_error_code,'runtime_outcome_unverified')));
     RETURN 'needs_review';
@@ -250,13 +250,13 @@ BEGIN
     WHERE reservation_id=p_reservation_id AND tenant_id=v_tenant AND actor_id=v_actor;
   IF NOT FOUND THEN RAISE EXCEPTION 'matching quota reservation not found'; END IF;
   IF p_actual_cost_minor>v_res.estimated_cost_minor THEN
-    UPDATE axis_skill_execution_recovery
+    UPDATE axis_skill_execution_recovery AS rec
       SET status='needs_review',runtime_status=p_runtime_status,
           execution_id=p_execution_id,result_sha256=p_result_sha256,
           actual_cost_minor=p_actual_cost_minor,lease_owner=NULL,
           lease_expires_at=NULL,last_error_code='actual_cost_exceeds_reservation',
           updated_at=now()
-      WHERE recovery_id=v_case.recovery_id;
+      WHERE rec.recovery_id=v_case.recovery_id;
     PERFORM axis_skill_recovery_append_event(v_case.recovery_id,'recovery.manual_review',
       jsonb_build_object('reason','actual_cost_exceeds_reservation',
                          'actual_cost_minor',p_actual_cost_minor));
@@ -264,12 +264,12 @@ BEGIN
   END IF;
   v_terminal := CASE WHEN p_runtime_status='succeeded' THEN 'settled' ELSE 'failed' END;
   PERFORM axis_skill_quota_settle(p_reservation_id,v_terminal,p_actual_cost_minor);
-  UPDATE axis_skill_execution_recovery
+  UPDATE axis_skill_execution_recovery AS rec
     SET status='settled',runtime_status=p_runtime_status,
         execution_id=p_execution_id,result_sha256=p_result_sha256,
         actual_cost_minor=p_actual_cost_minor,lease_owner=NULL,
         lease_expires_at=NULL,last_error_code=NULL,updated_at=now(),settled_at=now()
-    WHERE recovery_id=v_case.recovery_id;
+    WHERE rec.recovery_id=v_case.recovery_id;
   PERFORM axis_skill_recovery_append_event(v_case.recovery_id,'recovery.settled',
     jsonb_build_object('runtime_status',p_runtime_status,
                        'actual_cost_minor',p_actual_cost_minor,
