@@ -30,3 +30,9 @@ The configuration is a gateway template only. No Nginx instance, public DNS,
 TLS certificate, API container, OIDC issuer, KMS key, database or cloud
 environment is provisioned by this repository change. Validate the config in
 the target infrastructure and complete security review before exposure.
+
+## Staging preparation
+
+See [STAGING-DEPLOYMENT-CONTRACT.md](./STAGING-DEPLOYMENT-CONTRACT.md) for the required host integrations, fail-closed startup checks, database/network controls and staging acceptance checklist. This is a deployment contract, not a runnable container image or a claim that staging has been provisioned.
+
+The API runtime currently has no selected/pinned PostgreSQL driver or pool, WSGI server, host entrypoint, OIDC provider, KMS signer or object-store implementation. These must be selected and reviewed before building a runnable deployment image. No mock identity or development secret is permitted in staging.
