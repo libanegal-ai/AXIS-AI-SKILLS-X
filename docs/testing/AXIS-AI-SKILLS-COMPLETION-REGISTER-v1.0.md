@@ -302,5 +302,8 @@ No live Registry/PostgreSQL registration, API-to-policy-to-runtime transaction, 
 - Each package includes a manifest, Skill guide, Python reference implementation, shared JSON input/output contracts and unit-test suite.
 - Scope is strictly read-only review of authorised, pre-collected evidence. No active scanning, exploitation, credential handling, malware execution, persistence, lateral movement, exfiltration, remote shell, automated remediation, account changes, network isolation or service shutdown.
 - All six are draft, network-disabled, tenant-isolated, dependency-free and not commercially licensed. Customer-approved baselines, evidence provenance and qualified human review remain mandatory.
-- Catalog and CI are being extended from 30 to 36 packages and from 12 to 18 Safety & Security test suites; passing status will be recorded only after the new workflow run completes.
+- Extended catalog and CI to **36 packages total**, including **18 Safety & Security Skills** and 18 Skills across six additional mobility domains.
+- Final CI run **51604688435 — success; all 9 jobs passed**. Safety & Security job executed 18 suites × 4 tests = 72 passing unit tests; catalog integration executed 5 passing tests. Six mobility-domain jobs and orchestration/API integration also passed.
+- CI: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51604688435
+- This CI validates offline package contracts and synthetic reference logic only; it is not evidence of live cyber detection, active security validation, production integration or independent assurance.
 - Outstanding: dedicated cyber test cases beyond shared defensive contract tests; integration with authorised asset/vulnerability/configuration/backup/identity/SIEM evidence sources; source authenticity; threat-led testing; production host wiring; independent cybersecurity and legal review; commercial rights clearance.
