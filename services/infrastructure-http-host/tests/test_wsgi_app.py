@@ -54,6 +54,14 @@ class WSGITests(unittest.TestCase):
   return captured,json.loads(result)
  def test_health(self):
   r,b=self.call("/healthz");self.assertTrue(r["status"].startswith("200"));self.assertEqual(b,{"status":"ok","mode":"process-liveness"})
+ def test_readiness_fails_closed_without_dependency_checks(self):
+  r,b=self.call("/readyz")
+  self.assertTrue(r["status"].startswith("503"));self.assertEqual(b["reason"],"readiness_not_configured")
+ def test_readiness_uses_injected_dependency_check(self):
+  app=InfrastructureWSGIApp(principal_resolver=lambda req:self.principal,pipeline=self.pipeline,resilience_api=self.api,readiness_check=lambda:True)
+  old=self.app;self.app=app
+  r,b=self.call("/readyz");self.app=old
+  self.assertTrue(r["status"].startswith("200"));self.assertEqual(b["status"],"ready")
  def test_event_ingestion_accepts_for_review(self):
   event={"tenant_ref":TENANT,"source_ref":"bms","event_id":"e1","idempotency_key":"i1","event_type":"telemetry.snapshot","asset_ref":"asset","observed_at":"2026-12-24T00:00:00Z","payload":{"v":1},"signature":"valid"}
   r,b=self.call("/v1/infrastructure/events","POST",{"event":event})
