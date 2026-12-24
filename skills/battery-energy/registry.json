@@ -1,0 +1,32 @@
+{
+  "registry_version": "1.0.0",
+  "product": "AXIS Battery & Energy Skills",
+  "package_count": 16,
+  "release_state": "draft_reference_implementation",
+  "execution_policy": {
+    "mode": "read_only",
+    "human_review_required": true,
+    "external_side_effects_allowed": false,
+    "device_control_allowed": false,
+    "safety_decision_allowed": false,
+    "certification_claims_allowed": false
+  },
+  "skills": [
+    {"id":"battery-data-ingestion-normalisation","module":"skills.battery-energy.battery-data-ingestion-normalisation.src.ingestion","entrypoint":"normalise_payload","input_schema":"skills/battery-energy/battery-data-ingestion-normalisation/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-data-ingestion-normalisation/schemas/output.schema.json"},
+    {"id":"battery-data-quality-evidence-assessment","module":"skills.battery-energy.battery-data-quality-evidence-assessment.src.quality","entrypoint":"assess_quality","input_schema":"skills/battery-energy/battery-data-quality-evidence-assessment/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-data-quality-evidence-assessment/schemas/output.schema.json"},
+    {"id":"battery-identity-digital-passport","module":"skills.battery-energy.battery-identity-digital-passport.src.identity","entrypoint":"assess_identity","input_schema":"skills/battery-energy/battery-identity-digital-passport/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-identity-digital-passport/schemas/output.schema.json"},
+    {"id":"battery-condition-intelligence","module":"skills.battery-energy.battery-condition-intelligence.src.condition","entrypoint":"evaluate_condition","input_schema":"skills/battery-energy/battery-condition-intelligence/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-condition-intelligence/schemas/output.schema.json"},
+    {"id":"battery-diagnostic-fault-triage","module":"skills.battery-energy.battery-diagnostic-fault-triage.src.triage","entrypoint":"triage","input_schema":"skills/battery-energy/battery-diagnostic-fault-triage/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-diagnostic-fault-triage/schemas/output.schema.json"},
+    {"id":"battery-degradation-remaining-life","module":"skills.battery-energy.battery-degradation-remaining-life.src.degradation","entrypoint":"analyse","input_schema":"skills/battery-energy/battery-degradation-remaining-life/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-degradation-remaining-life/schemas/output.schema.json"},
+    {"id":"battery-charging-energy-performance","module":"skills.battery-energy.battery-charging-energy-performance.src.charging","entrypoint":"analyse","input_schema":"skills/battery-energy/battery-charging-energy-performance/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-charging-energy-performance/schemas/output.schema.json"},
+    {"id":"battery-thermal-context-risk-escalation","module":"skills.battery-energy.battery-thermal-context-risk-escalation.src.thermal","entrypoint":"assess","input_schema":"skills/battery-energy/battery-thermal-context-risk-escalation/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-thermal-context-risk-escalation/schemas/output.schema.json"},
+    {"id":"battery-compatibility-configuration-assessment","module":"skills.battery-energy.battery-compatibility-configuration-assessment.src.compatibility","entrypoint":"assess","input_schema":"skills/battery-energy/battery-compatibility-configuration-assessment/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-compatibility-configuration-assessment/schemas/output.schema.json"},
+    {"id":"battery-testing-workflow-evidence-management","module":"skills.battery-energy.battery-testing-workflow-evidence-management.src.testing","entrypoint":"assess","input_schema":"skills/battery-energy/battery-testing-workflow-evidence-management/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-testing-workflow-evidence-management/schemas/output.schema.json"},
+    {"id":"battery-service-lifecycle-record-intelligence","module":"skills.battery-energy.battery-service-lifecycle-record-intelligence.src.lifecycle","entrypoint":"assess","input_schema":"skills/battery-energy/battery-service-lifecycle-record-intelligence/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-service-lifecycle-record-intelligence/schemas/output.schema.json"},
+    {"id":"battery-incident-recall-safety-notice-triage","module":"skills.battery-energy.battery-incident-recall-safety-notice-triage.src.triage","entrypoint":"triage","input_schema":"skills/battery-energy/battery-incident-recall-safety-notice-triage/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-incident-recall-safety-notice-triage/schemas/output.schema.json"},
+    {"id":"battery-second-life-recycling-pathway-assessment","module":"skills.battery-energy.battery-second-life-recycling-pathway-assessment.src.pathways","entrypoint":"screen","input_schema":"skills/battery-energy/battery-second-life-recycling-pathway-assessment/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-second-life-recycling-pathway-assessment/schemas/output.schema.json"},
+    {"id":"battery-valuation-residual-value-analysis","module":"skills.battery-energy.battery-valuation-residual-value-analysis.src.valuation","entrypoint":"analyse","input_schema":"skills/battery-energy/battery-valuation-residual-value-analysis/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-valuation-residual-value-analysis/schemas/output.schema.json"},
+    {"id":"battery-warranty-insurance-evidence-preparation","module":"skills.battery-energy.battery-warranty-insurance-evidence-preparation.src.evidence","entrypoint":"prepare","input_schema":"skills/battery-energy/battery-warranty-insurance-evidence-preparation/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-warranty-insurance-evidence-preparation/schemas/output.schema.json"},
+    {"id":"battery-compliance-carbon-sustainability-evidence","module":"skills.battery-energy.battery-compliance-carbon-sustainability-evidence.src.compliance","entrypoint":"screen","input_schema":"skills/battery-energy/battery-compliance-carbon-sustainability-evidence/schemas/input.schema.json","output_schema":"skills/battery-energy/battery-compliance-carbon-sustainability-evidence/schemas/output.schema.json"}
+  ]
+}
