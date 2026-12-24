@@ -33,7 +33,7 @@ def load_catalog(repository_root: Path, manifest_schema: dict) -> list[dict]:
             try: validated=validator.validate(manifest)
             except Exception as exc: raise CatalogError(f"manifest rejected: {manifest_path}: {exc}") from exc
             skill=manifest["skill"]
-            if skill["domain"]!=domain: raise CatalogError(f"domain mismatch: {skill['id']}")
+            if skill["domain"]!=domain.replace("-", "_"): raise CatalogError(f"domain mismatch: {skill['id']}")
             schemas={}
             for name in ("inputSchema","outputSchema"):
                 ref=manifest["interfaces"][name].get("$ref")
