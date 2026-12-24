@@ -26,6 +26,8 @@ class ProtocolTests(unittest.TestCase):
  def test_invocation_creates_accepted_job(self):
   j,created=self.svc.create_invocation(job_id="job-1",tenant_id=TENANT,actor_id="a1",provider_id="provider-a",operation="asset.read",idempotency_key="key-1",payload={"asset":"A"},approval_ref="approval-1")
   self.assertTrue(created);self.assertEqual(j.status,"accepted")
+  self.assertEqual(len(self.store.events[0]["event_id"]),36)
+  self.assertRegex(self.store.events[0]["occurred_at"],r"^\\d{4}-\\d{2}-\\d{2}T")
  def test_invocation_requires_approval(self):
   s=AsyncMobilityJobService(capability_lookup=lambda *a:self.cap,authorize=lambda *a:True,approval_check=lambda *a:False,job_get=self.store.job,commit_job_bundle=self.store.create,commit_transition_bundle=self.store.transition)
   with self.assertRaises(ProtocolError):s.create_invocation(job_id="j",tenant_id=TENANT,actor_id="a",provider_id="provider-a",operation="asset.read",idempotency_key="k",payload={},approval_ref="approval")
@@ -43,6 +45,10 @@ class ProtocolTests(unittest.TestCase):
   j=self.svc.transition(tenant_id=TENANT,actor_id="a1",job_id=j.job_id,target="cancel_requested",event_id="event-2",approval_ref="cancel-approval")
   j=self.svc.transition(tenant_id=TENANT,actor_id="a1",job_id=j.job_id,target="cancelled",event_id="event-3",approval_ref="cancel-approval")
   self.assertEqual(j.status,"cancelled")
+ def test_transition_rejects_non_uuid_tenant(self):
+  j,_=self.svc.create_invocation(job_id="job-1",tenant_id=TENANT,actor_id="a1",provider_id="provider-a",operation="asset.read",idempotency_key="key-1",payload={},approval_ref="approval-1")
+  with self.assertRaises(ProtocolError):
+   self.svc.transition(tenant_id="tenant-other",actor_id="a1",job_id=j.job_id,target="running",event_id="event-1")
  def test_terminal_state_cannot_reopen(self):
   j,_=self.svc.create_invocation(job_id="job-1",tenant_id=TENANT,actor_id="a1",provider_id="provider-a",operation="asset.read",idempotency_key="key-1",payload={},approval_ref="approval-1")
   j=self.svc.transition(tenant_id=TENANT,actor_id="a1",job_id=j.job_id,target="failed",event_id="event-1",error_code="provider.error")
