@@ -36,3 +36,16 @@ the target infrastructure and complete security review before exposure.
 See [STAGING-DEPLOYMENT-CONTRACT.md](./STAGING-DEPLOYMENT-CONTRACT.md) for the required host integrations, fail-closed startup checks, database/network controls and staging acceptance checklist. This is a deployment contract, not a runnable container image or a claim that staging has been provisioned.
 
 The API runtime currently has no selected/pinned PostgreSQL driver or pool, WSGI server, host entrypoint, OIDC provider, KMS signer or object-store implementation. These must be selected and reviewed before building a runnable deployment image. No mock identity or development secret is permitted in staging.
+
+
+## Runtime bootstrap contract
+
+The WSGI server configuration is `gunicorn.conf.py`; it loads
+`services.battery_api.src.runtime_entrypoint:application`. Set
+`AXIS_BATTERY_DATABASE_URL` with `sslmode=verify-full`,
+`AXIS_BATTERY_ENVIRONMENT=staging` (or approved production), and
+`AXIS_BATTERY_HOST_FACTORY=your_trusted_host_module:create_app`. The host
+factory is deployment-owned and must return a WSGI callable built with trusted
+OIDC/account/membership/permission adapters and a KMS-backed tenant signer.
+No sample secrets or permissive mock provider are included. The runtime exposes
+`/healthz` and database-backed `/readyz`; keep readiness endpoints internal.
