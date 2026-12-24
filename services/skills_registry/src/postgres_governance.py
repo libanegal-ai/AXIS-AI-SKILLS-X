@@ -42,18 +42,23 @@ class PostgresSkillsGovernanceStore:
     transaction_for_identity(tenant_id, actor_id) must establish trusted signed
     PostgreSQL context and return a transaction context manager yielding a DB-API
     connection. policy_transaction_for_identity should select the separate GCTI
-    policy-writer role; runtime transactions should use the least-privilege
-    execution role. Never use a superuser or BYPASSRLS role.
+    policy-writer role; recovery_transaction_for_identity must select the
+    dedicated axis_skills_recovery_worker role. Runtime transactions should use
+    the least-privilege execution role. Never use a superuser or BYPASSRLS role.
     """
 
     def __init__(self, *, transaction_for_identity: Callable,
-                 policy_transaction_for_identity: Callable | None = None):
+                 policy_transaction_for_identity: Callable | None = None,
+                 recovery_transaction_for_identity: Callable | None = None):
         if not callable(transaction_for_identity):
             raise TypeError("trusted transaction_for_identity adapter required")
         if policy_transaction_for_identity is not None and not callable(policy_transaction_for_identity):
             raise TypeError("policy transaction adapter must be callable")
+        if recovery_transaction_for_identity is not None and not callable(recovery_transaction_for_identity):
+            raise TypeError("recovery transaction adapter must be callable")
         self.tx = transaction_for_identity
         self.policy_tx = policy_transaction_for_identity or transaction_for_identity
+        self.recovery_tx = recovery_transaction_for_identity or transaction_for_identity
 
     def record_policy_decision(self, *, tenant_id: str, actor_id: str,
                                skill_id: str, skill_version: str,
@@ -176,7 +181,7 @@ class PostgresSkillsGovernanceStore:
         tenant, actor = _identity(tenant_id, actor_id)
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
             raise GovernanceStoreError("recovery pending limit must be between 1 and 500")
-        with self.tx(tenant, actor) as conn:
+        with self.recovery_tx(tenant, actor) as conn:
             cur = conn.cursor()
             try:
                 cur.execute("""SELECT reservation_id::text,idempotency_key
@@ -200,7 +205,7 @@ class PostgresSkillsGovernanceStore:
             raise GovernanceStoreError("reservation_id and worker_id must be UUIDs") from None
         if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or not 5 <= lease_seconds <= 900:
             raise GovernanceStoreError("lease_seconds must be between 5 and 900")
-        with self.tx(tenant, actor) as conn:
+        with self.recovery_tx(tenant, actor) as conn:
             cur = conn.cursor()
             try:
                 cur.execute("SELECT recovery_id::text,recovery_status,attempts "
@@ -231,7 +236,7 @@ class PostgresSkillsGovernanceStore:
             raise GovernanceStoreError("verified result SHA-256 is required")
         if runtime_status != "unknown" and (not isinstance(execution_id, str) or not execution_id or len(execution_id) > 256):
             raise GovernanceStoreError("verified execution_id is required")
-        with self.tx(tenant, actor) as conn:
+        with self.recovery_tx(tenant, actor) as conn:
             cur = conn.cursor()
             try:
                 cur.execute("SELECT axis_skill_recovery_finalize(%s,%s,%s,%s,%s,%s,%s)",
