@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "apps/axis-universal-mobility-prototype/**"
-      - "tests/prototype/**"
+      - "tests/prototype/**"\n      - "prototype/**"\n      - "requirements-battery-ci.txt"\n      - "skills/battery-energy/**"
       - ".github/workflows/axis-prototype-conformance.yml"
   pull_request:
     paths:
@@ -32,6 +32,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install pinned battery CI dependencies
+        run: python -m pip install -r requirements-battery-ci.txt
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
