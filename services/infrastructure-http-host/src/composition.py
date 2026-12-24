@@ -12,11 +12,12 @@ from catalog_reader import PostgresSkillCatalogReader
 from evidence_reader import PostgresEvidenceReader
 from catalog_api import TenantCatalogAPI
 from gateway import ProductSurfaceGateway
+from readiness import ReadinessProbe
 
 def build_infrastructure_wsgi_app(*, principal_resolver:Callable, base_transaction_factory:Callable,
     signer, connector_gateway, tenant_uuid_resolver:Callable,
     asset_catalog_api=None, skills_catalog_api=None, evidence_catalog_api=None,
-    surface_adapters=None, surface_audit=None):
+    surface_adapters=None, surface_audit=None, readiness_checks=None):
     """Compose shared OIDC principal resolution and signed tenant DB transactions.
 
     The WSGI request binds the actor only after principal authentication. The
@@ -54,6 +55,7 @@ def build_infrastructure_wsgi_app(*, principal_resolver:Callable, base_transacti
         if not callable(surface_audit):
             raise ValueError("surface_audit is required when surface adapters are configured")
         surface_gateway = ProductSurfaceGateway(adapters=surface_adapters, audit=surface_audit)
+    readiness_probe = ReadinessProbe(checks=readiness_checks) if readiness_checks is not None else None
     app=InfrastructureWSGIApp(
         principal_resolver=principal_resolver,
         pipeline=pipeline,
@@ -63,5 +65,6 @@ def build_infrastructure_wsgi_app(*, principal_resolver:Callable, base_transacti
         skills_catalog_api=skills_catalog_api,
         evidence_catalog_api=evidence_catalog_api,
         surface_gateway=surface_gateway,
+        readiness_check=readiness_probe,
     )
     return app
