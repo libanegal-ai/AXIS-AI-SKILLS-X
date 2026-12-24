@@ -1,0 +1,20 @@
+{
+  "sign_ref": "SYN-SIGN-001",
+  "jurisdiction_ref": "SYN-JUR-01",
+  "road_authority_ref": "SYN-AUTH-01",
+  "sign_type": "warning",
+  "location": {
+    "latitude": 9.5,
+    "longitude": 44,
+    "location_source_ref": "synthetic-location-01"
+  },
+  "observation": {
+    "condition": "damaged",
+    "urgency": "routine",
+    "observed_at_utc": "2026-12-24T10:00:00Z",
+    "source_ref": "synthetic-observation-01",
+    "reporter_ref": "synthetic-reporter-01",
+    "confidence": 0.7,
+    "notes": "Synthetic example only"
+  }
+}
