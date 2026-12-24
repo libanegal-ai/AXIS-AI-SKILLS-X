@@ -104,10 +104,10 @@ BEGIN
  END IF;
 END $$;
 INSERT INTO axis_skill_execution_evidence
- (tenant_id,actor_id,reservation_id,event_type,payload_json,payload_sha256)
+ (tenant_id,actor_id,reservation_id,event_type,payload_json,payload_sha256,event_key)
 VALUES
  (axis_current_tenant_id(),axis_current_actor_id(),:'first_reservation_id'::uuid,
-  'skills.execution.settled','{"source":"live-postgres-ci"}',repeat('d',64));
+  'skills.execution.settled','{"source":"live-postgres-ci"}',repeat('d',64),repeat('f',64));
 DO $$
 BEGIN
  BEGIN
