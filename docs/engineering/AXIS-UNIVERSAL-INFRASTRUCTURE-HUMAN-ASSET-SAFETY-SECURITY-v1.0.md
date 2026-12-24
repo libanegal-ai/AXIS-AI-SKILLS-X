@@ -20,7 +20,7 @@ The system is advisory. It does not replace emergency services, competent safety
 3. **Physical security:** access-control event review and security-incident evidence triage using authorised records.
 4. **Critical infrastructure resilience:** utility dependency mapping, continuity dependency intelligence and outage-impact evidence.
 5. **Workplace and contractor safety:** permit-to-work evidence completeness and control verification workflows.
-6. **Cyber resilience:** authorised asset inventory, vulnerability exposure prioritisation, secure-configuration evidence and backup/recovery readiness. These capabilities must be implemented as separate defensive Skills; they do not include exploitation, credential theft, persistence or unauthorised access.
+6. **Cyber resilience:** six draft defensive Skills cover authorised asset inventory, vulnerability exposure prioritisation, secure-configuration posture, backup/recovery evidence, identity/access governance and security-event evidence correlation. They do not perform scanning, exploitation, credential handling, malware execution, persistence, lateral movement, exfiltration or automated remediation.
 
 ## 3. Initial Skill catalogue
 
