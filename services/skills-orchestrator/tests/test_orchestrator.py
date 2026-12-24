@@ -30,6 +30,7 @@ class Tests(unittest.TestCase):
             cost_estimator=lambda **kw:{"estimated_cost_minor":25,"currency":"GBP"},
             quota_reserve=lambda **kw:{"status":"reserved","reservation_id":"res-1"},
             quota_settle=lambda **kw:self.settlements.append(kw),
+            recovery_register=lambda **kw:"recovery-case-1",
             audit_append=lambda e:self.events.append(e),clock=lambda:2000)
     def call(self,**kw):
         args={"principal":self.principal,"skill_id":"axis.demo.skill",
@@ -42,6 +43,13 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(self.policy.calls),1); self.assertEqual(len(self.runtime.calls),1)
         self.assertEqual(self.settlements[0]["status"],"settled")
         self.assertEqual(self.events[-1]["event_type"],"skills.orchestration.execution_settled")
+    def test_recovery_registration_failure_cancels_and_blocks_dispatch(self):
+        self.subject.recovery_register=lambda **kw:(_ for _ in ()).throw(RuntimeError("recovery store offline"))
+        with self.assertRaisesRegex(SkillOrchestrationError,"recovery registration failed"):
+            self.call()
+        self.assertEqual(self.runtime.calls,[])
+        self.assertEqual(self.settlements[0]["status"],"cancelled_before_dispatch")
+
     def test_policy_denial_never_reserves_or_executes(self):
         self.policy.allow=False
         with self.assertRaisesRegex(SkillOrchestrationError,"GCTI policy denied"): self.call()
