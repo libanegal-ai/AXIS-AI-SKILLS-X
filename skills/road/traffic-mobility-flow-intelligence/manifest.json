@@ -1,0 +1,18 @@
+{
+  "skill_id": "axis.road.traffic_mobility_flow_intelligence",
+  "name": "AXIS Road Traffic & Mobility Flow Intelligence",
+  "version": "0.1.0",
+  "status": "draft",
+  "description": "Analyses caller-supplied aggregate traffic counts and optional mean speed without individual tracking.",
+  "entrypoint": "src/skill.py:analyse_flow",
+  "input_schema": "schemas/input.schema.json",
+  "output_schema": "schemas/output.schema.json",
+  "permissions": ["road.traffic.aggregate.analyse"],
+  "data_classes": ["internal", "confidential"],
+  "tenant_isolation_required": true,
+  "network_access": false,
+  "human_approval_required": true,
+  "risk_level": "moderate",
+  "dependencies": [],
+  "rights": {"origin": "first_party_clean_room", "external_commercial_use_allowed": false, "written_approval_required_for_external_distribution": true}
+}
