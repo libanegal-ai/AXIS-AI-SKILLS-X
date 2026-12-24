@@ -18,6 +18,10 @@ class TenantCatalogAPI:
   query=query if isinstance(query,dict) else {}
   try:
    limit=int(query.get("limit","50"));offset=int(query.get("offset","0"))
+   if isinstance(query.get("limit","50"),bool) or not 1<=limit<=100:
+    raise ValueError("limit out of range")
+   if isinstance(query.get("offset","0"),bool) or not 0<=offset<=100000:
+    raise ValueError("offset out of range")
    if self.resource=="assets":
     domain=query.get("mobility_domain")
     items=self.store.list_assets(tenant_id=tenant,mobility_domain=domain,limit=limit,offset=offset)
