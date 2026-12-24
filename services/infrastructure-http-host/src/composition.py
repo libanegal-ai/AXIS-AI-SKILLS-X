@@ -9,7 +9,8 @@ from api import InfrastructureResilienceReadAPI
 from wsgi_app import InfrastructureWSGIApp
 
 def build_infrastructure_wsgi_app(*, principal_resolver:Callable, base_transaction_factory:Callable,
-    signer, connector_gateway, tenant_uuid_resolver:Callable):
+    signer, connector_gateway, tenant_uuid_resolver:Callable,
+    asset_catalog_api=None, skills_catalog_api=None):
     """Compose shared OIDC principal resolution and signed tenant DB transactions.
 
     The WSGI request binds the actor only after principal authentication. The
@@ -38,5 +39,7 @@ def build_infrastructure_wsgi_app(*, principal_resolver:Callable, base_transacti
         pipeline=pipeline,
         resilience_api=read_api,
         actor_context=actor_context,
+        asset_catalog_api=asset_catalog_api,
+        skills_catalog_api=skills_catalog_api,
     )
     return app
