@@ -28,6 +28,17 @@ class TransactionContextTests(unittest.TestCase):
    self.assertEqual(conn.cur.calls[0][1],("axis.tenant_id",TENANT))
    self.assertEqual(conn.cur.calls[1][1],("axis.actor_id",ACTOR))
   self.assertEqual(opened,[TENANT])
+ def test_explicit_authenticated_actor_overrides_fallback_resolver(self):
+  opened=[];conn=Connection()
+  @contextmanager
+  def base(*,tenant_id):
+   opened.append(tenant_id);yield conn
+  signer=SignedTenantContext(active_key_provider=lambda:("test-key",b"k"*32))
+  factory=SignedContextTransactionFactory(base_transaction_factory=base,signer=signer,
+   actor_resolver=lambda:ACTOR,context_id_factory=lambda:"request-context")
+  with factory(tenant_id=TENANT,actor_id="123e4567-e89b-42d3-a456-426614174099") as actual:
+   self.assertIs(actual,conn)
+   self.assertEqual(conn.cur.calls[1][1],("axis.actor_id","123e4567-e89b-42d3-a456-426614174099"))
  def test_actor_resolution_failure_prevents_database_open(self):
   opened=[]
   @contextmanager
