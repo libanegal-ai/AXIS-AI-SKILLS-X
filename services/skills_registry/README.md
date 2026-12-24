@@ -24,12 +24,12 @@ The verifier enforces configurable archive size, uncompressed size, file-count a
 - The caller must obtain expected digests from a trusted registry read; this module does not authenticate that source.
 - No signature verification, publisher identity verification, malware scanning, dependency resolution, licence clearance, sandboxing, runtime isolation, security review or safety certification is performed.
 - No package is executed or extracted. The returned manifest is not automatically trusted for execution.
-- Tests use in-memory data. No live PostgreSQL, deployment, external service or production security test is claimed.
+- Package-verifier unit tests use in-memory data. Separate CI jobs exercise live PostgreSQL governance and tenant-RLS migrations; no production database, deployment, external runtime service or production security assurance is claimed.
 - Third-party materials must be excluded unless documented permission or a licence clearly permits the intended use, including commercial use.
 
 ## Live PostgreSQL governance ledger
 
-Migration `migrations/005_gcti_quota_evidence.sql` adds tenant-scoped GCTI decisions, quota budgets/reservations and append-only execution evidence. Migration `migrations/006_execution_recovery.sql` adds durable recovery cases, expiring worker leases, tenant-scoped recovery discovery and append-only recovery events. Quota reserve and settlement are security-definer transactions with a fixed search path; FORCE RLS remains enabled on all governed tables. The CI test seeds a test budget as the database administrator, then runs assertions using a non-owner role without BYPASSRLS. Production still requires signed tenant context, KMS-managed keys, reviewed role grants and live host-adapter wiring.
+Migration `migrations/005_gcti_quota_evidence.sql` adds tenant-scoped GCTI decisions, quota budgets/reservations and append-only execution evidence. Migration `migrations/006_execution_recovery.sql` adds durable recovery cases, expiring worker leases, tenant-scoped recovery discovery and append-only recovery events. Quota reserve and settlement are security-definer transactions with a fixed search path; FORCE RLS remains enabled on all governed tables. The CI test seeds a test budget as the database administrator, then runs assertions using a non-owner role without BYPASSRLS. Production still requires signed tenant context, KMS-managed keys, reviewed role grants and live host-adapter wiring. Provision axis_skills_owner and axis_skills_recovery_worker as separate NOLOGIN, NOSUPERUSER, NOBYPASSRLS roles before applying migration 006.
 
 The quota SECURITY DEFINER functions are owned by a separately provisioned `axis_skills_owner` role that must be `NOSUPERUSER NOBYPASSRLS`; the migration transfers function ownership to this role and grants only the table operations required by those functions. Do not assign these functions to `postgres`, a superuser or a role with `BYPASSRLS`. The live CI harness provisions this role explicitly.
 
@@ -85,7 +85,9 @@ re-executes a Skill.
 - ExecutionRecoveryCoordinator.recover_pending(...) is the batch entry point.
   The host must schedule it and provide an authenticated runtime-inspection adapter
   that verifies the runtime receipt signature and request binding before
-  returning verified=true.
+  returning verified=true. The worker's recovery_transaction_for_identity adapter
+  must use the dedicated axis_skills_recovery_worker database role; ordinary
+  application credentials must not be granted recovery claim/finalization.
 
 The SQL integration checks cover successful reconciliation, lease contention,
 unknown-outcome fencing, append-only recovery evidence and tenant RLS. These are
