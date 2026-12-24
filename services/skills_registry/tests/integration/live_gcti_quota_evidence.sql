@@ -1,0 +1,135 @@
+\set ON_ERROR_STOP on
+-- CI-only trusted-context shim. Production uses identity/003 signed context and KMS keys.
+CREATE ROLE axis_skills_app NOLOGIN;
+CREATE OR REPLACE FUNCTION axis_current_tenant_id()
+RETURNS uuid LANGUAGE sql STABLE AS $$
+ SELECT nullif(current_setting('axis.tenant_id', true), '')::uuid
+$$;
+CREATE OR REPLACE FUNCTION axis_current_actor_id()
+RETURNS uuid LANGUAGE sql STABLE AS $$
+ SELECT nullif(current_setting('axis.actor_id', true), '')::uuid
+$$;
+GRANT USAGE ON SCHEMA public TO axis_skills_app;
+\i services/skills_registry/migrations/004_skill_registry.sql
+\i services/skills_registry/migrations/005_gcti_quota_evidence.sql
+GRANT SELECT, INSERT ON axis_skill_registry_versions TO axis_skills_app;
+GRANT SELECT, INSERT ON axis_gcti_policy_decisions TO axis_skills_app;
+GRANT SELECT, INSERT ON axis_skill_execution_evidence TO axis_skills_app;
+GRANT SELECT, INSERT, UPDATE ON axis_skill_quota_budgets TO axis_skills_app;
+GRANT SELECT ON axis_skill_quota_reservations TO axis_skills_app;
+GRANT EXECUTE ON FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,char(64),bigint,char(3),uuid) TO axis_skills_app;
+GRANT EXECUTE ON FUNCTION axis_skill_quota_settle(uuid,varchar,bigint) TO axis_skills_app;
+
+SET ROLE axis_skills_app;
+SELECT set_config('axis.tenant_id','11111111-1111-4111-8111-111111111111',false);
+SELECT set_config('axis.actor_id','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
+INSERT INTO axis_skill_quota_budgets(tenant_id,actor_id,currency,quota_limit_minor)
+VALUES ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','GBP',1000);
+INSERT INTO axis_gcti_policy_decisions
+ (tenant_id,actor_id,skill_id,skill_version,input_sha256,policy_version,decision,reason_codes)
+VALUES
+ ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'axis.demo.skill','1.0.0',repeat('a',64),'gcti-test-v1','allow','[]')
+RETURNING decision_id AS policy_decision_id \gset
+SELECT reservation_id AS first_reservation_id
+ FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','idem-live-000001',
+      repeat('a',64),300,'GBP',:'policy_decision_id'::uuid)
+ WHERE reservation_status='reserved' \gset
+DO $$
+DECLARE v_reserved bigint; v_spent bigint;
+BEGIN
+ SELECT reserved_minor,spent_minor INTO v_reserved,v_spent FROM axis_skill_quota_budgets
+  WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP';
+ IF v_reserved<>300 OR v_spent<>0 THEN RAISE EXCEPTION 'reservation accounting incorrect'; END IF;
+END $$;
+-- Same request must replay the original reservation and must not double-reserve.
+DO $$
+DECLARE v_id uuid; v_status text; v_reserved bigint;
+BEGIN
+ SELECT reservation_id,reservation_status INTO v_id,v_status
+ FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','idem-live-000001',
+      repeat('a',64),300,'GBP',NULL);
+ IF v_id IS NULL OR v_status<>'replay:reserved' THEN RAISE EXCEPTION 'idempotent replay failed'; END IF;
+ SELECT reserved_minor INTO v_reserved FROM axis_skill_quota_budgets
+  WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP';
+ IF v_reserved<>300 THEN RAISE EXCEPTION 'idempotent replay double charged'; END IF;
+END $$;
+DO $$
+DECLARE v_id uuid; v_status text;
+BEGIN
+ SELECT reservation_id,reservation_status INTO v_id,v_status
+ FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','idem-live-000001',
+      repeat('b',64),300,'GBP',NULL);
+ IF v_id IS NOT NULL OR v_status<>'idempotency_conflict' THEN RAISE EXCEPTION 'idempotency conflict not blocked'; END IF;
+END $$;
+-- A reservation exceeding remaining quota must be rejected.
+DO $$
+DECLARE v_id uuid; v_status text;
+BEGIN
+ SELECT reservation_id,reservation_status INTO v_id,v_status
+ FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','idem-live-000002',
+      repeat('c',64),800,'GBP',NULL);
+ IF v_id IS NOT NULL OR v_status<>'quota_exceeded' THEN RAISE EXCEPTION 'quota overrun not blocked'; END IF;
+END $$;
+SELECT axis_skill_quota_settle(:'first_reservation_id'::uuid,'settled',250);
+DO $$
+DECLARE v_reserved bigint; v_spent bigint;
+BEGIN
+ SELECT reserved_minor,spent_minor INTO v_reserved,v_spent FROM axis_skill_quota_budgets
+  WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP';
+ IF v_reserved<>0 OR v_spent<>250 THEN RAISE EXCEPTION 'settlement accounting incorrect'; END IF;
+ IF axis_skill_quota_settle(:'first_reservation_id'::uuid,'settled',250)<>'idempotent_replay' THEN
+   RAISE EXCEPTION 'settlement replay failed';
+ END IF;
+END $$;
+INSERT INTO axis_skill_execution_evidence
+ (tenant_id,actor_id,reservation_id,event_type,payload_json,payload_sha256)
+VALUES
+ (axis_current_tenant_id(),axis_current_actor_id(),:'first_reservation_id'::uuid,
+  'skills.execution.settled','{"source":"live-postgres-ci"}',repeat('d',64));
+DO $$
+BEGIN
+ BEGIN
+  UPDATE axis_skill_execution_evidence SET event_type='tampered'
+   WHERE event_type='skills.execution.settled';
+  RAISE EXCEPTION 'evidence mutation unexpectedly succeeded';
+ EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM='evidence mutation unexpectedly succeeded' THEN RAISE; END IF;
+ END;
+END $$;
+-- Tenant B sees none of tenant A records and cannot insert into tenant A scope.
+SELECT set_config('axis.tenant_id','22222222-2222-4222-8222-222222222222',false);
+SELECT set_config('axis.actor_id','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false);
+DO $$
+BEGIN
+ IF (SELECT count(*) FROM axis_skill_quota_budgets)<>0 THEN RAISE EXCEPTION 'budget RLS isolation failed'; END IF;
+ IF (SELECT count(*) FROM axis_skill_quota_reservations)<>0 THEN RAISE EXCEPTION 'reservation RLS isolation failed'; END IF;
+ IF (SELECT count(*) FROM axis_gcti_policy_decisions)<>0 THEN RAISE EXCEPTION 'policy RLS isolation failed'; END IF;
+ IF (SELECT count(*) FROM axis_skill_execution_evidence)<>0 THEN RAISE EXCEPTION 'evidence RLS isolation failed'; END IF;
+END $$;
+DO $$
+BEGIN
+ BEGIN
+  INSERT INTO axis_skill_execution_evidence
+   (tenant_id,actor_id,event_type,payload_json,payload_sha256)
+  VALUES ('11111111-1111-4111-8111-111111111111',
+          'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','cross.tenant.write','{}',repeat('e',64));
+  RAISE EXCEPTION 'cross-tenant insert unexpectedly succeeded';
+ EXCEPTION WHEN insufficient_privilege THEN NULL;
+ END;
+END $$;
+RESET ROLE;
+DO $$
+DECLARE t text;
+BEGIN
+ FOREACH t IN ARRAY ARRAY['axis_skill_registry_versions','axis_skill_quota_budgets',
+  'axis_gcti_policy_decisions','axis_skill_quota_reservations','axis_skill_execution_evidence'] LOOP
+  IF NOT (SELECT relforcerowsecurity FROM pg_class WHERE oid=to_regclass(t)) THEN
+   RAISE EXCEPTION 'FORCE RLS missing on %',t;
+  END IF;
+ END LOOP;
+ IF (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname='axis_skills_app') THEN
+  RAISE EXCEPTION 'application role must not bypass RLS';
+ END IF;
+END $$;
+\echo 'LIVE SKILLS REGISTRY, GCTI, QUOTA, EVIDENCE, IDEMPOTENCY AND TENANT-RLS TESTS PASSED'
