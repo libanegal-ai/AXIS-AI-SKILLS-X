@@ -62,16 +62,11 @@ class RuntimeHealthTests(unittest.TestCase):
                 return self
             def __exit__(self, *args):
                 return False
-            def cursor(self):
-                return RuntimeHealthTests.Cursor()
-        class Cursor:
-            def __enter__(self):
-                return self
-            def __exit__(self, *args):
-                return False
             def execute(self, sql):
                 if sql != "SELECT 1":
                     raise AssertionError(sql)
+                return RuntimeHealthTests.Cursor()
+        class Cursor:
             def fetchone(self):
                 return (1,)
 
