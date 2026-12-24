@@ -23,7 +23,7 @@ class InfrastructureWSGIApp:
     def __init__(self, *, principal_resolver, pipeline: InfrastructureIntelligencePipeline,
                  resilience_api: InfrastructureResilienceReadAPI, actor_context=None,
                  asset_catalog_api=None, skills_catalog_api=None, evidence_catalog_api=None,
-                 surface_gateway=None):
+                 surface_gateway=None, readiness_check=None):
         if not callable(principal_resolver):
             raise InfrastructureHTTPError("trusted principal resolver required")
         self._principal_resolver=principal_resolver
@@ -34,6 +34,7 @@ class InfrastructureWSGIApp:
         self._skills_catalog_api=skills_catalog_api
         self._evidence_catalog_api=evidence_catalog_api
         self._surface_gateway=surface_gateway
+        self._readiness_check=readiness_check
 
     def __call__(self,environ,start_response):
         method=environ.get("REQUEST_METHOD","")
@@ -65,6 +66,14 @@ class InfrastructureWSGIApp:
                 return self._send(start_response,result["status"],result["body"],result.get("headers"))
             if method not in ("POST","GET"):
                 return self._send(start_response,405,{"error":"method_not_allowed"})
+            if path=="/readyz" and method=="GET":
+                if not callable(self._readiness_check):
+                    return self._send(start_response,503,{"status":"not_ready","reason":"readiness_not_configured"})
+                try:
+                    ready=self._readiness_check() is True
+                except Exception:
+                    ready=False
+                return self._send(start_response,200 if ready else 503,{"status":"ready" if ready else "not_ready"})
             if path=="/healthz" and method=="GET":
                 return self._send(start_response,200,{"status":"ok","mode":"process-liveness"})
             if method!="POST":
