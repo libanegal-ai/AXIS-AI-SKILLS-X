@@ -1,6 +1,7 @@
 \set ON_ERROR_STOP on
 -- CI-only trusted-context shim. Production uses identity/003 signed context and KMS keys.
-CREATE ROLE axis_skills_app NOLOGIN;
+CREATE ROLE axis_skills_app NOLOGIN NOSUPERUSER NOBYPASSRLS;
+CREATE ROLE axis_skills_owner NOLOGIN NOSUPERUSER NOBYPASSRLS;
 CREATE OR REPLACE FUNCTION axis_current_tenant_id()
 RETURNS uuid LANGUAGE sql STABLE AS $$
  SELECT nullif(current_setting('axis.tenant_id', true), '')::uuid
