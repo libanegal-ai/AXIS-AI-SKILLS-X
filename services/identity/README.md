@@ -1,29 +1,20 @@
-# AXIS Identity & Authorization Foundation v1.0
+# AXIS Identity & Authorization Foundation v1.1
 
-Reference components for OIDC verified-principal adaptation, active tenant membership, deny-by-default RBAC/ABAC, PostgreSQL RLS and append-only tenant audit.
+Reference components for OIDC verified-principal adaptation, active tenant membership, deny-by-default RBAC/ABAC, signed PostgreSQL transaction context, RLS and append-only tenant audit.
 
-## OIDC trust boundary
+## Request gateway
+`src/request_gateway.py` adapts a WSGI request into an authenticated AXIS principal for infrastructure routes. It requires a Bearer token, an explicitly selected tenant header checked against authoritative active membership, server-resolved permissions and an `internal` data-class grant. It delegates cryptographic JWT validation to an injected verifier; it does not decode JWTs or fetch JWKS itself. Graph snapshot publication requires MFA and recent authentication. Tenant claims inside the token never select or override the requested tenant.
 
-`authenticate_bearer_token` never decodes a bearer token. It calls a host-injected verifier that must validate signature against trusted issuer JWKS, key rotation, allowed algorithm, issuer, audience, token type and standard time claims. This module then checks issuer/audience/time claims, active account/tenant membership and server-resolved permissions. Tenant selection comes from trusted host context and is checked against the authoritative membership store; token tenant claims are ignored.
+## Signed PostgreSQL context
+`src/signed_context.py` creates the HMAC-SHA256 signature expected by migration 003 and applies all five settings using parameterised, transaction-local `set_config(..., true)` calls. Key bytes must come from a KMS/secret-manager-backed provider; this repository contains no production key. Tenant and actor identifiers must be UUIDs, matching the migration casts.
 
-## PostgreSQL RLS
+The database transaction adapter must call `apply_transaction_local` immediately after beginning each transaction and before any tenant-scoped query. Never use session-level settings or caller-provided identity fields.
 
-Migration `migrations/002_rls_and_durable_audit.sql` enables and forces RLS on selected tenant identity tables. The host must set transaction-local `axis.tenant_id` and `axis.actor_id` from authenticated server context. Use a non-owner application role without BYPASSRLS. Never set tenant context from an untrusted request body. Some identity tables deliberately do not FORCE RLS so the tightly restricted account-wide password reset SECURITY DEFINER function from migration 001 retains global session invalidation semantics; the app role remains subject to RLS.
+## Existing identity controls
+- `src/oidc_context.py`: injected cryptographic verifier, issuer/audience/time checks, active account and membership mapping.
+- `src/authorization.py`: deny-by-default RBAC/ABAC, classification, environment, MFA and freshness.
+- `src/sessions.py`: opaque session tokens and global credential-version invalidation policy.
+- Migrations 001–003: account/tenant registry, RLS/audit, signed tenant context.
 
-RLS does not automatically secure future product tables, views, functions, exports, caches, queues or worker processes. Each requires its own policies and adversarial cross-tenant tests.
-
-## RBAC + ABAC
-
-Deny-by-default evaluator checks exact resource tenant, server-resolved permission, data classification, environment, MFA and authentication freshness.
-
-## Durable audit
-
-PostgreSQL trigger assigns a serialized per-tenant sequence and SHA-256 hash chain. Update/delete are rejected. Python sink uses parameterized SQL and rejects common credential fields. Database superusers/DBAs can still alter infrastructure; export to separately administered immutable/WORM storage and use managed signing keys for stronger evidence.
-
-## Tests
-
-```bash
-PYTHONPATH=../secure-runtime/src:src python -m unittest discover -s tests -p 'test_*.py' -v
-```
-
-No OIDC provider is connected, no cryptographic verifier is bundled, and no live PostgreSQL migration/RLS test has been executed. This is not production security assurance.
+## Production gates
+No real OIDC provider, JWKS verifier, KMS, PostgreSQL signing key, durable membership adapter, TLS, cookie session store or production deployment is bundled. CI tests use deterministic fake verifiers and keys only. Production requires provider/JWKS integration, KMS key rotation/revocation, restricted DB role grants, live migration/RLS tests with signed contexts, rate limits, secure transport, operational audit export and independent security review.
