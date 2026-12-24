@@ -1,4 +1,4 @@
-name: AXIS Six Mobility Domains Skills Conformance
+name: AXIS Mobility & Safety Skills Conformance
 on:
   push:
     branches: [main]
@@ -9,6 +9,7 @@ on:
       - 'skills/heavy-equipment/**'
       - 'skills/public-transport/**'
       - 'skills/micromobility/**'
+      - 'skills/safety-security/**'
       - 'services/mobility-domain-integration/**'
       - 'services/skills-orchestrator/**'
       - 'services/developer-api/src/**'
@@ -46,6 +47,26 @@ jobs:
           done
           test "$count" -eq 3
 
+  safety-security-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile safety and security Skills
+        run: python -m compileall -q skills/safety-security
+      - name: Run all 12 safety and security Skill test suites
+        run: |
+          set -e
+          count=0
+          for test_dir in skills/safety-security/*/tests; do
+            [ -d "$test_dir" ] || continue
+            python -m unittest discover -s "$test_dir" -v
+            count=$((count + 1))
+          done
+          test "$count" -eq 12
+
   catalog-integration:
     runs-on: ubuntu-latest
     steps:
@@ -55,7 +76,7 @@ jobs:
           python-version: '3.12'
       - name: Compile integration adapter
         run: python -m compileall -q services/mobility-domain-integration
-      - name: Validate manifests, schemas and package integrity across all 18 Skills
+      - name: Validate manifests, schemas and package integrity across all 30 Skills
         run: python -m unittest discover -s services/mobility-domain-integration/tests -v
 
   orchestration-integration:
