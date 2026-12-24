@@ -100,3 +100,8 @@ Runbooks must define alert acknowledgement, escalation, false-alarm handling, ev
 The initial 12 Skills are draft, read-only, synthetic-test reference implementations. They do not authenticate sensor truth, provide certified structural/fire engineering, operate physical security systems, contact emergency services, issue evacuation instructions, diagnose human health, or guarantee prevention of harm.
 
 No threat model is complete without customer-specific architecture, site walk-throughs, applicable law, operational procedures, independent testing and explicit risk acceptance. This document is not a security certification or safety case.
+
+
+## 9. Defensive cyber-resilience extension
+
+The six cyber-resilience Skills operate only on customer-authorised, pre-collected evidence. They must not initiate scans, exploit findings, collect or validate credentials, execute malware, establish persistence, move laterally, exfiltrate data, open remote shells, change accounts, modify firewalls, isolate networks or shut down services. Findings are advisory and require a qualified security analyst or system owner. Source freshness, source authority, asset criticality, customer-approved baselines and evidence provenance must be explicit. A vulnerability severity label alone is not an exposure assessment. Any future active security testing requires a separately approved scope, written authorisation, controlled test environment, rules of engagement and independent review.
