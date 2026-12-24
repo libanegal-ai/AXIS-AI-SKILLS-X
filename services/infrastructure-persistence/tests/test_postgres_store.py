@@ -1,4 +1,5 @@
 import json
+import hashlib
 import sys
 import unittest
 from contextlib import contextmanager
@@ -8,6 +9,9 @@ from postgres_store import InfrastructurePersistenceError,PostgresInfrastructure
 
 TENANT="123e4567-e89b-42d3-a456-426614174000"
 DIGEST="a"*64
+def event_digest(payload):
+    canonical=json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 class Cursor:
     def __init__(self, result=None): self.result=result; self.calls=[]
@@ -51,7 +55,7 @@ class StoreTests(unittest.TestCase):
     def test_event_store_uses_trusted_tenant_resolver_and_atomic_insert(self):
         c=Cursor(("row-id",)); seen=[]
         store=PostgresConnectorEventStore(transaction_factory=self.factory(c,seen),tenant_ref_resolver=lambda ref:TENANT)
-        event={"event_id":"evt-1","event_type":"telemetry.snapshot","asset_ref":"asset-1","observed_at":"2026-12-24T10:00:00Z","payload":{"temperature":22.5},"payload_sha256":DIGEST}
+        event={"event_id":"evt-1","event_type":"telemetry.snapshot","asset_ref":"asset-1","observed_at":"2026-12-24T10:00:00Z","payload":{"temperature":22.5},"payload_sha256":event_digest({"temperature":22.5})}
         self.assertTrue(store.persist_once("tenant-ref","source-1","idem-key-001",event))
         self.assertEqual(seen,[TENANT])
         self.assertIn("ON CONFLICT",c.calls[0][0])
@@ -60,6 +64,12 @@ class StoreTests(unittest.TestCase):
         store=PostgresConnectorEventStore(transaction_factory=lambda **kw:None,tenant_ref_resolver=lambda ref:"bad")
         with self.assertRaises(InfrastructurePersistenceError):
             store.persist_once("tenant-ref","source-1","idem-key-001",{})
+
+    def test_event_store_rejects_payload_digest_mismatch(self):
+        store=PostgresConnectorEventStore(transaction_factory=lambda **kw:None,tenant_ref_resolver=lambda ref:TENANT)
+        event={"event_id":"evt-1","event_type":"telemetry.snapshot","asset_ref":"asset-1","observed_at":"2026-12-24T10:00:00Z","payload":{"temperature":22.5},"payload_sha256":DIGEST}
+        with self.assertRaisesRegex(InfrastructurePersistenceError,"digest mismatch"):
+            store.persist_once("tenant-ref","source-1","idem-key-001",event)
 
     def test_event_store_duplicate_returns_false(self):
         c=Cursor(None); seen=[]
