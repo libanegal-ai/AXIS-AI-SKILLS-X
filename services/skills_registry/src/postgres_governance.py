@@ -49,16 +49,16 @@ class PostgresSkillsGovernanceStore:
 
     def __init__(self, *, transaction_for_identity: Callable,
                  policy_transaction_for_identity: Callable | None = None,
-                 recovery_transaction_for_identity: Callable | None = None):
+                 recovery_transaction_for_identity: Callable):
         if not callable(transaction_for_identity):
             raise TypeError("trusted transaction_for_identity adapter required")
         if policy_transaction_for_identity is not None and not callable(policy_transaction_for_identity):
             raise TypeError("policy transaction adapter must be callable")
-        if recovery_transaction_for_identity is not None and not callable(recovery_transaction_for_identity):
-            raise TypeError("recovery transaction adapter must be callable")
+        if not callable(recovery_transaction_for_identity):
+            raise TypeError("dedicated recovery worker transaction adapter required")
         self.tx = transaction_for_identity
         self.policy_tx = policy_transaction_for_identity or transaction_for_identity
-        self.recovery_tx = recovery_transaction_for_identity or transaction_for_identity
+        self.recovery_tx = recovery_transaction_for_identity
 
     def record_policy_decision(self, *, tenant_id: str, actor_id: str,
                                skill_id: str, skill_version: str,
