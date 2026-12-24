@@ -307,3 +307,15 @@ No live Registry/PostgreSQL registration, API-to-policy-to-runtime transaction, 
 - CI: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51604688435
 - This CI validates offline package contracts and synthetic reference logic only; it is not evidence of live cyber detection, active security validation, production integration or independent assurance.
 - Outstanding: dedicated cyber test cases beyond shared defensive contract tests; integration with authorised asset/vulnerability/configuration/backup/identity/SIEM evidence sources; source authenticity; threat-led testing; production host wiring; independent cybersecurity and legal review; commercial rights clearance.
+
+
+## 2026-12-24 — Smart Infrastructure & Digital Twin extension
+
+- Added six draft first-party Skills under `skills/safety-security/`: Infrastructure Asset Identity Registry; Infrastructure Spatial & Topology Mapping; Infrastructure Telemetry Data Quality; Digital Twin State Reconciliation; Infrastructure Maintenance Lifecycle Intelligence; Infrastructure Utility Dependency & Impact.
+- Each package contains manifest, Skill guide, Python reference implementation, input/output schemas and unit-test suite. All remain tenant-isolated, network-disabled, human-review-required, not approved for production and not commercially licensed.
+- Added `services/infrastructure-digital-twin/` read-only core: validates bounded tenant-scoped asset snapshots, unique asset references, evidence-linked relationships, timezone-aware timestamps, deterministic snapshot hashes and snapshot-to-snapshot additions/removals/changes.
+- Added architecture document `docs/engineering/AXIS-SMART-INFRASTRUCTURE-DIGITAL-TWIN-ARCHITECTURE-v1.0.md`.
+- Expanded catalog target from 36 to **42 packages**, with **24 Safety & Security Skills** and 18 Skills across six additional mobility domains. Added a dedicated CI job for the digital-twin core.
+- Safety/security and digital-twin capabilities remain read-only. No live BMS, SCADA, IoT, GIS, CMMS or access-control connectors; no writes, alarms, switching, machinery control, dispatch or automated work orders.
+- CI evidence will be added after the expanded workflow completes. No production deployment, live integration, safety certification, statutory compliance, cybersecurity assurance or commercial-use permission is claimed.
+- Outstanding: connector-specific permissions and contracts, signed source identity, production identity/KMS, secure ingestion and event storage, site acceptance, data retention and privacy review, graph scale/performance testing, recovery/availability testing, independent cyber and engineering assurance.
