@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Road Sign Triage Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "skill_version",
+    "sign_ref",
+    "jurisdiction_ref",
+    "road_authority_ref",
+    "sign_type",
+    "location",
+    "condition",
+    "review_urgency",
+    "observed_at_utc",
+    "source_ref",
+    "reporter_ref",
+    "reporter_confidence",
+    "human_confirmation_required",
+    "statutory_compliance_determined",
+    "traffic_control_action",
+    "input_sha256",
+    "limitations"
+  ],
+  "properties": {
+    "skill_version": {
+      "const": "0.1.0"
+    },
+    "sign_ref": {
+      "type": "string"
+    },
+    "jurisdiction_ref": {
+      "type": "string"
+    },
+    "road_authority_ref": {
+      "type": "string"
+    },
+    "sign_type": {
+      "type": "string"
+    },
+    "location": {
+      "type": "object",
+      "required": [
+        "latitude",
+        "longitude",
+        "source_ref"
+      ],
+      "properties": {
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "source_ref": {
+          "type": "string"
+        }
+      }
+    },
+    "condition": {
+      "enum": [
+        "good",
+        "damaged",
+        "missing",
+        "obstructed",
+        "visibility_concern",
+        "unknown"
+      ]
+    },
+    "review_urgency": {
+      "enum": [
+        "routine",
+        "prompt_review",
+        "urgent_review"
+      ]
+    },
+    "observed_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_ref": {
+      "type": "string"
+    },
+    "reporter_ref": {
+      "type": "string"
+    },
+    "reporter_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "human_confirmation_required": {
+      "const": true
+    },
+    "statutory_compliance_determined": {
+      "const": false
+    },
+    "traffic_control_action": {
+      "const": "none"
+    },
+    "input_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
