@@ -103,7 +103,7 @@ jobs:
       - name: Run orchestration policy, quota and fail-closed tests
         working-directory: services/skills-orchestrator/src
         env:
-          PYTHONPATH: services/production_readiness/src:../src
+          PYTHONPATH: ../src
         run: python -m unittest discover -s ../tests -v
       - name: Run Developer API delegation tests
         working-directory: services/developer-api/src
@@ -127,7 +127,7 @@ jobs:
           python -m unittest discover -s services/product_catalog_api/tests -v
       - name: Test authenticated HTTP host routes and composition
         env:
-          PYTHONPATH: services/identity/src:services/secure-runtime/src:services/asset_registry/src:services/skills_registry/src:services/product_catalog_api/src:services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src:services/infrastructure-persistence/src
+          PYTHONPATH: services/identity/src:services/secure-runtime/src:services/asset_registry/src:services/skills_registry/src:services/product_catalog_api/src:services/product_surface_gateway/src:services/production_readiness/src:services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src:services/infrastructure-persistence/src
         run: python -m unittest discover -s services/infrastructure-http-host/tests -v
 
   infrastructure-digital-twin-tests:
@@ -336,7 +336,7 @@ jobs:
         run: python -m compileall -q services/infrastructure-http-host services/infrastructure-intelligence services/infrastructure-connectors services/infrastructure-dependency-graph services/infrastructure-resilience-api
       - name: Run bounded WSGI host, composition and authenticated end-to-end tests
         env:
-          PYTHONPATH: services/identity/src:services/asset_registry/src:services/product_catalog_api/src:services/skills_registry/src:services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src:services/infrastructure-persistence/src:services/secure-runtime/src
+          PYTHONPATH: services/identity/src:services/asset_registry/src:services/product_catalog_api/src:services/skills_registry/src:services/product_surface_gateway/src:services/production_readiness/src:services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src:services/infrastructure-persistence/src:services/secure-runtime/src
         run: python -m unittest discover -s services/infrastructure-http-host/tests -v
 
   identity-gateway-tests:
