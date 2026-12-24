@@ -129,7 +129,7 @@ SQL
 for tenant in a b; do
   if [ "$tenant" = a ]; then tid="11111111-1111-4111-8111-111111111111"; aid="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"; else tid="22222222-2222-4222-8222-222222222222"; aid="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"; fi
   actual="$(psql -X -qAt -v ON_ERROR_STOP=1 \
-    -c "SET ROLE axis_skills_app; SET axis.tenant_id='$tid'; SET axis.actor_id='$aid'; SELECT reserved_minor || ':' || spent_minor || ':' || (SELECT count(*) FROM axis_skill_quota_reservations) FROM axis_skill_quota_budgets WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP'")"
+    -c "SET ROLE axis_skills_app; SET axis.tenant_id='$tid'; SET axis.actor_id='$aid'; SELECT reserved_minor || ':' || spent_minor || ':' || (SELECT count(*) FROM axis_skill_quota_reservations WHERE actor_id=axis_current_actor_id()) FROM axis_skill_quota_budgets WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP'")"
   expected="500:0:5"
   if [ "$tenant" = a ]; then expected="700:0:7"; fi
   if [ "$actual" != "$expected" ]; then
@@ -138,7 +138,7 @@ for tenant in a b; do
   fi
 done
 recovery="$(psql -X -qAt -v ON_ERROR_STOP=1 \
-  -c "SET ROLE axis_skills_app; SET axis.tenant_id='11111111-1111-4111-8111-111111111111'; SET axis.actor_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'; SELECT reserved_minor || ':' || spent_minor || ':' || (SELECT count(*) FROM axis_skill_quota_reservations) FROM axis_skill_quota_budgets WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP'")"
+  -c "SET ROLE axis_skills_app; SET axis.tenant_id='11111111-1111-4111-8111-111111111111'; SET axis.actor_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'; SELECT reserved_minor || ':' || spent_minor || ':' || (SELECT count(*) FROM axis_skill_quota_reservations WHERE actor_id=axis_current_actor_id()) FROM axis_skill_quota_budgets WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP'")"
 if [ "$recovery" != "100:0:1" ]; then
   echo "recovery after injected transaction failure unexpected: $recovery"
   exit 1
