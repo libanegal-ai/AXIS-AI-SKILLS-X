@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>AXIS Infrastructure Resilience</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#17212b;background:#f4f7fa}body{margin:0}header{background:#102536;color:white;padding:24px clamp(18px,5vw,64px)}main{max-width:1100px;margin:28px auto;padding:0 18px}.sub{color:#c9d7df}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:white;border:1px solid #dce4ea;border-radius:12px;padding:18px}.value{font-size:28px;font-weight:700;margin-top:8px}.muted{color:#627282;font-size:13px}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}input,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #bdcbd5}button{background:#173e56;color:white;border:0;cursor:pointer}.panel{margin-top:16px;white-space:pre-wrap;overflow-wrap:anywhere}.notice{padding:12px;border-left:4px solid #9a6b1c;background:#fff8e9;border-radius:6px;margin-top:18px}
+</style>
+</head>
+<body>
+<header><strong>AXIS · GLOBAL INFRASTRUCTURE INTELLIGENCE</strong><h1>Infrastructure Resilience</h1><div class="sub">Tenant-scoped dependency intelligence · Read-only view</div></header>
+<main>
+<p class="muted">This dashboard displays declared dependency structure and evidence references. It does not predict outages, certify resilience or issue operational instructions.</p>
+<div class="controls"><button id="load">Load resilience summary</button><input id="asset" aria-label="Affected asset reference" placeholder="Asset reference"><button id="impact">Assess declared impact</button></div>
+<section class="grid" aria-live="polite">
+<div class="card"><div class="muted">Assets in snapshot</div><div class="value" id="assets">—</div></div>
+<div class="card"><div class="muted">Single-provider groups</div><div class="value" id="single">—</div></div>
+<div class="card"><div class="muted">Multiple-provider groups</div><div class="value" id="multi">—</div></div>
+<div class="card"><div class="muted">Recovery evidence coverage</div><div class="value" id="coverage">—</div></div>
+</section>
+<div id="message" class="notice" role="status">Connect this static interface to an authenticated AXIS API host to load tenant data.</div>
+<pre id="details" class="card panel" aria-live="polite"></pre>
+</main>
+<script>
+const message=document.getElementById('message'),details=document.getElementById('details');
+async function get(path){const r=await fetch(path,{method:'GET',credentials:'same-origin',headers:{'Accept':'application/json'}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');return d;}
+document.getElementById('load').addEventListener('click',async()=>{try{const d=await get('/v1/infrastructure/resilience/summary');document.getElementById('assets').textContent=d.asset_count;document.getElementById('single').textContent=d.single_declared_provider_dependencies.length;document.getElementById('multi').textContent=d.multiple_declared_provider_dependencies.length;document.getElementById('coverage').textContent=(d.recovery_evidence_reference_coverage*100).toFixed(1)+'%';details.textContent=JSON.stringify(d,null,2);message.textContent='Summary loaded from the authenticated API context.';}catch(e){message.textContent=e.message;}});
+document.getElementById('impact').addEventListener('click',async()=>{const a=document.getElementById('asset').value.trim();if(!a){message.textContent='Enter an asset reference.';return;}try{const d=await get('/v1/infrastructure/resilience/impact?asset_ref='+encodeURIComponent(a));details.textContent=JSON.stringify(d,null,2);message.textContent='Declared dependency impact loaded. Human review is required.';}catch(e){message.textContent=e.message;}});
+</script>
+</body>
+</html>
