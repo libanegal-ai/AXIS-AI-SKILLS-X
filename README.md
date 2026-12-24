@@ -31,6 +31,10 @@ AXIS is designed around seven connected mobility domains:
 
 Domain-specific Skills and integrations will be developed and validated independently. Inclusion in the strategic scope does not imply that every domain is already implemented.
 
+### Cross-domain Safety & Security Intelligence
+
+AXIS also includes a separate cross-domain Safety & Security Intelligence vertical for people, facilities, physical assets and critical infrastructure. It is not an eighth mobility domain. Its initial 12 Skills cover human hazard triage, evacuation readiness, crowd safety, lone-worker check-ins, structural condition, fire/life-safety readiness, utility resilience, access-control review, incident evidence, contractor work permits, environmental exposure and business continuity. These are evidence-based, read-only decision-support Skills with mandatory human review; they do not operate alarms, access systems, suppression equipment, machinery or emergency dispatch.
+
 ## 3. Core Infrastructure
 
 The proposed platform is organised into:
