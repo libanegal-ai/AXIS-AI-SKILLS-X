@@ -1,0 +1,95 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.safety_security.infrastructure-spatial-topology-mapping",
+    "name": "AXIS Infrastructure Spatial & Topology Mapping",
+    "version": "0.1.0",
+    "summary": "Reviews authorised asset topology records for digital-twin evidence quality.",
+    "description": "validate supplied infrastructure relationships and topology references; no precise personal location data or active discovery. Read-only, tenant-scoped decision support; not a live operational digital twin or safety certification.",
+    "domain": "safety_security",
+    "category": "asset-topology",
+    "tags": [
+      "axis",
+      "safety-security",
+      "human-review",
+      "evidence-based",
+      "privacy-by-design"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": [
+      "infrastructure_twin.infrastructure-spatial-topology-mapping.assessed",
+      "infrastructure_twin.infrastructure-spatial-topology-mapping.review_required"
+    ]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-reference",
+    "entrypoint": "src/skill.py:assess",
+    "timeoutSeconds": 10,
+    "memoryMb": 64,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [
+      "infrastructure:read",
+      "asset:read"
+    ],
+    "dataClasses": [
+      "internal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "high",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Uses only customer-authorised, pre-collected records; no live BMS, SCADA, IoT, CMMS or access-control connections.",
+      "No writes, actuation, remote commands, alarms, machinery control, switching, dispatch or automated maintenance orders.",
+      "Topology, location and asset criticality must be validated by authorised site owners; stale or conflicting evidence is flagged for human review.",
+      "No personal identifiers, biometrics, credentials or continuous individual tracking; site-level data may still be sensitive."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Pending-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": true,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "First-party clean-room baseline. No third-party code, datasets, standards text or external content included.",
+      "No licence or permission to copy, modify, distribute, sublicense or commercially use this package is granted."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-24T00:00:00Z",
+    "updatedAt": "2026-12-24T00:00:00Z"
+  },
+  "verification": {
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "packageStandard": "AXIS-USPT-001",
+    "executionStandard": "AXIS-USS-001",
+    "releaseGate": "not-approved-for-production"
+  }
+}

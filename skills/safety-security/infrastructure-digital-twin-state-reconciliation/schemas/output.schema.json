@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Infrastructure Twin Assessment Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "skill_id",
+    "assessment_type",
+    "tenant_ref",
+    "asset_ref",
+    "site_ref",
+    "source_ref",
+    "observed_at",
+    "evidence_refs",
+    "assessment_status",
+    "result_class",
+    "human_review_required",
+    "automated_action_issued",
+    "record_sha256"
+  ],
+  "properties": {
+    "skill_id": {
+      "type": "string"
+    },
+    "assessment_type": {
+      "type": "string"
+    },
+    "tenant_ref": {
+      "type": "string"
+    },
+    "asset_ref": {
+      "type": "string"
+    },
+    "site_ref": {
+      "type": "string"
+    },
+    "source_ref": {
+      "type": "string"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assessment_status": {
+      "enum": [
+        "ACCEPTED_FOR_REVIEW",
+        "REVIEW_REQUIRED",
+        "BLOCKED"
+      ]
+    },
+    "result_class": {
+      "const": "INFORMATIONAL"
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "automated_action_issued": {
+      "const": false
+    },
+    "record_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
