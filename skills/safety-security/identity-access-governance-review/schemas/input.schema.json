@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Defensive Cyber Evidence Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenant_ref",
+    "subject_ref",
+    "source_ref",
+    "observed_at",
+    "evidence_refs",
+    "observations"
+  ],
+  "properties": {
+    "tenant_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "subject_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "source_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "observation_code",
+          "severity",
+          "evidence_ref"
+        ],
+        "properties": {
+          "observation_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "severity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "evidence_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    }
+  }
+}
