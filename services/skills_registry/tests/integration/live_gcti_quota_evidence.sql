@@ -186,7 +186,7 @@ SELECT reservation_id AS recovery_reservation_id
 SELECT axis_skill_recovery_register(:'recovery_reservation_id'::uuid,
        'recovery-success-0001') AS recovery_case_id \gset
 COMMIT;
-DO $
+DO $$
 DECLARE v_reservation_id uuid;
 BEGIN
  SELECT reservation_id INTO v_reservation_id
