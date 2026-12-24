@@ -3,7 +3,10 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 from typing import Callable
-from .orchestrator import SkillResult
+try:
+    from .orchestrator import SkillResult
+except ImportError:
+    from orchestrator import SkillResult
 
 # Fixed, reviewed allowlist: skill ID -> package source file and public function.
 ADAPTER_SPECS = {
