@@ -140,6 +140,16 @@ SELECT reservation_id AS recovery_reservation_id
  WHERE reservation_status='reserved' \gset
 SELECT axis_skill_recovery_register(:'recovery_reservation_id'::uuid,
        'recovery-success-0001') AS recovery_case_id \gset
+DO $
+BEGIN
+ BEGIN
+  PERFORM * FROM axis_skill_recovery_claim(
+    :'recovery_reservation_id'::uuid,
+    '55555555-5555-4555-8555-555555555555'::uuid,60);
+  RAISE EXCEPTION 'application role unexpectedly claimed recovery';
+ EXCEPTION WHEN insufficient_privilege THEN NULL;
+ END;
+END $;
 RESET ROLE;
 SET ROLE axis_skills_recovery_worker;
 SELECT recovery_id AS recovery_lease_id
