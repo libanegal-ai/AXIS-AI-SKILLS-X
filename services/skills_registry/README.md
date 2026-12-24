@@ -8,6 +8,8 @@ This service provides tenant-scoped Skill version metadata registration and offl
 - `src/postgres_registry.py`: append-only tenant-scoped metadata registration using the host's authenticated principal, authorisation service, tenant transaction adapter and same-transaction audit writer.
 - `src/package_verifier.py`: offline ZIP structure and digest inspection. It does not extract files to disk, install dependencies, import modules, execute code, or establish publisher identity or safety.
 - `migrations/004_skill_registry.sql`: PostgreSQL metadata table, forced RLS and immutable-row trigger.
+- `migrations/005_gcti_quota_evidence.sql`: tenant-scoped GCTI decisions, quota reservations/settlement and append-only execution evidence.
+- `migrations/006_execution_recovery.sql`: lease-fenced recovery cases and append-only recovery events.
 - `tests/`: unit tests using local/fake adapters and in-memory ZIP archives.
 
 ## Package contract
@@ -27,18 +29,20 @@ The verifier enforces configurable archive size, uncompressed size, file-count a
 
 ## Live PostgreSQL governance ledger
 
-Migration `migrations/005_gcti_quota_evidence.sql` adds tenant-scoped GCTI decisions, quota budgets/reservations and append-only execution evidence. Quota reserve and settlement are security-definer transactions with a fixed search path; FORCE RLS remains enabled on all governed tables. The CI test seeds a test budget as the database administrator, then runs assertions using a non-owner role without BYPASSRLS. Production still requires signed tenant context, KMS-managed keys, reviewed role grants and live host-adapter wiring.
+Migration `migrations/005_gcti_quota_evidence.sql` adds tenant-scoped GCTI decisions, quota budgets/reservations and append-only execution evidence. Migration `migrations/006_execution_recovery.sql` adds durable recovery cases, expiring worker leases, tenant-scoped recovery discovery and append-only recovery events. Quota reserve and settlement are security-definer transactions with a fixed search path; FORCE RLS remains enabled on all governed tables. The CI test seeds a test budget as the database administrator, then runs assertions using a non-owner role without BYPASSRLS. Production still requires signed tenant context, KMS-managed keys, reviewed role grants and live host-adapter wiring.
 
 The quota SECURITY DEFINER functions are owned by a separately provisioned `axis_skills_owner` role that must be `NOSUPERUSER NOBYPASSRLS`; the migration transfers function ownership to this role and grants only the table operations required by those functions. Do not assign these functions to `postgres`, a superuser or a role with `BYPASSRLS`. The live CI harness provisions this role explicitly.
 
-- `src/postgres_governance.py`: host-injected DB-API adapters for durable GCTI decision records, atomic quota reservation/settlement and idempotent append-only evidence. It requires trusted tenant+actor transaction factories; it does not open connections or load secrets.
-- `tests/test_postgres_governance.py`: adapter contract and policy-binding unit tests.
+- `src/postgres_governance.py`: host-injected DB-API adapters for durable GCTI decision records, atomic quota reservation/settlement, recovery registration/claim/finalization and append-only evidence. It requires trusted tenant+actor transaction factories; it does not open connections or load secrets.
+- `src/execution_recovery.py`: recovery worker that discovers pending cases, claims expiring leases, inspects the original runtime operation by idempotency key and reconciles only verified receipts. It has no execute/dispatch method; unknown or unverified outcomes go to manual review.
+- `tests/test_postgres_governance.py` and `tests/test_execution_recovery.py`: adapter, tenant binding, recovery receipt, no-redispatch and fail-closed unit tests.
 
 ## Concurrent PostgreSQL quota stress test
 
 `tests/integration/run_live_quota_stress.sh` provisions an isolated PostgreSQL 16
-CI database using migrations 004 and 005, then launches 32 concurrent independent
-psql sessions across two tenant/actor pairs (16 per tenant). Tenant A receives 16 simultaneous unique 100-minor-unit reservations against a
+CI database using migrations 004 and 005, first launches eight concurrent calls
+with one idempotency key, then launches 32 concurrent independent unique
+reservation sessions across two tenant/actor pairs (16 per tenant). Tenant A receives 16 simultaneous unique 100-minor-unit reservations against a
 700-minor-unit budget (six reservations and ten quota denials); tenant B receives
 the same burst against a 500-minor-unit budget (five reservations and eleven
 quota denials). Eight simultaneous calls with one identical idempotency key must
@@ -60,3 +64,31 @@ GUC tenant/actor shim or injected fake adapters, not production signed-context/
 KMS certification, a high-volume load benchmark, real pool saturation, or a
 guarantee of performance under production traffic. Production signed-context
 isolation is tested separately.
+
+## Execution recovery and reconciliation
+
+The orchestrator now requires a durable recovery-registration callback after quota
+reservation and before dispatch. If recovery registration fails, it cancels the
+reservation and blocks dispatch. The recovery worker uses the original tenant,
+actor and idempotency key to inspect an existing runtime operation; it never
+re-executes a Skill.
+
+- Verified succeeded or failed receipts are bound to tenant, actor and
+  idempotency key, then finalized transactionally against the quota reservation.
+- Unknown, unavailable, malformed or unverified runtime receipts are moved to
+  needs_review; the reservation remains reserved and is not silently charged or
+  re-dispatched.
+- Expiring leases prevent two workers from reconciling the same case concurrently.
+  A stale worker cannot finalize after losing its lease.
+- If the normal execution path has already settled or cancelled the reservation,
+  a later recovery claim closes the recovery case without calling the runtime.
+- ExecutionRecoveryCoordinator.recover_pending(...) is the batch entry point.
+  The host must schedule it and provide an authenticated runtime-inspection adapter
+  that verifies the runtime receipt signature and request binding before
+  returning verified=true.
+
+The SQL integration checks cover successful reconciliation, lease contention,
+unknown-outcome fencing, append-only recovery evidence and tenant RLS. These are
+CI tests with a test-only tenant-context shim, not a deployed worker, live runtime
+connector, production KMS/signature-verification integration or production
+recovery SLA.
