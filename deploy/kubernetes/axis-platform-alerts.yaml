@@ -23,6 +23,20 @@ spec:
             severity: warning
           annotations:
             summary: AXIS HTTP host container is repeatedly restarting
+        - alert: AxisHttpHostHighServerErrorRate
+          expr: sum(rate(axis_http_requests_total{namespace="axis-production",status=~"5.."}[5m])) / clamp_min(sum(rate(axis_http_requests_total{namespace="axis-production"}[5m])), 0.001) > 0.05
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: AXIS HTTP host server error rate exceeds five percent
+        - alert: AxisHttpHostHighP95Latency
+          expr: histogram_quantile(0.95, sum(rate(axis_http_request_duration_seconds_bucket{namespace="axis-production"}[5m])) by (le)) > 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: AXIS HTTP host p95 request latency exceeds one second
         - alert: AxisHttpHostDesiredReplicasMismatch
           expr: kube_deployment_spec_replicas{namespace="axis-production",deployment="axis-http-host"} > kube_deployment_status_replicas_available{namespace="axis-production",deployment="axis-http-host"}
           for: 10m
