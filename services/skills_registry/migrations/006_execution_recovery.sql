@@ -248,11 +248,13 @@ BEGIN
 END;
 $$;
 
+GRANT CREATE ON SCHEMA public TO axis_skills_owner;
 ALTER FUNCTION axis_skill_recovery_append_event(uuid,varchar,jsonb) OWNER TO axis_skills_owner;
 ALTER FUNCTION axis_skill_recovery_register(uuid,varchar) OWNER TO axis_skills_owner;
 ALTER FUNCTION axis_skill_recovery_claim(uuid,uuid,integer) OWNER TO axis_skills_owner;
 ALTER FUNCTION axis_skill_recovery_finalize(uuid,uuid,varchar,bigint,character,varchar,varchar)
   OWNER TO axis_skills_owner;
+REVOKE CREATE ON SCHEMA public FROM axis_skills_owner;
 
 GRANT SELECT, INSERT, UPDATE ON axis_skill_execution_recovery TO axis_skills_owner;
 GRANT SELECT, INSERT ON axis_skill_execution_recovery_events TO axis_skills_owner;
