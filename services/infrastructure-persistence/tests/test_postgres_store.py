@@ -74,7 +74,7 @@ class StoreTests(unittest.TestCase):
     def test_event_store_duplicate_returns_false(self):
         c=Cursor(None); seen=[]
         store=PostgresConnectorEventStore(transaction_factory=self.factory(c,seen),tenant_ref_resolver=lambda ref:TENANT)
-        event={"event_id":"evt-1","event_type":"telemetry.snapshot","asset_ref":"asset-1","observed_at":"2026-12-24T10:00:00Z","payload":{"temperature":22.5},"payload_sha256":DIGEST}
+        event={"event_id":"evt-1","event_type":"telemetry.snapshot","asset_ref":"asset-1","observed_at":"2026-12-24T10:00:00Z","payload":{"temperature":22.5},"payload_sha256":event_digest({"temperature":22.5})}
         self.assertFalse(store.persist_once("tenant-ref","source-1","idem-key-001",event))
 
 if __name__=="__main__": unittest.main()
