@@ -42,7 +42,7 @@ class ProductSurfaceGateway:
   if not isinstance(principal,Mapping):raise SurfaceGatewayError("authenticated principal required")
   tenant=principal.get("tenant_id");actor=principal.get("actor_id")
   if not isinstance(tenant,str) or not tenant or not isinstance(actor,str) or not actor:raise SurfaceGatewayError("tenant and actor context required")
-  permissions=principal.get("permissions",[])
+  permissions=principal.get("permissions",principal.get("scopes",[]))
   if not isinstance(permissions,(list,tuple,set)) or surface.permission not in permissions:raise SurfaceGatewayError("surface permission denied")
   adapter=self.adapters.get(surface.backend_id)
   if adapter is None:raise SurfaceGatewayError("surface backend is not configured")
