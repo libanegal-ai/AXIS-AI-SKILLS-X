@@ -47,14 +47,16 @@ The host must provide:
 - PostgresSkillsGovernanceStore with transaction_for_identity, policy_transaction_for_identity and a mandatory dedicated recovery_transaction_for_identity adapter.
 - ExecutionRecoveryCoordinator with a unique worker UUID.
 - A runtime_inspector.lookup adapter that queries the runtime's existing operation by tenant, actor and idempotency key.
-- A cryptographic receipt verifier that validates signature/key status, issuer, audience, tenant, actor, idempotency key, execution identifier, status, cost and result digest before returning verified=true.
+- `RS256JWKSVerifier` from `services/identity/src/jwks_verifier.py`, configured with the runtime issuer's HTTPS JWKS URI and a bounded HTTPS fetch adapter.
+- `SignedRuntimeReceiptInspector` from `services/skills_registry/src/runtime_receipts.py`, configured with the expected issuer/audience and a read-only GET transport for the original operation. It validates signature-verifier output, issuer, audience, `iat`/`exp`, token type, tenant, actor, idempotency key, execution identifier, status, cost and result digest; it returns only allow-listed claims.
+- `RecoveryWorkerService` from `services/skills_registry/src/recovery_worker_service.py`, driven by a trusted control-plane identity source that yields tenant/actor pairs; the service caps batch sizes and exposes metrics without payloads.
 - A scheduler/worker supervisor, bounded concurrency, metrics and alert delivery.
 
 The coordinator deliberately exposes no execute or dispatch method. Do not implement a lookup adapter by calling the runtime execute endpoint. Do not trust a boolean supplied by an untrusted runtime response; verified=true must only be produced after cryptographic and request-binding verification in the trusted host adapter.
 
 ## 4. Scheduling and lease policy
 
-- Start with a configurable periodic poll (for example, every 60 seconds) and batch size no greater than 50; validate the real workload before tuning.
+- Start with a configurable periodic poll (for example, every 60 seconds), at most 50 tenant/actor identities per run and at most 25 cases per identity; validate the real workload before tuning.
 - Use a distinct UUID per worker process and a lease duration within the database-enforced 5–900 second range.
 - Keep runtime lookup timeouts comfortably below the lease duration.
 - Use bounded concurrency and database connection-pool limits; do not start an unbounded worker per pending row.
@@ -124,7 +126,7 @@ Retention, alert thresholds, on-call ownership and recovery SLOs must be set by 
 
 ## 9. Validation status and production gates
 
-The repository contains implementation contracts, unit tests and CI-oriented PostgreSQL integration coverage for atomic recovery registration, quota settlement, leases, actor/tenant RLS, append-only events, unknown outcomes and bounded retry fencing.
+The repository contains implementation contracts, unit tests and CI-oriented PostgreSQL integration coverage for atomic recovery registration, quota settlement, leases, actor/tenant RLS, append-only events, unknown outcomes and bounded retry fencing. The signed receipt inspector has dedicated tests for issuer/audience/time/claim binding, malformed receipts and fail-closed verifier errors. The bounded worker loop has tests for trusted identity batches, duplicate identities and batch limits.
 
 This document does not claim a deployed worker, production scheduler, real runtime receipt-signature integration, cloud KMS/HSM integration, production signed-context wiring, operational SLO, independent security review, penetration test, financial audit or production certification.
 
