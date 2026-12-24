@@ -1,0 +1,54 @@
+name: AXIS Battery Security and Dependency Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'skills/battery-energy/**'
+      - 'scripts/validate_battery_energy.py'
+      - 'requirements-battery-ci.txt'
+      - '.github/workflows/axis-battery-security.yml'
+  pull_request:
+    paths:
+      - 'skills/battery-energy/**'
+      - 'scripts/validate_battery_energy.py'
+      - 'requirements-battery-ci.txt'
+      - '.github/workflows/axis-battery-security.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  dependency-audit:
+    name: Audit declared battery CI dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependency auditor
+        run: python -m pip install pip-audit
+      - name: Audit declared CI requirements
+        run: pip-audit --requirement requirements-battery-ci.txt
+
+  codeql:
+    name: CodeQL Python security analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Initialise CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: python
+          build-mode: none
+      - name: Analyse Python code
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:python"
