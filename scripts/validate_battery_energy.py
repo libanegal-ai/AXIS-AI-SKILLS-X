@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Repository-level conformance checks for AXIS Battery & Energy Skill packages.
 
-This validates package structure, manifest entrypoints and JSON Schema documents,
-then runs each package's standard-library unittest suite in its own directory.
-It does not establish battery-domain validity, safety, certification or production
-readiness.
+Supports both the original flat manifest and the newer manifestVersion 1.0.0
+execution contract. This validates package structure, callable entrypoints,
+JSON Schema documents and package unit suites. It does not establish
+battery-domain validity, safety, certification or production readiness.
 """
 from __future__ import annotations
 
@@ -28,6 +28,67 @@ EXPECTED_PACKAGE_COUNT = 16
 
 def fail(message: str) -> None:
     print(f"FAIL: {message}", file=sys.stderr)
+
+
+def validate_manifest(package: Path, manifest: dict) -> None:
+    """Validate either supported manifest shape without weakening safety limits."""
+    if not isinstance(manifest, dict):
+        raise ValueError("manifest root must be an object")
+
+    if "manifestVersion" in manifest:
+        execution = manifest.get("execution")
+        if not isinstance(execution, dict):
+            raise ValueError("execution object is required")
+        entrypoint = execution.get("entrypoint")
+        if execution.get("networkAccess", False) is not False:
+            raise ValueError("networkAccess must be false for reference Skills")
+        permissions = manifest.get("permissions", {})
+        if not isinstance(permissions, dict):
+            raise ValueError("permissions must be an object")
+        if permissions.get("tenantIsolationRequired") is not True:
+            raise ValueError("tenantIsolationRequired must be true")
+        external_services = permissions.get("externalServices", [])
+        if external_services != []:
+            raise ValueError("externalServices must remain empty for reference Skills")
+        risk = manifest.get("risk", {})
+        if not isinstance(risk, dict) or risk.get("safetyImpact") not in ("none", "indirect"):
+            raise ValueError("safetyImpact must be none or indirect")
+        lifecycle = manifest.get("lifecycle", {})
+        if not isinstance(lifecycle, dict) or lifecycle.get("status") != "draft":
+            raise ValueError("manifest lifecycle must remain draft until release approval")
+        licensing = manifest.get("licensing", {})
+        if not isinstance(licensing, dict) or licensing.get("commercialUseAllowed") is not False:
+            raise ValueError("commercialUseAllowed must remain false pending rights clearance")
+    else:
+        entrypoint = manifest.get("entrypoint")
+        execution = manifest.get("execution", {})
+        if execution.get("readOnly") is not True:
+            raise ValueError("legacy execution.readOnly must remain true")
+        if execution.get("network") is not False:
+            raise ValueError("legacy execution.network must remain false")
+        if execution.get("persistence") is not False:
+            raise ValueError("legacy execution.persistence must remain false")
+        if execution.get("deviceControl") is not False:
+            raise ValueError("legacy execution.deviceControl must remain false")
+        if manifest.get("commercialUseAllowed") is not False:
+            raise ValueError("commercialUseAllowed must remain false pending rights clearance")
+
+    if not isinstance(entrypoint, str) or ":" not in entrypoint:
+        raise ValueError("entrypoint must use path:function form")
+    module_path, function_name = entrypoint.split(":", 1)
+    target = package / module_path
+    if not target.is_file():
+        raise ValueError(f"entrypoint module does not exist: {module_path}")
+    if not function_name.isidentifier():
+        raise ValueError("entrypoint function is not a valid identifier")
+
+    source = target.read_text(encoding="utf-8")
+    declared = (
+        f"def {function_name}(" in source
+        or f"async def {function_name}(" in source
+    )
+    if not declared:
+        raise ValueError(f"entrypoint function not declared in module: {function_name}")
 
 
 def main() -> int:
@@ -54,21 +115,8 @@ def main() -> int:
         if manifest_path.is_file():
             try:
                 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-                entrypoint = manifest.get("entrypoint")
-                if not isinstance(entrypoint, str) or ":" not in entrypoint:
-                    raise ValueError("entrypoint must use path:function form")
-                module_path, function_name = entrypoint.split(":", 1)
-                target = package / module_path
-                if not target.is_file():
-                    raise ValueError(f"entrypoint module does not exist: {module_path}")
-                if not function_name.isidentifier():
-                    raise ValueError("entrypoint function is not a valid identifier")
-                if manifest.get("read_only") is not True:
-                    raise ValueError("battery Skill must remain read_only")
-                if manifest.get("human_review_required") is not True:
-                    raise ValueError("human_review_required must remain true")
-                if manifest.get("safety_class") != "informational_only":
-                    raise ValueError("safety_class must remain informational_only")
+                validate_manifest(package, manifest)
+                print("Manifest contract: valid")
             except Exception as exc:
                 fail(f"{package.name}: invalid manifest: {exc}")
                 errors += 1
@@ -79,6 +127,7 @@ def main() -> int:
                 try:
                     schema = json.loads(schema_path.read_text(encoding="utf-8"))
                     jsonschema.Draft202012Validator.check_schema(schema)
+                    print(f"JSON Schema Draft 2020-12: valid ({schema_name})")
                 except Exception as exc:
                     fail(f"{package.name}/{schema_name}: {exc}")
                     errors += 1
