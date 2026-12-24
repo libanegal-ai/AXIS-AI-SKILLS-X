@@ -60,8 +60,8 @@ separate adapter contract test simulates database connection-pool exhaustion:
 connection acquisition fails closed without issuing SQL, and a later acquisition
 can succeed. Orchestrator tests verify that duplicate idempotency replays never
 dispatch twice, including after a runtime success whose quota settlement is
-unavailable; that unsettled case is safely fenced for reconciliation, not
-automatically repaired by this change. These are CI regression tests using a
+unavailable; the durable recovery worker can reconcile that existing operation
+from a verified receipt without dispatching it again. These are CI regression tests using a
 GUC tenant/actor shim or injected fake adapters, not production signed-context/
 KMS certification, a high-volume load benchmark, real pool saturation, or a
 guarantee of performance under production traffic. Production signed-context
