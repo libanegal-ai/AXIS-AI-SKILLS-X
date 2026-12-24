@@ -41,7 +41,7 @@ The initial release contains 12 first-party baseline Skills:
 | Environmental Exposure Risk Assessment | Prioritise recorded exposure observations |
 | Business Continuity Dependency Intelligence | Map service dependencies and continuity gaps |
 
-Cyber resilience Skills are reserved for a subsequent catalogue extension and require their own defensive-only threat model and tests.
+Cyber resilience Skills have been added as a defensive-only catalogue extension with a separate threat model and tests. Smart Infrastructure & Digital Twin adds six further draft Skills for asset identity, topology, telemetry quality, state reconciliation, maintenance lifecycle and utility dependencies. The reference implementation remains read-only and is not a live operational twin.
 
 ## 4. Common Skill contract
 
@@ -160,3 +160,10 @@ The repository currently contains 12 draft Safety & Security Skills with read-on
 Not implemented or not evidenced by this baseline: live facility integrations, live sensor ingestion, real emergency dispatch, physical access control, fire panel/BMS control, structural engineering analysis, certified fire engineering, site-specific risk models, production identity/KMS deployment, independent security assurance, operational certification or commercial-use permission.
 
 This document is an engineering baseline, not a safety certification, regulatory opinion, emergency plan, professional engineering report or guarantee of protection.
+
+
+## 9. Smart Infrastructure & Digital Twin extension
+
+The cross-domain vertical now includes six draft Skills for asset identity, spatial/topology mapping, telemetry metadata quality, snapshot reconciliation, maintenance lifecycle evidence and utility dependency impact. The separate `services/infrastructure-digital-twin` core validates bounded tenant-scoped snapshots, asset uniqueness, evidence-linked relationships, timezone-aware timestamps and deterministic hashes; it compares supplied snapshots without asserting live asset state.
+
+No live BMS, SCADA, IoT, GIS, CMMS or access-control connectors are implemented. No operational write path, actuator command, alarm, utility switching, machinery control, emergency dispatch or automated maintenance order is permitted. Site topology and utility dependencies are sensitive operational data and require least privilege, purpose limitation, source authority, retention controls and audit. The implementation is a synthetic/reference baseline only; it is not a production digital twin or safety assurance.
