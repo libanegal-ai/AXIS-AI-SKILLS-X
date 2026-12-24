@@ -14,10 +14,12 @@ class SkillOrchestrator:
     def __init__(self, *, registry_get: Callable, policy_engine: Any,
                  execution_engine: Any, cost_estimator: Callable,
                  quota_reserve: Callable, quota_settle: Callable,
-                 recovery_register: Callable, audit_append: Callable, clock: Callable):
-        required = (registry_get, cost_estimator, quota_reserve, quota_settle, recovery_register, audit_append, clock)
+                 recovery_register: Callable | None = None, audit_append: Callable, clock: Callable):
+        required = (registry_get, cost_estimator, quota_reserve, quota_settle, audit_append, clock)
         if any(not callable(x) for x in required):
             raise TypeError("all trusted orchestration adapters are required")
+        if recovery_register is not None and not callable(recovery_register):
+            raise TypeError("recovery_register must be callable when provided")
         if not callable(getattr(policy_engine, "evaluate", None)):
             raise TypeError("policy_engine.evaluate required")
         if not callable(getattr(execution_engine, "execute", None)):
@@ -126,19 +128,23 @@ class SkillOrchestrator:
         if not isinstance(reservation, Mapping) or reservation.get("status") != "reserved" or not isinstance(reservation.get("reservation_id"), str) or not reservation["reservation_id"]:
             raise SkillOrchestrationError("quota unavailable or idempotency reservation conflict")
         rid = reservation["reservation_id"]
-        try:
-            recovery_case_id = self.recovery_register(
-                reservation_id=rid, tenant_id=tenant, actor_id=actor,
-                idempotency_key=idempotency_key)
-            if not isinstance(recovery_case_id, str) or not recovery_case_id:
-                raise ValueError("durable recovery registration returned no identifier")
-        except Exception as exc:
+        recovery_case_id = reservation.get("recovery_case_id")
+        if not isinstance(recovery_case_id, str) or not recovery_case_id:
             try:
-                self.settle(reservation_id=rid,tenant_id=tenant,actor_id=actor,
-                    status="cancelled_before_dispatch",actual_cost_minor=0,
-                    currency=currency,outcome="recovery_registration_failed")
-            finally:
-                raise SkillOrchestrationError("durable recovery registration failed; dispatch blocked") from exc
+                if not callable(self.recovery_register):
+                    raise RuntimeError("atomic recovery case missing and no recovery_register adapter supplied")
+                recovery_case_id = self.recovery_register(
+                    reservation_id=rid, tenant_id=tenant, actor_id=actor,
+                    idempotency_key=idempotency_key)
+                if not isinstance(recovery_case_id, str) or not recovery_case_id:
+                    raise ValueError("durable recovery registration returned no identifier")
+            except Exception as exc:
+                try:
+                    self.settle(reservation_id=rid,tenant_id=tenant,actor_id=actor,
+                        status="cancelled_before_dispatch",actual_cost_minor=0,
+                        currency=currency,outcome="recovery_registration_failed")
+                finally:
+                    raise SkillOrchestrationError("durable recovery registration failed; dispatch blocked") from exc
         try:
             self.audit({"event_type":"skills.orchestration.execution_authorised",
                 "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
