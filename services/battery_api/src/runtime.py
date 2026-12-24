@@ -11,7 +11,10 @@ from dataclasses import dataclass
 from typing import Callable, Mapping
 
 from psycopg_pool import ConnectionPool
-from runtime_health import RuntimeHealth
+try:
+    from .runtime_health import RuntimeHealth
+except ImportError:
+    from runtime_health import RuntimeHealth
 
 
 @dataclass(frozen=True)
@@ -96,6 +99,3 @@ def create_application(env: Mapping[str, str] | None = None):
         pool.close()
         raise
 
-
-# Gunicorn loads this object via services.battery_api.src.runtime:application.
-application = create_application()
