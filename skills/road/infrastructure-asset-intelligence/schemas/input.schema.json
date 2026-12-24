@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Road Infrastructure Asset Intelligence Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record", "purpose", "tenant_ref"],
+  "properties": {
+    "tenant_ref": {"type": "string", "minLength": 1},
+    "purpose": {"enum": ["inventory", "maintenance_planning", "condition_review"]},
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_ref", "asset_type", "jurisdiction_ref", "authority_ref", "condition", "observed_at", "source_ref"],
+      "properties": {
+        "asset_ref": {"type": "string", "minLength": 1},
+        "asset_type": {"enum": ["road_sign", "barrier", "street_light", "drainage_asset", "road_surface_segment", "other"]},
+        "jurisdiction_ref": {"type": "string", "minLength": 1},
+        "authority_ref": {"type": "string", "minLength": 1},
+        "condition": {"enum": ["operational", "damaged", "missing", "obstructed", "unknown"]},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "source_ref": {"type": "string", "minLength": 1},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    }
+  }
+}
