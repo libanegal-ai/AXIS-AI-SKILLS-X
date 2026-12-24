@@ -17,6 +17,7 @@ ROUTES={
  "/v1/infrastructure/resilience/impact":("GET","infrastructure:read","infrastructure:read",False,3600),
  "/v1/assets":("GET","assets:read","assets:read",False,3600),
  "/v1/skills":("GET","skills:catalogue:read","skills:catalogue:read",False,3600),
+ "/v1/evidence":("GET","evidence:read","evidence:read",False,3600),
 }
 
 class OIDCRequestPrincipalResolver:
