@@ -128,6 +128,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE v_tenant uuid := axis_current_tenant_id();
 DECLARE v_actor uuid := axis_current_actor_id();
 DECLARE v_case axis_skill_execution_recovery%ROWTYPE;
+DECLARE v_res axis_skill_quota_reservations%ROWTYPE;
 BEGIN
   IF v_tenant IS NULL OR v_actor IS NULL OR p_worker_id IS NULL
      OR p_lease_seconds IS NULL OR p_lease_seconds<5 OR p_lease_seconds>900 THEN
