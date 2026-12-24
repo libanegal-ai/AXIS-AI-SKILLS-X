@@ -158,3 +158,23 @@ A dedicated workflow was added at `.github/workflows/axis-battery-live-tenant-is
 Workflow run [51629792938](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629792938) was created by commit `755384f9bca4a91179093c48bd13708dbea7123b`. At the time of this audit update, GitHub reported the run as queued; no pass/fail result is claimed. Inspect the run and remediate any SQL or migration failures before relying on this gate.
 
 This is an isolated CI database test, not a production database deployment, independent penetration test, full identity-platform RLS certification, or concurrent connection-pool isolation assessment.
+
+## 14. Live tenant-isolation result and release-evidence automation
+
+### 14.1 Live PostgreSQL CI result
+
+The dedicated PostgreSQL 16 workflow [51629792938](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629792938) has now completed successfully. GitHub reports the job `Real PostgreSQL signed-context two-tenant RLS` as `success`. The executed SQL test covers signed tenant A/B contexts, tenant-scoped row visibility, cross-tenant insert rejection, invalid-signature fail-closed behaviour, FORCE RLS and a non-superuser/non-BYPASSRLS application role.
+
+This is meaningful live-database CI evidence for the two infrastructure-persistence tables covered by that SQL test. It is not proof that every AXIS table/service has equivalent policies, nor a test of production IAM, OIDC provider integration, connection-pool concurrency, independent penetration testing or deployed runtime configuration.
+
+### 14.2 Rights inventory and SBOM validation automation added
+
+Added `scripts/audit_battery_release_evidence.py` to inventory all 16 Battery Skill manifests and rights notices. It requires explicit pending rights status and `commercialUseAllowed=false` until formal release approval. The output is an evidence inventory, not a legal opinion and not a licence grant.
+
+Updated `.github/workflows/axis-battery-sbom.yml` to validate the generated SPDX JSON syntax and upload a separate `axis-battery-release-rights-inventory` artifact. The workflow change is committed, but its new run must complete before the new validation and inventory artifact are considered passed/available.
+
+### 14.3 Release decision and external dependencies
+
+The repository intentionally retains draft status and commercial-use prohibition while rights are pending. A source-code change cannot create missing legal permissions, independent laboratory evidence, hardware access, production credentials, a real OIDC/KMS deployment, or third-party assurance. These must be supplied and accepted through controlled release governance.
+
+**Current decision: NOT APPROVED FOR PRODUCTION OR COMMERCIAL DISTRIBUTION.** The live PostgreSQL CI gate is passed for its stated scope; the full production release gates remain open until evidence listed in Sections 12 and 13 and the per-Skill release checklist are completed.
