@@ -1,0 +1,11 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"AXIS Work Zone & Road Closure Output","type":"object","additionalProperties":false,
+ "required":["work_zone_ref","jurisdiction_ref","work_type","reported_status","start_time","end_time","lanes_affected","reported_closure","live_status_verified","source_ref","source_record_sha256","review_status","limitations"],
+ "properties":{
+  "work_zone_ref":{"type":"string"},"jurisdiction_ref":{"type":"string"},"work_type":{"type":"string"},
+  "reported_status":{"type":"string"},"start_time":{"type":"string","format":"date-time"},"end_time":{"type":"string","format":"date-time"},
+  "lanes_affected":{"type":["integer","null"],"minimum":0},"reported_closure":{"type":["boolean","null"]},
+  "live_status_verified":{"const":false},"source_ref":{"type":"string"},"source_record_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+  "review_status":{"const":"human_review_required"},"limitations":{"type":"array","items":{"type":"string"}}
+ }}
