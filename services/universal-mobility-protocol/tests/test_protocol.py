@@ -27,7 +27,7 @@ class ProtocolTests(unittest.TestCase):
   j,created=self.svc.create_invocation(job_id="job-1",tenant_id=TENANT,actor_id="a1",provider_id="provider-a",operation="asset.read",idempotency_key="key-1",payload={"asset":"A"},approval_ref="approval-1")
   self.assertTrue(created);self.assertEqual(j.status,"accepted")
   self.assertEqual(len(self.store.events[0]["event_id"]),36)
-  self.assertRegex(self.store.events[0]["occurred_at"],r"^\\d{4}-\\d{2}-\\d{2}T")
+  self.assertRegex(self.store.events[0]["occurred_at"],r"^\d{4}-\d{2}-\d{2}T")
  def test_invocation_requires_approval(self):
   s=AsyncMobilityJobService(capability_lookup=lambda *a:self.cap,authorize=lambda *a:True,approval_check=lambda *a:False,job_get=self.store.job,commit_job_bundle=self.store.create,commit_transition_bundle=self.store.transition)
   with self.assertRaises(ProtocolError):s.create_invocation(job_id="j",tenant_id=TENANT,actor_id="a",provider_id="provider-a",operation="asset.read",idempotency_key="k",payload={},approval_ref="approval")
