@@ -59,7 +59,7 @@ BEGIN
       t || '_tenant_policy', t
     );
   END LOOP;
-END $;
+END $$;
 
 -- Recovery data is narrower than tenant-wide: workers can see only the
 -- authenticated actor's cases and events within the active tenant.
