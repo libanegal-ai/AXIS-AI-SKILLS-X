@@ -6,6 +6,7 @@ context before yielding a DB-API connection.
 """
 from __future__ import annotations
 import json
+import hashlib
 import re
 from contextlib import AbstractContextManager
 from typing import Callable
@@ -88,6 +89,10 @@ class PostgresConnectorEventStore:
             raise InfrastructurePersistenceError("event envelope is invalid")
         if not isinstance(event["payload"],dict):
             raise InfrastructurePersistenceError("event payload must be an object")
+        canonical_payload=json.dumps(event["payload"],sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
+        expected_digest=hashlib.sha256(canonical_payload.encode("utf-8")).hexdigest()
+        if event["payload_sha256"] != expected_digest:
+            raise InfrastructurePersistenceError("event payload digest mismatch")
         payload=json.dumps(event,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
         with self._transaction_factory(tenant_id=tenant_id) as connection:
             cursor=connection.cursor()
