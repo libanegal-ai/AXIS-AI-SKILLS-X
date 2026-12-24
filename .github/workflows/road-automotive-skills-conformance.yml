@@ -1,0 +1,41 @@
+name: AXIS Road Automotive Skills Conformance
+on:
+  push:
+    paths:
+      - 'skills/road/vehicle-identity-configuration-linking/**'
+      - 'skills/road/vehicle-service-evidence-structuring/**'
+      - 'skills/road/fleet-maintenance-pattern-summary/**'
+      - 'skills/road/recall-notice-applicability-triage/**'
+      - 'skills/road/warranty-evidence-pack-preparation/**'
+      - 'skills/road/charging-session-context-analysis/**'
+      - '.github/workflows/road-automotive-skills-conformance.yml'
+  pull_request:
+    paths:
+      - 'skills/road/**'
+      - '.github/workflows/road-automotive-skills-conformance.yml'
+  workflow_dispatch:
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        skill:
+          - vehicle-identity-configuration-linking
+          - vehicle-service-evidence-structuring
+          - fleet-maintenance-pattern-summary
+          - recall-notice-applicability-triage
+          - warranty-evidence-pack-preparation
+          - charging-session-context-analysis
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate package JSON
+        run: |
+          python -m json.tool skills/road/${{ matrix.skill }}/manifest.json >/dev/null
+          python -m json.tool skills/road/${{ matrix.skill }}/schemas/input.schema.json >/dev/null
+      - name: Run unit tests
+        working-directory: skills/road/${{ matrix.skill }}
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
