@@ -1,82 +1,70 @@
-# AXIS Road & Automotive AI Skills Inventory Audit
+# AXIS Road & Automotive AI Skills Inventory Audit (superseded snapshot)
 
-- Audit date: 24 December 2026
+- Corrected snapshot date: 24 December 2026
 - Repository: `libanegal-ai/AXIS-AI-SKILLS-X`
-- Branch inspected: `main`
-- Scope: `skills/road/`, Road & Automotive domain package, and related conformance workflows
-- Status: Repository inventory audit; not a legal opinion, safety assessment, security certification, or production-readiness approval.
+- Branch: `main`
+- Scope: all Road & Automotive package manifests under `skills/road/*/manifest.json`
+- Status: package-tree inventory only; not legal, safety, security or production acceptance.
 
-## Executive result
+> **Current authoritative audit:** [AXIS AI Skills Repository-Wide Inventory Audit v1.1](AXIS-AI-SKILLS-INVENTORY-AUDIT-v1.1.md). This file is retained for historical continuity. The earlier 17-package / 7-source count in this document was stale and is superseded by the corrected figures below.
 
-The repository contains **17 Road Skill package directories**:
+## Corrected repository inventory
 
-- **7 packages contain executable Python source and automated tests.**
-- **10 packages are documentation/specification packages only**; they contain manifests, schemas, guidance and declarative test cases, but no executable `src/` implementation or automated Python test module.
-- All 10 documentation-only packages contain rights notices stating that no reuse, adaptation, distribution or commercial-use permission is granted pending written rights-holder approval. They must not be copied, adapted, bundled, executed as code, redistributed or commercially used until documented permission is obtained.
-- This audit did not change, execute or adapt any of those 10 restricted packages.
+The current repository tree contains **26 Road & Automotive Skill package manifests**:
+- **16 packages** contain source implementation and a Python test module.
+- **10 packages** are specification-only and contain no `src/` implementation or Python test module.
+- All 26 have package manifests, schemas and test-related files.
+- The 10 specification-only packages remain quarantined pending written rights-holder permission.
 
-## Package inventory
+### 16 packages with source and Python test module
 
-| Skill package | Repository implementation observed | Audit classification |
-|---|---|---|
-| `vehicle-identity-configuration-linking` | `src/skill.py`, tests, schemas, manifest | Executable; CI previously passed 4 tests |
-| `vehicle-service-evidence-structuring` | `src/skill.py`, tests, schemas, manifest | Executable; CI previously passed 3 tests |
-| `fleet-maintenance-pattern-summary` | `src/skill.py`, tests, schemas, manifest | Executable; CI previously passed 3 tests |
-| `recall-notice-applicability-triage` | `src/skill.py`, tests, schemas, manifest | Executable; CI previously passed 2 tests |
-| `warranty-evidence-pack-preparation` | `src/skill.py`, tests, schemas, manifest | Executable; CI previously passed 2 tests |
-| `charging-session-context-analysis` | `src/skill.py`, tests, schemas, manifest | Executable; CI previously passed 4 tests |
-| `road-sign-condition-triage` | `src/triage.py`, tests, schemas, manifest, own workflow | Executable; CI previously passed 10 tests |
-| `mobility-inspection-action-follow-up-tracking` | Manifest, schemas, `SKILL.md`, docs, examples, YAML test cases; no `src/` | Specification only; rights approval pending |
-| `mobility-inspection-consistency-contradiction-detection` | Manifest, schemas, `SKILL.md`, docs, examples, YAML test cases; no `src/` | Specification only; rights approval pending |
-| `mobility-inspection-evidence-provenance-validation` | Manifest, schemas, `SKILL.md`, docs, examples, YAML test cases; no `src/` | Specification only; rights approval pending |
-| `mobility-inspection-findings-classification` | Manifest, schemas, `SKILL.md`, docs, examples, YAML test cases; no `src/` | Specification only; rights approval pending |
-| `mobility-inspection-report-structuring` | Manifest, schemas, `SKILL.md`, docs, examples, YAML test cases; no `src/` | Specification only; rights approval pending |
-| `mobility-inspection-risk-context-escalation-routing` | Manifest, schemas, `SKILL.md`, docs, examples, YAML test cases; no `src/` | Specification only; rights approval pending |
-| `mobility-maintenance-history-service-record-linking` | Manifest, schemas, `SKILL.md`, docs, examples, YAML test cases; no `src/` | Specification only; rights approval pending |
-| `mobility-recall-applicability-evidence-collection-human-review` | Manifest, schemas, `SKILL.md`, docs, examples, YAML test cases; no `src/` | Specification only; rights approval pending |
-| `mobility-recall-manufacturer-safety-notice-record-structuring` | Manifest, schemas, `SKILL.md`, docs, examples, YAML test cases; no `src/` | Specification only; rights approval pending |
-| `mobility-warranty-service-entitlement-record-structuring` | Manifest, schemas, `SKILL.md`, docs, examples, YAML test cases; no `src/` | Specification only; rights approval pending |
+1. `charging-session-context-analysis`
+2. `fleet-maintenance-pattern-summary`
+3. `incident-evidence-management`
+4. `infrastructure-asset-intelligence`
+5. `inspection-report-draft-builder`
+6. `maintenance-history-record-linking`
+7. `parking-management-intelligence`
+8. `recall-notice-applicability-triage`
+9. `road-sign-condition-triage`
+10. `roadside-assistance-breakdown-coordination`
+11. `traffic-data-quality-anomaly-detection`
+12. `traffic-mobility-flow-intelligence`
+13. `vehicle-identity-configuration-linking`
+14. `vehicle-service-evidence-structuring`
+15. `warranty-evidence-pack-preparation`
+16. `work-zone-road-closure-intelligence`
 
-## Test evidence
+Presence of source and a test module does not establish that the tests passed on the current snapshot commit. Run and record the relevant workflow before marking a package test-verified.
 
-### Six executable Skills
+### 10 specification-only packages — quarantined
 
-Workflow: `.github/workflows/road-automotive-skills-conformance.yml`
+1. `mobility-inspection-action-follow-up-tracking`
+2. `mobility-inspection-consistency-contradiction-detection`
+3. `mobility-inspection-evidence-provenance-validation`
+4. `mobility-inspection-findings-classification`
+5. `mobility-inspection-report-structuring`
+6. `mobility-inspection-risk-context-escalation-routing`
+7. `mobility-maintenance-history-service-record-linking`
+8. `mobility-recall-applicability-evidence-collection-human-review`
+9. `mobility-recall-manufacturer-safety-notice-record-structuring`
+10. `mobility-warranty-service-entitlement-record-structuring`
 
-- Run: [51594499029](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51594499029)
-- Result: success
-- Tests: 18/18 passed across six matrix jobs.
+These packages contain rights notices requiring written permission for intended use. Do not copy, adapt, execute, bundle, distribute or commercially use them unless documented permission clearly authorises that use. If permission is unavailable, author an independent clean-room replacement from fresh requirements without copying or adapting restricted material.
 
-### Road sign Skill
+## Road-specific boundaries
 
-Workflow: `.github/workflows/road-signs-conformance.yml`
+- Road camera, parking, traffic and road-sign workflows require lawful authority, purpose limitation, data minimisation, access controls, retention limits, auditability and human oversight.
+- No autonomous enforcement or statutory approval is implied.
+- Vehicle, road and infrastructure intelligence must not override OEM controls, traffic-control authority, statutory inspections or accountable operators.
+- Use synthetic fixtures unless the data owner has documented permission for the intended use.
 
-- Run: [51592821171](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51592821171)
-- Result: success
-- Tests: 10/10 passed.
+## Acceptance requirements
 
-These results establish that the listed tests passed in GitHub Actions. They do not establish production readiness, legal permission, safety certification, regulatory compliance, real-world accuracy, or integration with live vehicle/road infrastructure.
+For each Road Skill, record the unique ID, owner, intended use, manifest/schema validation, source and dependency rights, permission scopes, positive/negative/boundary/security tests, exact-commit CI evidence, package digest, registry/runtime integration, audit events, human-review boundaries and domain review.
 
-## Separate Road services
+A source implementation plus a passing unit test suite is not production approval. Legal rights, domain accuracy, safety, privacy, independent security review and operational deployment are separate acceptance gates.
 
-The repository also contains Road services outside `skills/road/`, including asset identity/configuration, vehicle data ingestion and repository, diagnostic triage, predictive maintenance, maintenance workflow, road-sign intelligence and roadside camera operations. These are service implementations, not additional Skill package directories, and must not be double-counted as Skills.
+## Audit method and limitations
 
-The Road domain package also contains proposed capability specifications and acceptance criteria. A specification or proposed capability is not evidence of an implemented service or executable Skill.
-
-## Rights and reuse gate
-
-The 10 specification-only packages have rights-status notices explicitly withholding permission pending written approval. Their public presence in GitHub is not a licence. Do not reuse their wording, schemas, examples, tests or other package contents in a new implementation unless the applicable rights holder grants documented permission covering the intended use.
-
-If work must proceed before that permission is obtained, create a separately authored first-party implementation from a fresh requirements definition, without copying or adapting the restricted package materials. Use synthetic test fixtures and review any third-party dependencies separately.
-
-## Recommended next engineering sequence
-
-1. Maintain the seven existing executable packages and rerun their conformance suites after any changes.
-2. Keep the 10 specification-only packages quarantined from execution, distribution and commercial use pending documented rights clearance.
-3. Define a clean-room requirements baseline for the next Road Skill, starting with inspection report structuring or maintenance-history linking, and record its distinct inputs, outputs, permissions, failure cases and human-review boundaries.
-4. Add executable source, schema validation, unit tests, negative/security tests and a dedicated CI workflow for each newly authored Skill.
-5. Only then connect approved Skills to the AXIS registry/runtime, with tenant-bound permissions, human approval where required, durable audit and sandbox controls.
-
-## Audit limitations
-
-This was a repository-tree and selected manifest/rights-file inspection. It did not independently establish authorship or ownership, review every line of every file, run all repository workflows, validate every schema, conduct penetration testing, connect physical hardware, or perform a live production deployment.
+The corrected counts were derived from the current recursive Git tree by counting package-level `manifest.json` files and checking for source files and Python test modules under each package. This is a file-presence audit only. It does not execute tests, independently establish ownership, review every dependency or prove legal rights, regulatory compliance, safety assurance, security certification or production readiness.
