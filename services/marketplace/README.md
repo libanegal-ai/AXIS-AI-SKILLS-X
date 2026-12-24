@@ -12,7 +12,7 @@ A listing is allowed only when the exact registry version is published, its publ
 Prices are integer minor units (e.g. cents) with ISO 4217 currency code. No floating-point money.
 
 ## Revenue allocation
-Default reference policy: 80% publisher / 20% platform of distributable net proceeds. Distributable = gross - tax - processor fee. This is a configurable AXIS policy placeholder, not a signed commercial commitment. The host must calculate tax and processor fees from authoritative billing data. Integer rounding remainder goes to platform so allocations exactly balance.
+Default reference policy: 80% publisher / 20% platform of distributable net proceeds. Distributable = gross - tax - processor fee. This is a configurable AXIS policy placeholder, not a signed commercial commitment. Tax and processor fees are obtained only from the required server-side `assess_charge(tenant_id, actor_id, listing, gross_minor)` adapter. They are not accepted as caller-supplied request values. The adapter must use authoritative jurisdiction, tax registration, fee schedule and provider configuration; missing, malformed or failed assessment blocks metering. Integer rounding remainder goes to platform so allocations exactly balance.
 
 ## Usage metering
 Tenant-scoped event idempotency. The host's `commit_usage_bundle` must atomically persist the usage event, revenue ledger allocations and audit record in one transaction. Duplicate events return the existing charge; changed parameters with the same event ID are rejected.

@@ -23,7 +23,7 @@ class CommerceTests(unittest.TestCase):
    commit_listing_status=self.commit_listing_status,
    entitlement_check=lambda t,a,s,v:True,
    usage_get=lambda t,e:self.usages.get((t,e)),
-   commit_usage_bundle=self.commit_bundle,audit=lambda e:self.audit.append(e) or True,
+   commit_usage_bundle=self.commit_bundle,assess_charge=lambda t,a,l,g:{"tax_minor":10*(g//l.unit_amount_minor),"processor_fee_minor":5*(g//l.unit_amount_minor)},audit=lambda e:self.audit.append(e) or True,
    publisher_share_bps=8000)
  def commit_listing_bundle(self,x,event):
   if x.listing_id in self.listings:return False
@@ -57,8 +57,8 @@ class CommerceTests(unittest.TestCase):
   x=allocate_revenue(gross_minor=10000,tax_minor=1000,processor_fee_minor=300,publisher_share_bps=8000,currency="USD")
   self.assertEqual((x.distributable_minor,x.publisher_minor,x.platform_minor),(8700,6960,1740))
  def test_usage_metering(self):
-  self.listing();charge,allocation=self.m.record_usage(event_id="evt-001",tenant_id="tenant-a",actor_id="user-a",listing_id="list-001",units=3,tax_minor=30,processor_fee_minor=15)
-  self.assertEqual(charge.gross_minor,375);self.assertEqual(allocation.distributable_minor,330)
+  self.listing();charge,allocation=self.m.record_usage(event_id="evt-001",tenant_id="tenant-a",actor_id="user-a",listing_id="list-001",units=3)
+  self.assertEqual(charge.gross_minor,375);self.assertEqual((charge.tax_minor,charge.processor_fee_minor),(30,15));self.assertEqual(allocation.distributable_minor,330)
  def test_usage_idempotent_replay(self):
   self.listing();a=self.m.record_usage(event_id="evt-001",tenant_id="tenant-a",actor_id="user-a",listing_id="list-001",units=2)
   b=self.m.record_usage(event_id="evt-001",tenant_id="tenant-a",actor_id="user-a",listing_id="list-001",units=2)
@@ -66,6 +66,20 @@ class CommerceTests(unittest.TestCase):
  def test_usage_idempotency_conflict(self):
   self.listing();self.m.record_usage(event_id="evt-001",tenant_id="tenant-a",actor_id="user-a",listing_id="list-001",units=2)
   with self.assertRaises(PolicyDenied):self.m.record_usage(event_id="evt-001",tenant_id="tenant-a",actor_id="user-a",listing_id="list-001",units=3)
+ def test_charge_assessment_is_server_side_only(self):
+  self.listing()
+  with self.assertRaises(TypeError):
+   self.m.record_usage(event_id="evt-001",tenant_id="tenant-a",actor_id="user-a",listing_id="list-001",units=1,tax_minor=0)
+ def test_charge_assessment_failure_blocks_usage(self):
+  self.listing();self.m.assess_charge=lambda *a:{"tax_minor":-1,"processor_fee_minor":0}
+  with self.assertRaises(PolicyDenied):
+   self.m.record_usage(event_id="evt-001",tenant_id="tenant-a",actor_id="user-a",listing_id="list-001",units=1)
+ def test_charge_assessment_adapter_exception_fails_closed(self):
+  self.listing()
+  def fail(*args):raise RuntimeError("tax provider unavailable")
+  self.m.assess_charge=fail
+  with self.assertRaises(PolicyDenied):
+   self.m.record_usage(event_id="evt-001",tenant_id="tenant-a",actor_id="user-a",listing_id="list-001",units=1)
  def test_entitlement_required(self):
   self.listing();self.m.entitlement_check=lambda *a:False
   with self.assertRaises(PolicyDenied):self.m.record_usage(event_id="evt-001",tenant_id="tenant-a",actor_id="user-a",listing_id="list-001",units=1)

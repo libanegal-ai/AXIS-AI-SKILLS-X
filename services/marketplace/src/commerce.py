@@ -67,15 +67,16 @@ class MarketplaceCommerce:
               entitlement_check:Callable[[str,str,str,str],bool],
               usage_get:Callable[[str,str],UsageCharge|None],
               commit_usage_bundle:Callable[[UsageCharge,RevenueAllocation,Mapping[str,Any]],bool],
+              assess_charge:Callable[[str,str,Listing,int],Mapping[str,int]],
               audit:Callable[[Mapping[str,Any]],bool],
               publisher_share_bps:int=8000):
-  callbacks=(registry_lookup,publisher_authorized,commit_listing_bundle,listing_get,commit_listing_status,entitlement_check,usage_get,commit_usage_bundle,audit)
+  callbacks=(registry_lookup,publisher_authorized,commit_listing_bundle,listing_get,commit_listing_status,entitlement_check,usage_get,commit_usage_bundle,assess_charge,audit)
   if not all(callable(x) for x in callbacks):raise ValueError("all marketplace host adapters are required")
   if type(publisher_share_bps) is not int or not 0<=publisher_share_bps<=10000:raise ValueError("invalid publisher share")
   self.registry_lookup=registry_lookup;self.publisher_authorized=publisher_authorized
   self.commit_listing_bundle=commit_listing_bundle;self.listing_get=listing_get;self.commit_listing_status=commit_listing_status
   self.entitlement_check=entitlement_check;self.usage_get=usage_get
-  self.commit_usage_bundle=commit_usage_bundle;self.audit=audit;self.publisher_share_bps=publisher_share_bps
+  self.commit_usage_bundle=commit_usage_bundle;self.assess_charge=assess_charge;self.audit=audit;self.publisher_share_bps=publisher_share_bps
 
  def create_listing(self,*,listing_id:str,skill_id:str,version:str,actor_id:str,
                     title:str,pricing_model:str,currency:str,unit_amount_minor:int)->Listing:
@@ -124,7 +125,7 @@ class MarketplaceCommerce:
   return updated
 
  def record_usage(self,*,event_id:str,tenant_id:str,actor_id:str,listing_id:str,
-                  units:int,tax_minor:int=0,processor_fee_minor:int=0)->tuple[UsageCharge,RevenueAllocation]:
+                  units:int)->tuple[UsageCharge,RevenueAllocation]:
   if not all(isinstance(x,str) and _ID.fullmatch(x) for x in (event_id,tenant_id,actor_id,listing_id)):
    raise PolicyDenied("invalid usage identifiers")
   if type(units) is not int or units<1 or units>1_000_000:raise PolicyDenied("units must be 1..1000000")
@@ -142,6 +143,15 @@ class MarketplaceCommerce:
    raise PolicyDenied("tenant has no valid entitlement")
   gross=listing.unit_amount_minor*units
   if gross>9_000_000_000_000_000:raise PolicyDenied("charge exceeds supported integer range")
+  try:
+   assessed=self.assess_charge(tenant_id,actor_id,listing,gross)
+  except Exception as exc:
+   raise PolicyDenied("authoritative tax and processor fee assessment failed") from exc
+  if not isinstance(assessed,Mapping) or set(assessed)!={"tax_minor","processor_fee_minor"}:
+   raise PolicyDenied("authoritative charge assessment must return tax_minor and processor_fee_minor")
+  tax_minor=assessed.get("tax_minor");processor_fee_minor=assessed.get("processor_fee_minor")
+  if type(tax_minor) is not int or type(processor_fee_minor) is not int or tax_minor<0 or processor_fee_minor<0:
+   raise PolicyDenied("authoritative tax and processor fees must be non-negative integer minor units")
   allocation=allocate_revenue(gross_minor=gross,tax_minor=tax_minor,processor_fee_minor=processor_fee_minor,
    publisher_share_bps=self.publisher_share_bps,currency=listing.currency)
   payload={"event_id":event_id,"tenant_id":tenant_id,"actor_id":actor_id,"listing_id":listing_id,"units":units}
