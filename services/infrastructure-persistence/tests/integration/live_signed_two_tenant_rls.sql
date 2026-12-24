@@ -13,6 +13,11 @@ ON CONFLICT (key_id) DO UPDATE SET secret=EXCLUDED.secret,active=TRUE;
 GRANT EXECUTE ON FUNCTION axis_context_is_valid() TO axis_infra_signed_app;
 GRANT EXECUTE ON FUNCTION axis_current_tenant_id() TO axis_infra_signed_app;
 GRANT EXECUTE ON FUNCTION axis_current_actor_id() TO axis_infra_signed_app;
+GRANT SELECT,INSERT,UPDATE ON axis_battery_assets TO axis_infra_signed_app;
+GRANT SELECT,INSERT ON axis_battery_evidence TO axis_infra_signed_app;
+GRANT SELECT,INSERT ON axis_battery_skill_runs TO axis_infra_signed_app;
+GRANT SELECT,INSERT ON axis_battery_audit_events TO axis_infra_signed_app;
+GRANT SELECT,INSERT ON axis_battery_regulatory_obligations TO axis_infra_signed_app;
 
 \i services/infrastructure-persistence/migrations/001_infrastructure_snapshots_and_events.sql
 GRANT USAGE ON SCHEMA public TO axis_infra_signed_app;
@@ -129,4 +134,55 @@ DO $$ BEGIN
   RAISE EXCEPTION 'signed application role bypasses RLS';
  END IF;
 END $$;
+-- Battery tables must use the same signed tenant context (not legacy app.* GUCs).
+BEGIN;
+SET LOCAL ROLE axis_infra_signed_app;
+SELECT set_config('axis.tenant_id','11111111-1111-4111-8111-111111111111',true);
+SELECT set_config('axis.actor_id','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',true);
+SELECT set_config('axis.context_id','battery-live-tenant-a',true);
+SELECT set_config('axis.context_key_id','axis-live-ci-v1',true);
+SELECT set_config('axis.context_signature',encode(hmac(convert_to(
+ '11111111-1111-4111-8111-111111111111|aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa|battery-live-tenant-a|axis-live-ci-v1','UTF8'),
+ decode(repeat('5c',32),'hex'),'sha256'),'hex'),true);
+INSERT INTO axis_battery_assets(tenant_id,asset_ref,identity_record)
+VALUES ('11111111-1111-4111-8111-111111111111','battery-live-a','{"identity_state":"provisional"}'::jsonb);
+DO $ BEGIN
+ IF (SELECT count(*) FROM axis_battery_assets WHERE asset_ref='battery-live-a')<>1 THEN
+  RAISE EXCEPTION 'battery tenant A cannot read its own row';
+ END IF;
+END $;
+COMMIT;
+
+BEGIN;
+SET LOCAL ROLE axis_infra_signed_app;
+SELECT set_config('axis.tenant_id','22222222-2222-4222-8222-222222222222',true);
+SELECT set_config('axis.actor_id','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',true);
+SELECT set_config('axis.context_id','battery-live-tenant-b',true);
+SELECT set_config('axis.context_key_id','axis-live-ci-v1',true);
+SELECT set_config('axis.context_signature',encode(hmac(convert_to(
+ '22222222-2222-4222-8222-222222222222|bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb|battery-live-tenant-b|axis-live-ci-v1','UTF8'),
+ decode(repeat('5c',32),'hex'),'sha256'),'hex'),true);
+DO $ BEGIN
+ IF (SELECT count(*) FROM axis_battery_assets WHERE asset_ref='battery-live-a')<>0 THEN
+  RAISE EXCEPTION 'battery tenant B read tenant A row';
+ END IF;
+ BEGIN
+  INSERT INTO axis_battery_assets(tenant_id,asset_ref,identity_record)
+  VALUES ('11111111-1111-4111-8111-111111111111','battery-forged-a','{}'::jsonb);
+  RAISE EXCEPTION 'battery cross-tenant insert unexpectedly succeeded';
+ EXCEPTION WHEN insufficient_privilege THEN NULL;
+ END;
+END $;
+INSERT INTO axis_battery_assets(tenant_id,asset_ref,identity_record)
+VALUES ('22222222-2222-4222-8222-222222222222','battery-live-b','{}'::jsonb);
+COMMIT;
+
+DO $ DECLARE t TEXT; BEGIN
+ FOREACH t IN ARRAY ARRAY['axis_battery_assets','axis_battery_evidence','axis_battery_skill_runs','axis_battery_audit_events','axis_battery_regulatory_obligations'] LOOP
+  IF NOT (SELECT relforcerowsecurity FROM pg_class WHERE oid=to_regclass(t)) THEN
+   RAISE EXCEPTION 'battery FORCE RLS missing on %',t;
+  END IF;
+ END LOOP;
+END $;
+
 \echo 'LIVE SIGNED-CONTEXT POSTGRESQL TWO-TENANT RLS AND CROSS-TENANT WRITE-ISOLATION TESTS PASSED'
