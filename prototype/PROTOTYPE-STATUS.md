@@ -23,4 +23,4 @@
 
 The prototype reuses the package entrypoints rather than duplicating business logic. Every request is checked against its package input schema before execution.
 
-**Status:** prototype implementation added; automated CI verification pending. It is not a production release and does not close legal, security, laboratory, hardware-interoperability or operational release gates.
+**Status:** prototype implementation added. Automated CI passed for the 16-package contracts, registry/import/schema checks and execution of all 16 bundled synthetic examples. Latest run: [51630615167](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51630615167). It is not a production release and does not close legal, security, laboratory, hardware-interoperability or operational release gates.
