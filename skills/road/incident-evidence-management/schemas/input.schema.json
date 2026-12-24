@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Road Incident Evidence Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record", "purpose", "tenant_ref"],
+  "properties": {
+    "tenant_ref": {"type": "string", "minLength": 1},
+    "purpose": {"enum": ["incident_intake", "evidence_indexing", "case_review"]},
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["incident_ref", "incident_type", "jurisdiction_ref", "report_source_ref", "reported_at", "status", "evidence_refs"],
+      "properties": {
+        "incident_ref": {"type": "string", "minLength": 1},
+        "incident_type": {"enum": ["collision_report", "road_obstruction", "road_damage", "hazard_report", "other"]},
+        "jurisdiction_ref": {"type": "string", "minLength": 1},
+        "report_source_ref": {"type": "string", "minLength": 1},
+        "reported_at": {"type": "string", "format": "date-time"},
+        "status": {"enum": ["reported", "under_review", "closed", "unknown"]},
+        "evidence_refs": {
+          "type": "array", "maxItems": 100,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["evidence_ref", "evidence_type"],
+            "properties": {
+              "evidence_ref": {"type": "string", "minLength": 1},
+              "evidence_type": {"enum": ["photo_ref", "video_ref", "document_ref", "witness_statement_ref", "sensor_record_ref", "other"]},
+              "captured_at": {"type": "string", "format": "date-time"},
+              "content_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+            }
+          }
+        }
+      }
+    }
+  }
+}
