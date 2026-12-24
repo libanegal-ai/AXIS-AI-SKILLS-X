@@ -4,7 +4,7 @@ import hashlib,json
 from dataclasses import asdict
 from typing import Callable,Mapping
 from finance import Journal,JournalLine,validate_journal
-from marketplace_commerce import MarketplaceCommerce,UsageCharge,RevenueAllocation,Listing
+from commerce import MarketplaceCommerce,UsageCharge,RevenueAllocation,Listing
 class MarketplaceFinanceError(RuntimeError):pass
 class MarketplaceFinanceBridge:
  def __init__(self,*,registry_lookup:Callable,publisher_authorized:Callable,
