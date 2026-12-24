@@ -1,0 +1,93 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.heavy-equipment.heavy-equipment-maintenance-predictive-context",
+    "name": "AXIS Heavy Equipment Maintenance & Predictive Context",
+    "version": "0.1.0",
+    "summary": "Provides tenant-scoped, evidence-linked heavy equipment maintenance & predictive context from authorised records.",
+    "description": "Domain-specific read-only intelligence for heavy-equipment. It does not remotely operate equipment or replace OEM protections, operator procedures or statutory inspections.",
+    "domain": "heavy-equipment",
+    "category": "maintenance-intelligence",
+    "tags": [
+      "axis",
+      "heavy-equipment",
+      "maintenance",
+      "read-only",
+      "human-review"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": [
+      "heavy-equipment.maintenance_predictive_context.assessed",
+      "heavy-equipment.maintenance_predictive_context.review_required"
+    ]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-reference",
+    "entrypoint": "src/skill.py:assess",
+    "timeoutSeconds": 10,
+    "memoryMb": 64,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [
+      "heavy-equipment:read"
+    ],
+    "dataClasses": [
+      "internal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Informational assessment only; no machine control, remote start/stop or safety interlock override.",
+      "Predictions are not engineering certification or maintenance release.",
+      "Competent operator and manufacturer instructions remain authoritative."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Pending-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": true,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "First-party clean-room baseline; no third-party material included.",
+      "No licence or permission to distribute or commercially use this package is granted."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-24T00:00:00Z",
+    "updatedAt": "2026-12-24T00:00:00Z"
+  },
+  "verification": {
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "packageStandard": "AXIS-USPT-001",
+    "executionStandard": "AXIS-USS-001",
+    "releaseGate": "not-approved-for-production"
+  }
+}
