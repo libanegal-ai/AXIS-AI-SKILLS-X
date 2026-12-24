@@ -33,7 +33,7 @@ class PostgresBatteryRepository:
 
     def _write(self,tenant,actor,event,sql,args):
         tenant=_tenant(tenant); actor=_id(actor,"actor_id")
-        with self.tx(tenant_id=tenant) as conn:
+        with self.tx(tenant_id=tenant,actor_id=actor) as conn:
             cur=conn.cursor()
             try:
                 cur.execute(sql,args)
@@ -50,9 +50,9 @@ class PostgresBatteryRepository:
              RETURNING asset_ref""",(tenant,asset,body))
         return row[0] if row else asset
 
-    def passport_get(self,tenant_id,asset_ref):
+    def passport_get(self,tenant_id,asset_ref,actor_id=None):
         tenant=_tenant(tenant_id); asset=_id(asset_ref,"asset_ref")
-        with self.tx(tenant_id=tenant) as conn:
+        with self.tx(tenant_id=tenant,actor_id=actor_id) as conn:
             cur=conn.cursor()
             try:
                 cur.execute("SELECT identity_record,created_at,updated_at FROM axis_battery_assets WHERE tenant_id=%s AND asset_ref=%s",(tenant,asset))
@@ -76,7 +76,7 @@ class PostgresBatteryRepository:
           (tenant,ev,asset,typ,src,body,permission_ref,sha256,key))
         if row: return row[0]
         # Idempotent retry is accepted only if all immutable identifying fields match.
-        with self.tx(tenant_id=tenant) as conn:
+        with self.tx(tenant_id=tenant,actor_id=actor_id) as conn:
             cur=conn.cursor()
             try:
                 cur.execute("""SELECT asset_ref,evidence_type,source_ref,integrity_hash,object_key
@@ -86,9 +86,9 @@ class PostgresBatteryRepository:
                 return ev
             finally: cur.close()
 
-    def evidence_list(self,tenant_id,asset_ref):
+    def evidence_list(self,tenant_id,asset_ref,actor_id=None):
         tenant=_tenant(tenant_id); asset=_id(asset_ref,"asset_ref")
-        with self.tx(tenant_id=tenant) as conn:
+        with self.tx(tenant_id=tenant,actor_id=actor_id) as conn:
             cur=conn.cursor()
             try:
                 cur.execute("""SELECT evidence_ref,evidence_type,source_ref,status,provenance,
@@ -129,7 +129,7 @@ class PostgresBatteryRepository:
         if row: return row[0]
         raise BatteryRepositoryError("obligation id already exists; use a new versioned obligation id")
 
-    def regulatory_obligations_list(self,tenant_id,jurisdiction=None):
+    def regulatory_obligations_list(self,tenant_id,jurisdiction=None,actor_id=None):
         tenant=_tenant(tenant_id)
         with self.tx(tenant_id=tenant) as conn:
             cur=conn.cursor()
