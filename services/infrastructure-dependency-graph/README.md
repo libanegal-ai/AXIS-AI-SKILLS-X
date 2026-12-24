@@ -7,6 +7,7 @@ Tenant-scoped, deterministic, read-only dependency graph analysis for authorised
 - Rejects duplicate assets/edges, unknown targets, unlinked evidence and cross-tenant records.
 - Produces a canonical SHA-256 graph digest independent of input record order.
 - Traverses reverse dependency edges to list declared dependent assets for a selected dependency.
+- Reports single-provider groups, multiple declared providers, dependency fan-out and recovery-evidence reference coverage.
 - Returns explicit limitations, human-review requirement and no-actuation marker.
 
 ## Semantics and limitations
