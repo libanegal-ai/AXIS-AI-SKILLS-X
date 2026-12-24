@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Safety & Security Assessment Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "skill_id",
+    "assessment_type",
+    "tenant_ref",
+    "subject_ref",
+    "source_ref",
+    "evidence_refs",
+    "observed_at",
+    "priority_band",
+    "observation_count",
+    "result_class",
+    "human_review_required",
+    "automated_action_issued",
+    "record_sha256"
+  ],
+  "properties": {
+    "skill_id": {
+      "type": "string",
+      "pattern": "^axis\\.safety_security\\.[a-z0-9-]+$"
+    },
+    "assessment_type": {
+      "type": "string"
+    },
+    "tenant_ref": {
+      "type": "string"
+    },
+    "subject_ref": {
+      "type": "string"
+    },
+    "source_ref": {
+      "type": "string"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "priority_band": {
+      "enum": [
+        "ROUTINE",
+        "ELEVATED",
+        "HIGH",
+        "CRITICAL"
+      ]
+    },
+    "observation_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "result_class": {
+      "const": "INFORMATIONAL"
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "automated_action_issued": {
+      "const": false
+    },
+    "record_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

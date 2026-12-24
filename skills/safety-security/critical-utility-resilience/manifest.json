@@ -1,0 +1,96 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.safety_security.critical-utility-resilience",
+    "name": "AXIS Critical Utility Resilience",
+    "version": "0.1.0",
+    "summary": "Provides tenant-scoped critical utility resilience using authorised evidence.",
+    "description": "map documented utility dependencies, outage impacts and resilience evidence. Read-only informational assessment; no automated intervention, access control, safety system control or statutory decision.",
+    "domain": "safety_security",
+    "category": "critical-infrastructure",
+    "tags": [
+      "axis",
+      "safety-security",
+      "human-review",
+      "evidence-based",
+      "privacy-by-design"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": [
+      "safety_security.critical-utility-resilience.assessed",
+      "safety_security.critical-utility-resilience.review_required"
+    ]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-reference",
+    "entrypoint": "src/skill.py:assess",
+    "timeoutSeconds": 10,
+    "memoryMb": 64,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [
+      "safety:read",
+      "security:read"
+    ],
+    "dataClasses": [
+      "internal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "high",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Informational prioritisation of supplied observations only; not a safety certification, threat determination or emergency dispatch.",
+      "No remote control, actuation, unlocking, shutdown, suppression, evacuation command or autonomous enforcement.",
+      "No biometric identification, covert surveillance, direct personal identifiers or continuous worker location tracking.",
+      "Source authority, evidence authenticity and site conditions require independent validation.",
+      "Deployment requires competent safety/security professionals, applicable legal review, accessibility review and independent assurance."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Pending-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": true,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "First-party clean-room baseline. No third-party code, datasets, standards text or external content included.",
+      "No licence or permission to copy, modify, distribute, sublicense or commercially use this package is granted."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-24T00:00:00Z",
+    "updatedAt": "2026-12-24T00:00:00Z"
+  },
+  "verification": {
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "packageStandard": "AXIS-USPT-001",
+    "executionStandard": "AXIS-USS-001",
+    "releaseGate": "not-approved-for-production"
+  }
+}
