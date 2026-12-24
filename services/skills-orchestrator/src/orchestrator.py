@@ -129,8 +129,7 @@ class SkillOrchestrator:
         try:
             recovery_case_id = self.recovery_register(
                 reservation_id=rid, tenant_id=tenant, actor_id=actor,
-                idempotency_key=idempotency_key, skill_id=skill_id,
-                skill_version=skill_version, input_sha256=digest)
+                idempotency_key=idempotency_key)
             if not isinstance(recovery_case_id, str) or not recovery_case_id:
                 raise ValueError("durable recovery registration returned no identifier")
         except Exception as exc:
