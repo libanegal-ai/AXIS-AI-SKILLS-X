@@ -69,20 +69,22 @@ class InfrastructureWSGIApp:
             principal=self._principal_resolver(request)
             if not isinstance(principal,dict):
                 return self._send(start_response,401,{"error":"authentication_required"})
-            if path=="/v1/infrastructure/events" and method=="POST":
-                receipt=self._pipeline.ingest_event(request)
-                payload={"status":receipt.status,"tenant_ref":receipt.tenant_ref,
-                         "source_ref":receipt.source_ref,"event_id":receipt.event_id,
-                         "payload_sha256":receipt.payload_sha256,"received_at":receipt.received_at,
-                         "human_review_required":receipt.human_review_required,
-                         "operational_action_issued":receipt.operational_action_issued}
-                return self._send(start_response,202,payload)
-            if path=="/v1/infrastructure/graph-snapshots" and method=="POST":
-                records=body.get("records")
-                if not isinstance(records,list):
-                    return self._send(start_response,400,{"error":"records_array_required"})
-                result=self._pipeline.publish_dependency_snapshot(request,records)
-                return self._send(start_response,201,result)
+            scope=self._actor_context.bind(principal["actor_id"]) if self._actor_context is not None else nullcontext()
+            with scope:
+                if path=="/v1/infrastructure/events" and method=="POST":
+                    receipt=self._pipeline.ingest_event(request)
+                    payload={"status":receipt.status,"tenant_ref":receipt.tenant_ref,
+                             "source_ref":receipt.source_ref,"event_id":receipt.event_id,
+                             "payload_sha256":receipt.payload_sha256,"received_at":receipt.received_at,
+                             "human_review_required":receipt.human_review_required,
+                             "operational_action_issued":receipt.operational_action_issued}
+                    return self._send(start_response,202,payload)
+                if path=="/v1/infrastructure/graph-snapshots" and method=="POST":
+                    records=body.get("records")
+                    if not isinstance(records,list):
+                        return self._send(start_response,400,{"error":"records_array_required"})
+                    result=self._pipeline.publish_dependency_snapshot(request,records)
+                    return self._send(start_response,201,result)
             return self._send(start_response,404,{"error":"not_found"})
         except PolicyDenied as exc:
             message=str(exc)
