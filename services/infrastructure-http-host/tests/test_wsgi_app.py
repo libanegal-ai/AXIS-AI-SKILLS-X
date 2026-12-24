@@ -52,6 +52,15 @@ class WSGITests(unittest.TestCase):
   def start(status,headers):captured.update(status=status,headers=dict(headers))
   result=b"".join(self.app(env,start))
   return captured,json.loads(result)
+ def test_prometheus_metrics_endpoint_and_bounded_route_labels(self):
+  self.call("/healthz")
+  raw=b""
+  env={"REQUEST_METHOD":"GET","PATH_INFO":"/metrics","QUERY_STRING":"","CONTENT_LENGTH":"0","wsgi.input":io.BytesIO(raw)}
+  cap={}
+  body=b"".join(self.app(env,lambda status,headers:cap.update(status=status,headers=dict(headers))))
+  self.assertTrue(cap["status"].startswith("200"))
+  self.assertIn("text/plain",cap["headers"]["Content-Type"])
+  self.assertIn(b'axis_http_requests_total{route="health",status="200"} 1',body)
  def test_health(self):
   r,b=self.call("/healthz");self.assertTrue(r["status"].startswith("200"));self.assertEqual(b,{"status":"ok","mode":"process-liveness"})
  def test_readiness_fails_closed_without_dependency_checks(self):
