@@ -218,6 +218,18 @@ class DurableGCTIPolicyAdapter:
             raise GovernanceStoreError("GCTI engine returned an invalid decision")
         decision = dict(result)
         decision_type = decision.get("decision")
+        expected_binding = {
+            "tenant_id": tenant, "actor_id": actor,
+            "skill_id": skill_id, "skill_version": version,
+            "input_sha256": digest,
+        }
+        if any(decision.get(key) != value for key, value in expected_binding.items()):
+            self.store.record_policy_decision(
+                tenant_id=tenant, actor_id=actor, skill_id=skill_id,
+                skill_version=version, input_sha256=digest,
+                policy_version=self.policy_version, decision="deny",
+                reason_codes=["decision_binding_mismatch"])
+            raise GovernanceStoreError("GCTI decision is not bound to the authenticated request")
         if decision_type not in {"allow", "deny"}:
             raise GovernanceStoreError("GCTI engine returned an unknown decision")
         decision_id = self.store.record_policy_decision(
