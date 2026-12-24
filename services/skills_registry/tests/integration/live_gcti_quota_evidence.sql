@@ -218,6 +218,19 @@ BEGIN
  END IF;
 END $$;
 
+-- Same-tenant different-actor isolation for the recovery worker.
+SELECT set_config('axis.actor_id','99999999-9999-4999-8999-999999999999',false);
+DO $$
+BEGIN
+ IF (SELECT count(*) FROM axis_skill_execution_recovery)<>0 THEN
+   RAISE EXCEPTION 'recovery actor isolation failed';
+ END IF;
+ IF (SELECT count(*) FROM axis_skill_execution_recovery_events)<>0 THEN
+   RAISE EXCEPTION 'recovery event actor isolation failed';
+ END IF;
+END $$;
+SELECT set_config('axis.actor_id','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
+
 -- Recovery event ledger is append-only.
 RESET ROLE;
 DO $$
