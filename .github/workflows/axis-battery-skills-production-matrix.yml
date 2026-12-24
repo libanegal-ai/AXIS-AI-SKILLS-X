@@ -1,0 +1,74 @@
+name: AXIS Battery Skills Production Matrix
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'skills/battery-energy/**'
+      - '.github/workflows/axis-battery-skills-production-matrix.yml'
+  pull_request:
+    paths:
+      - 'skills/battery-energy/**'
+      - '.github/workflows/axis-battery-skills-production-matrix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  battery-skill-tests:
+    name: "${{ matrix.skill }}"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        skill:
+          - battery-charging-energy-performance
+          - battery-compatibility-configuration-assessment
+          - battery-compliance-carbon-sustainability-evidence
+          - battery-condition-intelligence
+          - battery-data-ingestion-normalisation
+          - battery-data-quality-evidence-assessment
+          - battery-degradation-remaining-life
+          - battery-diagnostic-fault-triage
+          - battery-identity-digital-passport
+          - battery-incident-recall-safety-notice-triage
+          - battery-second-life-recycling-pathway-assessment
+          - battery-service-lifecycle-record-intelligence
+          - battery-testing-workflow-evidence-management
+          - battery-thermal-context-risk-escalation
+          - battery-valuation-residual-value-analysis
+          - battery-warranty-insurance-evidence-preparation
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate package JSON artefacts
+        env:
+          SKILL: ${{ matrix.skill }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path("skills/battery-energy") / os.environ["SKILL"]
+          required = [
+              root / "manifest.json",
+              root / "schemas/input.schema.json",
+              root / "schemas/output.schema.json",
+              root / "examples/synthetic-example.json",
+          ]
+          missing = [str(path) for path in required if not path.is_file()]
+          if missing:
+              raise SystemExit("Missing required artefacts: " + ", ".join(missing))
+          for path in required:
+              json.loads(path.read_text(encoding="utf-8"))
+              print(f"VALID JSON: {path}")
+          PY
+      - name: Run package unit tests
+        env:
+          SKILL: ${{ matrix.skill }}
+        run: |
+          cd "skills/battery-energy/$SKILL"
+          python -m unittest discover -s tests -v
