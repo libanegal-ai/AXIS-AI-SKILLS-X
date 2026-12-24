@@ -215,11 +215,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install identity cryptographic dependency
+        run: python -m pip install -r services/identity/requirements.txt
       - name: Compile infrastructure HTTP host
         run: python -m compileall -q services/infrastructure-http-host services/infrastructure-intelligence services/infrastructure-connectors services/infrastructure-dependency-graph services/infrastructure-resilience-api
-      - name: Run bounded WSGI host and route tests
+      - name: Run bounded WSGI host, composition and authenticated end-to-end tests
         env:
-          PYTHONPATH: services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src:services/secure-runtime/src
+          PYTHONPATH: services/identity/src:services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src:services/infrastructure-persistence/src:services/secure-runtime/src
         run: python -m unittest discover -s services/infrastructure-http-host/tests -v
 
   identity-gateway-tests:
