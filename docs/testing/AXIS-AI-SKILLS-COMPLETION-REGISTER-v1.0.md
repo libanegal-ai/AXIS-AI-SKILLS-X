@@ -254,3 +254,17 @@ No live Registry/PostgreSQL registration, API-to-policy-to-runtime transaction, 
 - Defines Skill contract requirements, execution gates, assurance dimensions, risk tiers, operational reliability, data interoperability, security threat model, observability, test strategy, commercial integrity, phased roadmap, release gates and evidence-backed scorecard.
 - Linked from the repository README.
 - **Status:** blueprint/documentation committed; not an implementation claim. P0 remains live PostgreSQL/RLS, atomic quota ledger, live GCTI policy and evidence stores, API-to-runtime end-to-end tests, independently reviewed sandbox and rights/security reviews.
+
+## 2026-12-24 — Live PostgreSQL GCTI, quota, evidence and Registry integration
+
+- Added `services/skills_registry/migrations/005_gcti_quota_evidence.sql` with tenant-scoped quota budgets/reservations, GCTI policy decision records, append-only execution evidence, idempotent event keys, forced RLS and atomic reservation/settlement database functions.
+- Added separate least-privilege roles: `axis_skills_owner` for SECURITY DEFINER quota functions (must be NOLOGIN/NOSUPERUSER/NOBYPASSRLS), `axis_gcti_writer` for policy decision insertion, and the runtime application role. No production credentials or signing keys are committed.
+- Added `services/skills_registry/src/postgres_governance.py` for host-injected PostgreSQL GCTI decision persistence, quota reservation/settlement and idempotent evidence append. Added `DurableGCTIPolicyAdapter` to persist allow/deny decisions and bind the decision to the authenticated tenant, actor, Skill/version and input digest.
+- Added `PostgresSkillRegistry.get_version` for tenant-bound immutable Registry readback used by orchestration.
+- Added live PostgreSQL 16 integration test `services/skills_registry/tests/integration/live_gcti_quota_evidence.sql`.
+- **Live PostgreSQL CI 51602426373 — success.** Logs confirm: `LIVE SKILLS REGISTRY, GCTI, QUOTA, EVIDENCE, IDEMPOTENCY AND TENANT-RLS TESTS PASSED`. Checks included migrations 004/005, Registry RLS, GCTI allow binding, atomic reservation, replay/no double-reserve, changed-payload conflict, quota ceiling, settlement replay, append-only evidence, tenant B isolation and cross-tenant write denial.
+- **Skills Registry CI 51602426598 — success; 33 tests passed** (`Ran 33 tests`, `OK`), including governance adapter and tenant Registry read tests.
+- **Live Road/Skills PostgreSQL integration CI 51602426610 — success.**
+- **Orchestration integration CI 51601995645 — all 8 jobs passed**, including orchestrator/API integration and six mobility domain suites.
+- Verified plan: [Registry–GCTI–Runtime–API Integration Plan](../engineering/AXIS-MOBILITY-REGISTRY-GCTI-RUNTIME-API-INTEGRATION-PLAN-v1.0.md).
+- **Important boundary:** PostgreSQL CI uses a test-only GUC tenant/actor context shim. Production signed context (identity migration 003), KMS keys, real OIDC, deployment role provisioning and HTTP host wiring remain outstanding. No multi-session quota stress test, external sandbox assurance, production readiness, legal/commercial clearance or safety certification is claimed.
