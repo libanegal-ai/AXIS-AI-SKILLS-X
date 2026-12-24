@@ -134,13 +134,16 @@ END $$;
 
 -- Durable execution recovery: register before dispatch, lease once, and reconcile
 -- only from a verified runtime receipt. The test worker is deterministic CI-only.
+-- Reservation and recovery case must commit or roll back together.
+BEGIN;
 SELECT reservation_id AS recovery_reservation_id
  FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','recovery-success-0001',
       repeat('a',64),100,'GBP',:'policy_decision_id'::uuid)
  WHERE reservation_status='reserved' \gset
 SELECT axis_skill_recovery_register(:'recovery_reservation_id'::uuid,
        'recovery-success-0001') AS recovery_case_id \gset
-DO $$
+COMMIT;
+DO $
 BEGIN
  BEGIN
   PERFORM * FROM axis_skill_recovery_claim(
@@ -189,12 +192,14 @@ SET ROLE axis_skills_app;
 
 -- Unknown runtime outcome is never re-dispatched or auto-charged: it is fenced
 -- for manual review and its reservation remains visible as reserved.
+BEGIN;
 SELECT reservation_id AS recovery_unknown_reservation_id
  FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','recovery-unknown-0001',
       repeat('a',64),50,'GBP',:'policy_decision_id'::uuid)
  WHERE reservation_status='reserved' \gset
 SELECT axis_skill_recovery_register(:'recovery_unknown_reservation_id'::uuid,
        'recovery-unknown-0001');
+COMMIT;
 RESET ROLE;
 SET ROLE axis_skills_recovery_worker;
 SELECT recovery_id AS recovery_unknown_lease_id
