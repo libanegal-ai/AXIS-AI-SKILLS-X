@@ -67,3 +67,30 @@ This is an MVP composition baseline, not a deployed SaaS product. Production
 deployment still requires real provider configuration, migration and RLS tests,
 KMS integration, controlled object storage, independent security review,
 operational rehearsal, and battery-domain validation.
+
+## Concrete PostgreSQL host adapters
+
+The composition root can build the repository and its host adapters when given:
+- a PostgreSQL pool implementing connection() and transaction() (for example a
+  configured Psycopg 3 pool);
+- a SignedTenantContext configured with a KMS-backed key provider;
+- a trusted actor resolver for any internal operation that does not explicitly
+  pass an authenticated actor.
+
+The normal HTTP repository path passes the authenticated actor ID explicitly
+into each signed transaction; it does not rely on a process-global current-user
+variable. The included adapters provide:
+- pooled PostgreSQL transaction scopes;
+- same-transaction append-only audit writes for repository mutations;
+- durable audit transactions for Skill execution lifecycle events;
+- evidence-reference authorisation constrained by tenant and evidence state.
+
+A host should add the following directories to PYTHONPATH when starting the WSGI
+host: services/battery_api/src, services/battery_energy_repository/src,
+services/battery_energy_integration/src, services/identity/src and
+services/secure-runtime/src. Install requirements-battery-runtime.txt and the
+approved PostgreSQL driver/pool dependency selected by the deployment.
+
+The external JWKS fetcher and KMS client remain explicit dependencies. The
+repository does not include a real issuer, cloud account, KMS key, password,
+database DSN or production credentials.
