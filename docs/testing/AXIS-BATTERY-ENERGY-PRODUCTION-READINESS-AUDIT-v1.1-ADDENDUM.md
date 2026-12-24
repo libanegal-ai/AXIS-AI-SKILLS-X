@@ -178,3 +178,14 @@ Updated `.github/workflows/axis-battery-sbom.yml` to validate the generated SPDX
 The repository intentionally retains draft status and commercial-use prohibition while rights are pending. A source-code change cannot create missing legal permissions, independent laboratory evidence, hardware access, production credentials, a real OIDC/KMS deployment, or third-party assurance. These must be supplied and accepted through controlled release governance.
 
 **Current decision: NOT APPROVED FOR PRODUCTION OR COMMERCIAL DISTRIBUTION.** The live PostgreSQL CI gate is passed for its stated scope; the full production release gates remain open until evidence listed in Sections 12 and 13 and the per-Skill release checklist are completed.
+
+## 15. Local 16-Skill prototype
+
+A local-only developer prototype has been added under `prototype/`. It exposes all 16 existing Battery & Energy package entrypoints through a browser interface and local JSON API. Requests are validated against each package's Draft 2020-12 input schema before execution. The prototype registry/import/schema CI workflow completed successfully:
+
+- Prototype conformance run: [51630273263](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51630273263) — success.
+- Battery 16-Skill prototype workflow: [51630278828](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51630278828) — success.
+
+Run instructions and limitations are in `prototype/README.md`. The prototype binds to `127.0.0.1` only, has no authentication, persistence, external network access, hardware control or production deployment. It is suitable for local demonstration and synthetic/authorised test inputs only.
+
+The prototype CI result confirms registry coverage, importability and input-schema validity. It does not demonstrate that every Skill has been functionally exercised against representative battery datasets or validated by qualified laboratories. Each Skill remains draft and not approved for commercial distribution or production.
