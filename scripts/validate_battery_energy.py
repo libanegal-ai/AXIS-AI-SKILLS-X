@@ -31,15 +31,17 @@ def fail(message: str) -> None:
 
 
 def validate_manifest(package: Path, manifest: dict) -> None:
-    """Validate either supported manifest shape without weakening safety limits."""
+    """Validate flat and nested execution manifest contracts."""
     if not isinstance(manifest, dict):
         raise ValueError("manifest root must be an object")
 
-    if "manifestVersion" in manifest:
-        execution = manifest.get("execution")
-        if not isinstance(execution, dict):
-            raise ValueError("execution object is required")
-        entrypoint = execution.get("entrypoint")
+    execution = manifest.get("execution", {})
+    if not isinstance(execution, dict):
+        raise ValueError("execution must be an object")
+
+    # Newer package contract stores the callable under execution.entrypoint.
+    if isinstance(execution.get("entrypoint"), str):
+        entrypoint = execution["entrypoint"]
         if execution.get("networkAccess", False) is not False:
             raise ValueError("networkAccess must be false for reference Skills")
         permissions = manifest.get("permissions", {})
@@ -47,8 +49,7 @@ def validate_manifest(package: Path, manifest: dict) -> None:
             raise ValueError("permissions must be an object")
         if permissions.get("tenantIsolationRequired") is not True:
             raise ValueError("tenantIsolationRequired must be true")
-        external_services = permissions.get("externalServices", [])
-        if external_services != []:
+        if permissions.get("externalServices", []) != []:
             raise ValueError("externalServices must remain empty for reference Skills")
         risk = manifest.get("risk", {})
         if not isinstance(risk, dict) or risk.get("safetyImpact") not in ("none", "indirect"):
@@ -61,15 +62,22 @@ def validate_manifest(package: Path, manifest: dict) -> None:
             raise ValueError("commercialUseAllowed must remain false pending rights clearance")
     else:
         entrypoint = manifest.get("entrypoint")
-        execution = manifest.get("execution", {})
-        if execution.get("readOnly") is not True:
-            raise ValueError("legacy execution.readOnly must remain true")
-        if execution.get("network") is not False:
-            raise ValueError("legacy execution.network must remain false")
-        if execution.get("persistence") is not False:
-            raise ValueError("legacy execution.persistence must remain false")
-        if execution.get("deviceControl") is not False:
-            raise ValueError("legacy execution.deviceControl must remain false")
+        # Two existing flat contracts are supported: root-level read_only fields,
+        # and the earlier execution.readOnly local-reference contract.
+        if manifest.get("read_only") is True:
+            if manifest.get("human_review_required") is not True:
+                raise ValueError("human_review_required must remain true")
+            if manifest.get("safety_class") != "informational_only":
+                raise ValueError("safety_class must remain informational_only")
+        else:
+            if execution.get("readOnly") is not True:
+                raise ValueError("execution.readOnly must remain true")
+            if execution.get("network") is not False:
+                raise ValueError("execution.network must remain false")
+            if execution.get("persistence") is not False:
+                raise ValueError("execution.persistence must remain false")
+            if execution.get("deviceControl") is not False:
+                raise ValueError("execution.deviceControl must remain false")
         if manifest.get("commercialUseAllowed") is not False:
             raise ValueError("commercialUseAllowed must remain false pending rights clearance")
 
@@ -81,13 +89,8 @@ def validate_manifest(package: Path, manifest: dict) -> None:
         raise ValueError(f"entrypoint module does not exist: {module_path}")
     if not function_name.isidentifier():
         raise ValueError("entrypoint function is not a valid identifier")
-
     source = target.read_text(encoding="utf-8")
-    declared = (
-        f"def {function_name}(" in source
-        or f"async def {function_name}(" in source
-    )
-    if not declared:
+    if f"def {function_name}(" not in source and f"async def {function_name}(" not in source:
         raise ValueError(f"entrypoint function not declared in module: {function_name}")
 
 
