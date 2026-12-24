@@ -215,6 +215,18 @@ BEGIN
 END;
 $$;
 
+-- Functions execute as a dedicated non-owner, non-BYPASSRLS role.
+-- Provision this role before applying the migration; do not use postgres/superuser.
+GRANT USAGE, CREATE ON SCHEMA public TO axis_skills_owner;
+GRANT SELECT, INSERT ON axis_gcti_policy_decisions TO axis_skills_owner;
+GRANT SELECT, INSERT, UPDATE ON axis_skill_quota_reservations TO axis_skills_owner;
+GRANT SELECT, UPDATE ON axis_skill_quota_budgets TO axis_skills_owner;
+ALTER FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,character,bigint,character,uuid)
+  OWNER TO axis_skills_owner;
+ALTER FUNCTION axis_skill_quota_settle(uuid,varchar,bigint)
+  OWNER TO axis_skills_owner;
+REVOKE CREATE ON SCHEMA public FROM axis_skills_owner;
+
 REVOKE ALL ON axis_skill_quota_budgets, axis_gcti_policy_decisions,
   axis_skill_quota_reservations, axis_skill_execution_evidence FROM PUBLIC;
 REVOKE ALL ON FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,char(64),bigint,char(3),uuid) FROM PUBLIC;
