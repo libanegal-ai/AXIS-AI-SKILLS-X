@@ -1,0 +1,146 @@
+import json
+import unittest
+import uuid
+from contextlib import contextmanager
+from types import SimpleNamespace
+
+from postgres_governance import (
+    DurableGCTIPolicyAdapter, GovernanceStoreError,
+    PostgresSkillsGovernanceStore,
+)
+
+TENANT = "11111111-1111-4111-8111-111111111111"
+ACTOR = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+DECISION = "33333333-3333-4333-8333-333333333333"
+RESERVATION = "44444444-4444-4444-8444-444444444444"
+
+
+class FakeCursor:
+    def __init__(self):
+        self.sql = ""
+        self.params = None
+        self.row = None
+    def execute(self, sql, params):
+        self.sql, self.params = sql, params
+        if "INSERT INTO axis_gcti_policy_decisions" in sql:
+            self.row = (DECISION,)
+        elif "axis_skill_quota_reserve" in sql:
+            self.row = (RESERVATION, "reserved")
+        elif "axis_skill_quota_settle" in sql:
+            self.row = ("settled",)
+        else:
+            self.row = None
+    def fetchone(self):
+        return self.row
+    def close(self):
+        pass
+
+
+class FakeConnection:
+    def __init__(self, cursor):
+        self._cursor = cursor
+    def cursor(self):
+        return self._cursor
+
+
+class FakeTransactions:
+    def __init__(self):
+        self.calls = []
+        self.cursors = []
+    @contextmanager
+    def transaction(self, tenant, actor):
+        self.calls.append((tenant, actor))
+        cursor = FakeCursor()
+        self.cursors.append(cursor)
+        yield FakeConnection(cursor)
+
+
+class GovernanceTests(unittest.TestCase):
+    def setUp(self):
+        self.tx = FakeTransactions()
+        self.store = PostgresSkillsGovernanceStore(
+            transaction_for_identity=self.tx.transaction,
+            policy_transaction_for_identity=self.tx.transaction,
+        )
+
+    def test_persist_policy_decision_returns_immutable_reference(self):
+        result = self.store.record_policy_decision(
+            tenant_id=TENANT, actor_id=ACTOR, skill_id="axis.demo.skill",
+            skill_version="1.0.0", input_sha256="a"*64,
+            policy_version="gcti-v1", decision="allow",
+        )
+        self.assertEqual(result, DECISION)
+        self.assertIn("axis_gcti_policy_decisions", self.tx.cursors[-1].sql)
+
+    def test_quota_reserve_requires_persisted_allow(self):
+        with self.assertRaisesRegex(GovernanceStoreError, "decision_id is required"):
+            self.store.quota_reserve(
+                tenant_id=TENANT, actor_id=ACTOR, skill_id="axis.demo.skill",
+                skill_version="1.0.0", idempotency_key="idem-key-000001",
+                input_sha256="a"*64, estimated_cost_minor=10, currency="GBP",
+                policy_decision={"decision": "allow"},
+            )
+
+    def test_quota_reserve_calls_atomic_database_function(self):
+        result = self.store.quota_reserve(
+            tenant_id=TENANT, actor_id=ACTOR, skill_id="axis.demo.skill",
+            skill_version="1.0.0", idempotency_key="idem-key-000001",
+            input_sha256="a"*64, estimated_cost_minor=10, currency="GBP",
+            policy_decision={"decision": "allow", "decision_id": DECISION},
+        )
+        self.assertEqual(result, {"status": "reserved", "reservation_id": RESERVATION})
+        self.assertIn("axis_skill_quota_reserve", self.tx.cursors[-1].sql)
+
+    def test_settlement_is_actor_bound_and_maps_pre_dispatch_cancel(self):
+        result = self.store.quota_settle(
+            reservation_id=RESERVATION, tenant_id=TENANT, actor_id=ACTOR,
+            status="cancelled_before_dispatch", actual_cost_minor=0,
+        )
+        self.assertEqual(result, "settled")
+        self.assertEqual(self.tx.calls[-1], (TENANT, ACTOR))
+        self.assertEqual(self.tx.cursors[-1].params[1], "cancelled")
+
+    def test_evidence_append_uses_deterministic_integrity_keys(self):
+        event = {"tenant_id": TENANT, "actor_id": ACTOR,
+                 "event_type": "skills.execution.completed",
+                 "reservation_id": RESERVATION, "result": {"ok": True}}
+        self.assertTrue(self.store.evidence_append(event))
+        sql = self.tx.cursors[-1].sql
+        self.assertIn("ON CONFLICT(tenant_id,actor_id,event_key) DO NOTHING", sql)
+        self.assertEqual(len(self.tx.cursors[-1].params[-1]), 64)
+
+    def test_invalid_evidence_identity_is_rejected(self):
+        with self.assertRaises(GovernanceStoreError):
+            self.store.evidence_append({"tenant_id": TENANT, "actor_id": "bad",
+                                        "event_type": "skills.execution.completed"})
+
+    def test_policy_adapter_persists_and_returns_decision_reference(self):
+        engine = SimpleNamespace(evaluate=lambda **kw: {
+            "decision": "allow", "tenant_id": TENANT, "actor_id": ACTOR,
+            "skill_id": "axis.demo.skill", "skill_version": "1.0.0",
+            "input_sha256": "f"*64,
+        })
+        adapter = DurableGCTIPolicyAdapter(
+            engine=engine, store=self.store, policy_version="gcti-v1")
+        principal = SimpleNamespace(tenant_id=TENANT, account_id=ACTOR)
+        result = adapter.evaluate(
+            principal=principal, skill_id="axis.demo.skill",
+            skill_version="1.0.0", input_payload={"x": 1})
+        self.assertEqual(result["decision_id"], DECISION)
+
+    def test_policy_adapter_persists_denial_before_raising(self):
+        def deny(**kw):
+            raise PermissionError("denied")
+        adapter = DurableGCTIPolicyAdapter(
+            engine=SimpleNamespace(evaluate=deny), store=self.store,
+            policy_version="gcti-v1")
+        principal = SimpleNamespace(tenant_id=TENANT, account_id=ACTOR)
+        with self.assertRaises(PermissionError):
+            adapter.evaluate(principal=principal, skill_id="axis.demo.skill",
+                skill_version="1.0.0", input_payload={"x": 1})
+        self.assertIn("axis_gcti_policy_decisions", self.tx.cursors[-1].sql)
+        self.assertEqual(self.tx.cursors[-1].params[6], "deny")
+
+
+if __name__ == "__main__":
+    unittest.main()
