@@ -38,7 +38,7 @@ class WSGITests(unittest.TestCase):
   result=b"".join(self.app(env,start))
   return captured,json.loads(result)
  def test_health(self):
-  r,b=self.call("/healthz");self.assertTrue(r["status"].startswith("200"))
+  r,b=self.call("/healthz");self.assertTrue(r["status"].startswith("200"));self.assertEqual(b,{"status":"ok","mode":"process-liveness"})
  def test_event_ingestion_accepts_for_review(self):
   event={"tenant_ref":TENANT,"source_ref":"bms","event_id":"e1","idempotency_key":"i1","event_type":"telemetry.snapshot","asset_ref":"asset","observed_at":"2026-12-24T00:00:00Z","payload":{"v":1},"signature":"valid"}
   r,b=self.call("/v1/infrastructure/events","POST",{"event":event})
