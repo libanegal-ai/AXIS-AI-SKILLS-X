@@ -95,12 +95,12 @@ class AsyncMobilityJobService:
    if old.input_sha256!=digest or old.provider_id!=provider or old.operation!=op:raise ProtocolError("idempotency key conflict")
    return old,False
   job=MobilityJob(jid,tenant,actor,provider,op,"accepted",key,digest,approval_ref)
-  event={"event_id":"accepted-"+jid,"event_type":"job.accepted","job_id":jid,"tenant_id":tenant,"actor_id":actor,
+  event={"event_id":"evt-"+hashlib.sha256((tenant+":"+actor+":"+jid+":"+key).encode()).hexdigest()[:32],"event_type":"job.accepted","job_id":jid,"tenant_id":tenant,"actor_id":actor,
          "provider_id":provider,"operation":op,"input_sha256":digest,"occurred_at":_timestamp()}
   if self.commit_job_bundle(job,event) is not True:raise ProtocolError("atomic job and event commit failed")
   return job,True
  def transition(self,*,tenant_id,actor_id,job_id,target,event_id,result=None,error_code=None,approval_ref=None):
-  tenant=_id(tenant_id,"tenant id");actor=_id(actor_id,"actor id");jid=_id(job_id,"job id");eid=_id(event_id,"event id")
+  tenant=_tenant(tenant_id);actor=_id(actor_id,"actor id");jid=_id(job_id,"job id");eid=_id(event_id,"event id")
   job=self.job_get(tenant,actor,jid)
   if job is None:raise ProtocolError("job not found in tenant/actor scope")
   if target not in _TRANSITIONS.get(job.status,set()):raise ProtocolError("invalid job state transition")
