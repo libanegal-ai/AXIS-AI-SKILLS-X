@@ -37,8 +37,8 @@ The quota SECURITY DEFINER functions are owned by a separately provisioned `axis
 ## Concurrent PostgreSQL quota stress test
 
 `tests/integration/run_live_quota_stress.sh` provisions an isolated PostgreSQL 16
-CI database using migrations 004 and 005, then launches concurrent independent
-psql sessions for two tenant/actor pairs. Each tenant receives 16 simultaneous
+CI database using migrations 004 and 005, then launches 32 concurrent independent
+psql sessions across two tenant/actor pairs (16 per tenant). Each tenant receives 16 simultaneous
 unique 100-minor-unit reservations against a 500-minor-unit budget; the expected
 result is exactly five reservations and eleven quota denials per tenant. Eight
 simultaneous calls with one identical idempotency key must produce one new
