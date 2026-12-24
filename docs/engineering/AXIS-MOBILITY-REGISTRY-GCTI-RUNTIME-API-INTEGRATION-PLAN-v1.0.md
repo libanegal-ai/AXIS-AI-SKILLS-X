@@ -103,7 +103,7 @@ No production or commercial activation until all of these are evidenced:
 - A new Skills Orchestrator composes tenant-bound Registry lookup, GCTI policy evaluation, atomic-quota adapter contract, the verified Skills Execution Engine, settlement and evidence callbacks.
 - DeveloperAPIGateway now supports an injected orchestrator execution path; when configured, it bypasses the legacy direct SecureSkillRuntime handler path.
 - Ten orchestrator unit tests and twelve Developer API tests passed in CI run 51600206848. The Developer API suite includes a delegation test proving the configured orchestrator path is used instead of the legacy registry/handler path.
-- All seven jobs in run 51600206848 succeeded, including all six domain suites and catalog integration.
+- All eight jobs in run 51600206848 succeeded, including all six domain suites and catalog integration.
 
 **Not yet completed:** live Registry registration/readback, production-grade atomic quota adapter, live GCTI policy store, live durable evidence store, independently reviewed external sandbox operation, database/RLS/concurrency testing and production release gates. The orchestration unit tests use fake adapters and do not prove those host services are deployed or secure.
 
