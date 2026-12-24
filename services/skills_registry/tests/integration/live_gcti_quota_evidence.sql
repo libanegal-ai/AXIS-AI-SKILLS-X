@@ -132,6 +132,33 @@ BEGIN
  END IF;
 END $$;
 
+-- Atomicity: if recovery-case creation fails, quota reservation and budget
+-- increment must roll back together.
+DO $
+DECLARE v_reservation uuid; v_count integer; v_reserved bigint;
+BEGIN
+ BEGIN
+  SELECT reservation_id INTO v_reservation
+   FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0',
+        'recovery-atomic-rollback-0001',repeat('a',64),25,'GBP',
+        :'policy_decision_id'::uuid)
+   WHERE reservation_status='reserved';
+  PERFORM axis_skill_recovery_register(v_reservation,
+        'different-rollback-key-0001');
+  RAISE EXCEPTION 'expected recovery registration failure did not occur';
+ EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM='expected recovery registration failure did not occur' THEN RAISE; END IF;
+ END;
+ SELECT count(*) INTO v_count FROM axis_skill_quota_reservations
+  WHERE idempotency_key='recovery-atomic-rollback-0001';
+ SELECT reserved_minor INTO v_reserved FROM axis_skill_quota_budgets
+  WHERE tenant_id=axis_current_tenant_id()
+    AND actor_id=axis_current_actor_id() AND currency='GBP';
+ IF v_count<>0 OR v_reserved<>0 THEN
+   RAISE EXCEPTION 'quota and recovery registration did not roll back atomically';
+ END IF;
+END $;
+
 -- Durable execution recovery: register before dispatch, lease once, and reconcile
 -- only from a verified runtime receipt. The test worker is deterministic CI-only.
 -- Reservation and recovery case must commit or roll back together.
