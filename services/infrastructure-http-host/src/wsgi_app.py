@@ -9,6 +9,7 @@ import json
 from urllib.parse import parse_qs
 from pipeline import InfrastructureIntelligencePipeline, InfrastructurePipelineError
 from api import InfrastructureResilienceReadAPI
+from security import PolicyDenied
 
 MAX_BODY_BYTES=1_048_576
 
@@ -76,6 +77,11 @@ class InfrastructureWSGIApp:
                 result=self._pipeline.publish_dependency_snapshot(request,records)
                 return self._send(start_response,201,result)
             return self._send(start_response,404,{"error":"not_found"})
+        except PolicyDenied as exc:
+            message=str(exc)
+            unauthenticated=("bearer" in message or "token" in message or "issuer" in message or
+                             "audience" in message or "subject" in message or "authentication" in message)
+            return self._send(start_response,401 if unauthenticated else 403,{"error":message})
         except InfrastructurePipelineError as exc:
             message=str(exc)
             status=401 if "authentication_required" in message else 403
