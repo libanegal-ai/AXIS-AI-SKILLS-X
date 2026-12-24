@@ -50,6 +50,21 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.runtime.calls,[])
         self.assertEqual(self.settlements[0]["status"],"cancelled_before_dispatch")
 
+    def test_atomic_recovery_case_from_quota_adapter_skips_fallback(self):
+        self.subject.recovery_register=lambda **kw:(_ for _ in ()).throw(AssertionError("fallback must not run"))
+        self.subject.reserve=lambda **kw:{"status":"reserved","reservation_id":"res-atomic",
+            "recovery_case_id":"recovery-atomic-1"}
+        result=self.call()
+        self.assertEqual(result["recovery_case_id"],"recovery-atomic-1")
+        self.assertEqual(len(self.runtime.calls),1)
+
+    def test_missing_atomic_case_and_fallback_blocks_dispatch(self):
+        self.subject.recovery_register=None
+        with self.assertRaisesRegex(SkillOrchestrationError,"recovery registration failed"):
+            self.call()
+        self.assertEqual(self.runtime.calls,[])
+        self.assertEqual(self.settlements[0]["status"],"cancelled_before_dispatch")
+
     def test_policy_denial_never_reserves_or_executes(self):
         self.policy.allow=False
         with self.assertRaisesRegex(SkillOrchestrationError,"GCTI policy denied"): self.call()
