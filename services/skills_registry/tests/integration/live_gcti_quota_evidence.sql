@@ -131,6 +131,88 @@ BEGIN
  END IF;
 END $$;
 
+-- Durable execution recovery: register before dispatch, lease once, and reconcile
+-- only from a verified runtime receipt. The test worker is deterministic CI-only.
+SELECT reservation_id AS recovery_reservation_id
+ FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','recovery-success-0001',
+      repeat('a',64),100,'GBP',:'policy_decision_id'::uuid)
+ WHERE reservation_status='reserved' \\gset
+SELECT axis_skill_recovery_register(:'recovery_reservation_id'::uuid,
+       'recovery-success-0001') AS recovery_case_id \\gset
+SELECT recovery_id AS recovery_lease_id
+ FROM axis_skill_recovery_claim(:'recovery_reservation_id'::uuid,
+      '55555555-5555-4555-8555-555555555555'::uuid,60)
+ WHERE recovery_status='leased' \\gset
+DO $
+DECLARE v_status text;
+BEGIN
+ SELECT recovery_status INTO v_status
+ FROM axis_skill_recovery_claim(
+   (SELECT reservation_id FROM axis_skill_quota_reservations
+     WHERE idempotency_key='recovery-success-0001'),
+   '66666666-6666-4666-8666-666666666666'::uuid,60);
+ IF v_status<>'busy' THEN RAISE EXCEPTION 'active recovery lease was not fenced'; END IF;
+END $;
+SELECT axis_skill_recovery_finalize(:'recovery_reservation_id'::uuid,
+  '55555555-5555-4555-8555-555555555555'::uuid,'succeeded',80,
+  repeat('e',64),'runtime-op-001',NULL);
+DO $
+DECLARE v_recovery text; v_reservation text; v_reserved bigint; v_spent bigint;
+BEGIN
+ SELECT status INTO v_recovery FROM axis_skill_execution_recovery
+  WHERE idempotency_key='recovery-success-0001';
+ SELECT status INTO v_reservation FROM axis_skill_quota_reservations
+  WHERE idempotency_key='recovery-success-0001';
+ SELECT reserved_minor,spent_minor INTO v_reserved,v_spent
+  FROM axis_skill_quota_budgets
+  WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP';
+ IF v_recovery<>'settled' OR v_reservation<>'settled'
+    OR v_reserved<>0 OR v_spent<>330 THEN
+   RAISE EXCEPTION 'verified recovery settlement/accounting mismatch';
+ END IF;
+END $;
+
+-- Unknown runtime outcome is never re-dispatched or auto-charged: it is fenced
+-- for manual review and its reservation remains visible as reserved.
+SELECT reservation_id AS recovery_unknown_reservation_id
+ FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','recovery-unknown-0001',
+      repeat('a',64),50,'GBP',:'policy_decision_id'::uuid)
+ WHERE reservation_status='reserved' \\gset
+SELECT axis_skill_recovery_register(:'recovery_unknown_reservation_id'::uuid,
+       'recovery-unknown-0001');
+SELECT recovery_id AS recovery_unknown_lease_id
+ FROM axis_skill_recovery_claim(:'recovery_unknown_reservation_id'::uuid,
+      '55555555-5555-4555-8555-555555555555'::uuid,60)
+ WHERE recovery_status='leased' \\gset
+SELECT axis_skill_recovery_finalize(:'recovery_unknown_reservation_id'::uuid,
+  '55555555-5555-4555-8555-555555555555'::uuid,'unknown',0,
+  NULL,NULL,'runtime_lookup_timeout');
+DO $
+DECLARE v_recovery text; v_reservation text; v_reserved bigint;
+BEGIN
+ SELECT status INTO v_recovery FROM axis_skill_execution_recovery
+  WHERE idempotency_key='recovery-unknown-0001';
+ SELECT status INTO v_reservation FROM axis_skill_quota_reservations
+  WHERE idempotency_key='recovery-unknown-0001';
+ SELECT reserved_minor INTO v_reserved FROM axis_skill_quota_budgets
+  WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP';
+ IF v_recovery<>'needs_review' OR v_reservation<>'reserved' OR v_reserved<>50 THEN
+   RAISE EXCEPTION 'unknown runtime outcome was not safely fenced for review';
+ END IF;
+END $;
+
+-- Recovery event ledger is append-only.
+DO $
+BEGIN
+ BEGIN
+  UPDATE axis_skill_execution_recovery_events SET event_type='tampered'
+   WHERE event_type='recovery.claimed';
+  RAISE EXCEPTION 'recovery evidence mutation unexpectedly succeeded';
+ EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM='recovery evidence mutation unexpectedly succeeded' THEN RAISE; END IF;
+ END;
+END $;
+
 INSERT INTO axis_skill_execution_evidence
  (tenant_id,actor_id,reservation_id,event_type,payload_json,payload_sha256,event_key)
 VALUES
@@ -159,6 +241,8 @@ BEGIN
  IF (SELECT count(*) FROM axis_skill_quota_reservations)<>0 THEN RAISE EXCEPTION 'reservation RLS isolation failed'; END IF;
  IF (SELECT count(*) FROM axis_gcti_policy_decisions)<>0 THEN RAISE EXCEPTION 'policy RLS isolation failed'; END IF;
  IF (SELECT count(*) FROM axis_skill_execution_evidence)<>0 THEN RAISE EXCEPTION 'evidence RLS isolation failed'; END IF;
+ IF (SELECT count(*) FROM axis_skill_execution_recovery)<>0 THEN RAISE EXCEPTION 'recovery RLS isolation failed'; END IF;
+ IF (SELECT count(*) FROM axis_skill_execution_recovery_events)<>0 THEN RAISE EXCEPTION 'recovery event RLS isolation failed'; END IF;
 END $$;
 DO $$
 BEGIN
@@ -179,7 +263,8 @@ BEGIN
  FOREACH t IN ARRAY ARRAY[
   'axis_skill_registry_versions','axis_skill_quota_budgets',
   'axis_gcti_policy_decisions','axis_skill_quota_reservations',
-  'axis_skill_execution_evidence'
+  'axis_skill_execution_evidence','axis_skill_execution_recovery',
+  'axis_skill_execution_recovery_events'
  ] LOOP
   IF NOT (SELECT relforcerowsecurity FROM pg_class WHERE oid=to_regclass(t)) THEN
    RAISE EXCEPTION 'FORCE RLS missing on %',t;
@@ -195,4 +280,4 @@ BEGIN
   RAISE EXCEPTION 'GCTI writer must not bypass RLS';
  END IF;
 END $$;
-\echo 'LIVE SKILLS REGISTRY, GCTI, QUOTA, EVIDENCE, IDEMPOTENCY AND TENANT-RLS TESTS PASSED'
+\echo 'LIVE SKILLS REGISTRY, GCTI, QUOTA, EVIDENCE, EXECUTION RECOVERY, IDEMPOTENCY AND TENANT-RLS TESTS PASSED'
