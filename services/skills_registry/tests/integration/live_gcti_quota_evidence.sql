@@ -236,12 +236,13 @@ RESET ROLE;
 UPDATE axis_skill_execution_recovery SET attempt_count=8
  WHERE reservation_id=:'recovery_retry_reservation_id'::uuid;
 SET ROLE axis_skills_recovery_worker;
-SELECT recovery_status AS retry_status
+SELECT recovery_status
  FROM axis_skill_recovery_claim(:'recovery_retry_reservation_id'::uuid,
-      '55555555-5555-4555-8555-555555555555'::uuid,60) \gset
+      '55555555-5555-4555-8555-555555555555'::uuid,60);
 DO $
 BEGIN
- IF :'retry_status' <> 'needs_review' THEN
+ IF (SELECT status FROM axis_skill_execution_recovery
+      WHERE idempotency_key='recovery-retry-0001') <> 'needs_review' THEN
    RAISE EXCEPTION 'recovery attempt limit did not fence case';
  END IF;
 END $;
