@@ -4,9 +4,9 @@ ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/"services/ai_engine_registry/src"))
 from catalog import ENGINES,DOMAINS,validate_catalogue,list_engines
 class EngineCatalogueTests(unittest.TestCase):
- def test_exactly_thirty_unique_proposed_engines(self):
+ def test_exactly_thirty_unique_baseline_implemented_proposed_engines(self):
   self.assertTrue(validate_catalogue());self.assertEqual(len(ENGINES),30);self.assertEqual(len({e.engine_id for e in ENGINES}),30)
-  self.assertTrue(all(e.lifecycle_status=="proposed" and e.implementation_status=="specification_only" and e.execution_mode=="read_only" for e in ENGINES))
+  self.assertTrue(all(e.lifecycle_status=="proposed" and e.implementation_status=="baseline_implemented" and e.execution_mode=="read_only" for e in ENGINES))
  def test_all_seven_domains_have_candidate_engines(self):
   for domain in DOMAINS-{"cross_domain"}:self.assertTrue(list_engines(domain=domain),domain)
  def test_unknown_domain_rejected(self):
