@@ -18,6 +18,7 @@ on:
       - 'services/infrastructure-resilience-dashboard/**'
       - 'services/infrastructure-persistence/**'
       - 'services/infrastructure-intelligence/**'
+      - 'services/infrastructure-http-host/**'
       - 'services/infrastructure-intelligence/**'
       - 'services/skills-orchestrator/**'
       - 'services/developer-api/src/**'
@@ -205,3 +206,17 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d axis_test -f services/infrastructure-persistence/tests/integration/live_infrastructure_persistence.sql
+
+  infrastructure-http-host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile infrastructure HTTP host
+        run: python -m compileall -q services/infrastructure-http-host services/infrastructure-intelligence services/infrastructure-connectors services/infrastructure-dependency-graph services/infrastructure-resilience-api
+      - name: Run bounded WSGI host and route tests
+        env:
+          PYTHONPATH: services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src
+        run: python -m unittest discover -s services/infrastructure-http-host/tests -v
