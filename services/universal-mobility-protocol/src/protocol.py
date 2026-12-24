@@ -1,6 +1,7 @@
 """AXIS Universal Mobility Protocol discovery, negotiation and async job contracts."""
 from __future__ import annotations
 import hashlib,json,re,uuid
+from datetime import datetime,timezone
 from dataclasses import dataclass,asdict
 from typing import Any,Callable,Mapping
 class ProtocolError(ValueError):pass
@@ -34,6 +35,11 @@ class MobilityJob:
 def _id(v,n):
  if not isinstance(v,str) or not _ID.fullmatch(v):raise ProtocolError("invalid "+n)
  return v
+def _tenant(v):
+ try:return str(uuid.UUID(v))
+ except (ValueError,TypeError,AttributeError):raise ProtocolError("tenant_id must be a UUID") from None
+def _timestamp():
+ return datetime.now(timezone.utc).isoformat().replace("+00:00","Z")
 def _version(v):
  if not isinstance(v,str) or not _VERSION.fullmatch(v):raise ProtocolError("invalid semantic version")
  return tuple(int(x) for x in v.split("-",1)[0].split("."))
@@ -46,7 +52,7 @@ class CapabilityNegotiator:
  def __init__(self,*,capability_lookup:Callable,authorize:Callable):
   self.lookup=capability_lookup;self.authorize=authorize
  def negotiate(self,*,tenant_id,actor_id,provider_id,consumer_profiles,domains,operations):
-  tenant=_id(tenant_id,"tenant id");actor=_id(actor_id,"actor id");provider=_id(provider_id,"provider id")
+  tenant=_tenant(tenant_id);actor=_id(actor_id,"actor id");provider=_id(provider_id,"provider id")
   if not isinstance(consumer_profiles,Mapping) or not isinstance(domains,(list,tuple)) or not isinstance(operations,(list,tuple)):
    raise ProtocolError("capability negotiation inputs invalid")
   offered=self.lookup(tenant,provider)
@@ -75,22 +81,22 @@ class AsyncMobilityJobService:
   self.job_get=job_get;self.commit_job_bundle=commit_job_bundle;self.commit_transition_bundle=commit_transition_bundle
  def create_invocation(self,*,job_id,tenant_id,actor_id,provider_id,operation,idempotency_key,
                        payload,approval_ref):
-  jid=_id(job_id,"job id");tenant=_id(tenant_id,"tenant id");actor=_id(actor_id,"actor id")
+  jid=_id(job_id,"job id");tenant=_tenant(tenant_id);actor=_id(actor_id,"actor id")
   provider=_id(provider_id,"provider id");op=_id(operation,"operation");key=_id(idempotency_key,"idempotency key")
   encoded=_canonical(payload);digest=hashlib.sha256(encoded.encode()).hexdigest()
   cap=self.capability_lookup(tenant,provider)
   if not isinstance(cap,Capability) or op not in cap.operations:raise ProtocolError("operation not declared by provider capability")
   if len(encoded.encode())>cap.max_payload_bytes:raise ProtocolError("payload exceeds negotiated profile limit")
   if self.authorize(tenant,actor,cap.required_scope) is not True:raise ProtocolError("invocation scope denied")
-  if not isinstance(approval_ref,str) or not approval_ref or self.approval_check(tenant,actor,provider,op,approval_ref,digest) is not True:
+  if not isinstance(approval_ref,str) or not approval_ref or len(approval_ref)>256 or self.approval_check(tenant,actor,provider,op,approval_ref,digest) is not True:
    raise ProtocolError("human approval bound to exact invocation input is required")
   old=self.job_get(tenant,actor,key)
   if old is not None:
    if old.input_sha256!=digest or old.provider_id!=provider or old.operation!=op:raise ProtocolError("idempotency key conflict")
    return old,False
   job=MobilityJob(jid,tenant,actor,provider,op,"accepted",key,digest,approval_ref)
-  event={"event_type":"job.accepted","job_id":jid,"tenant_id":tenant,"actor_id":actor,
-         "provider_id":provider,"operation":op,"input_sha256":digest}
+  event={"event_id":"accepted-"+jid,"event_type":"job.accepted","job_id":jid,"tenant_id":tenant,"actor_id":actor,
+         "provider_id":provider,"operation":op,"input_sha256":digest,"occurred_at":_timestamp()}
   if self.commit_job_bundle(job,event) is not True:raise ProtocolError("atomic job and event commit failed")
   return job,True
  def transition(self,*,tenant_id,actor_id,job_id,target,event_id,result=None,error_code=None,approval_ref=None):
@@ -107,6 +113,6 @@ class AsyncMobilityJobService:
   if error_code is not None and (not isinstance(error_code,str) or not _ID.fullmatch(error_code)):raise ProtocolError("invalid error code")
   updated=MobilityJob(job.job_id,job.tenant_id,job.actor_id,job.provider_id,job.operation,target,
     job.idempotency_key,job.input_sha256,job.approval_ref,dict(result) if result is not None else None,error_code)
-  event={"event_type":"job."+target,"job_id":jid,"event_id":eid,"tenant_id":tenant,"actor_id":actor}
+  event={"event_type":"job."+target,"job_id":jid,"event_id":eid,"tenant_id":tenant,"actor_id":actor,"occurred_at":_timestamp()}
   if self.commit_transition_bundle(job,updated,event) is not True:raise ProtocolError("atomic job transition and event commit failed")
   return updated
