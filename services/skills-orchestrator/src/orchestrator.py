@@ -14,8 +14,8 @@ class SkillOrchestrator:
     def __init__(self, *, registry_get: Callable, policy_engine: Any,
                  execution_engine: Any, cost_estimator: Callable,
                  quota_reserve: Callable, quota_settle: Callable,
-                 audit_append: Callable, clock: Callable):
-        required = (registry_get, cost_estimator, quota_reserve, quota_settle, audit_append, clock)
+                 recovery_register: Callable, audit_append: Callable, clock: Callable):
+        required = (registry_get, cost_estimator, quota_reserve, quota_settle, recovery_register, audit_append, clock)
         if any(not callable(x) for x in required):
             raise TypeError("all trusted orchestration adapters are required")
         if not callable(getattr(policy_engine, "evaluate", None)):
@@ -25,6 +25,7 @@ class SkillOrchestrator:
         self.registry_get, self.policy = registry_get, policy_engine
         self.runtime, self.cost_estimator = execution_engine, cost_estimator
         self.reserve, self.settle = quota_reserve, quota_settle
+        self.recovery_register = recovery_register
         self.audit, self.clock = audit_append, clock
 
     @staticmethod
@@ -126,10 +127,24 @@ class SkillOrchestrator:
             raise SkillOrchestrationError("quota unavailable or idempotency reservation conflict")
         rid = reservation["reservation_id"]
         try:
+            recovery_case_id = self.recovery_register(
+                reservation_id=rid, tenant_id=tenant, actor_id=actor,
+                idempotency_key=idempotency_key, skill_id=skill_id,
+                skill_version=skill_version, input_sha256=digest)
+            if not isinstance(recovery_case_id, str) or not recovery_case_id:
+                raise ValueError("durable recovery registration returned no identifier")
+        except Exception as exc:
+            try:
+                self.settle(reservation_id=rid,tenant_id=tenant,actor_id=actor,
+                    status="cancelled_before_dispatch",actual_cost_minor=0,
+                    currency=currency,outcome="recovery_registration_failed")
+            finally:
+                raise SkillOrchestrationError("durable recovery registration failed; dispatch blocked") from exc
+        try:
             self.audit({"event_type":"skills.orchestration.execution_authorised",
                 "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
                 "skill_version":skill_version,"input_sha256":digest,
-                "reservation_id":rid,"policy_decision":dict(decision),
+                "reservation_id":rid,"recovery_case_id":recovery_case_id,"policy_decision":dict(decision),
                 "package_sha256":record.get("package_sha256"),
                 "manifest_sha256":record.get("manifest_sha256")})
         except Exception as exc:
@@ -150,7 +165,7 @@ class SkillOrchestrator:
                     actual_cost_minor=0,currency=currency,outcome="runtime_failed")
                 self.audit({"event_type":"skills.orchestration.execution_failed",
                     "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
-                    "skill_version":skill_version,"reservation_id":rid,
+                    "skill_version":skill_version,"reservation_id":rid,"recovery_case_id":recovery_case_id,
                     "input_sha256":digest})
             except Exception as settle_exc:
                 raise SkillOrchestrationError("runtime failed and quota settlement/audit also failed") from settle_exc
@@ -165,12 +180,12 @@ class SkillOrchestrator:
                 outcome=outcome.get("sandbox_status","invalid_outcome"))
             self.audit({"event_type":"skills.orchestration.execution_settled",
                 "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
-                "skill_version":skill_version,"reservation_id":rid,
+                "skill_version":skill_version,"reservation_id":rid,"recovery_case_id":recovery_case_id,
                 "input_sha256":digest,"settlement_status":status,
                 "actual_cost_minor":actual,"currency":currency})
         except Exception as exc:
             raise SkillOrchestrationError("execution occurred but durable settlement/evidence failed; reconcile reservation") from exc
-        return {"reservation_id":rid,"policy_decision":"allow",
+        return {"reservation_id":rid,"recovery_case_id":recovery_case_id,"policy_decision":"allow",
                 "execution":outcome,"quota_status":status}
 
     def _audit_denial(self, tenant, actor, skill_id, skill_version, digest, reason):
