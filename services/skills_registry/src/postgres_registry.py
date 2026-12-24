@@ -22,6 +22,48 @@ class PostgresSkillRegistry:
         self.tx = transaction_for_tenant
         self.audit = audit_append
 
+    def get_version(self, *, tenant_id: str, skill_id: str, skill_version: str):
+        """Read one immutable tenant-scoped version for the trusted execution orchestrator."""
+        try:
+            tenant = str(uuid.UUID(tenant_id))
+        except (TypeError, ValueError, AttributeError):
+            raise SkillRegistryError("tenant_id must be a UUID") from None
+        if not isinstance(skill_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{2,127}", skill_id):
+            raise SkillRegistryError("invalid skill_id")
+        if not isinstance(skill_version, str) or len(skill_version) > 100:
+            raise SkillRegistryError("invalid skill_version")
+        with self.tx(tenant) as conn:
+            cur = conn.cursor()
+            try:
+                cur.execute("""SELECT tenant_id::text,skill_id,skill_version,manifest_json,
+                    manifest_sha256,package_sha256,source_commit,lifecycle_status
+                    FROM axis_skill_registry_versions
+                    WHERE tenant_id=%s AND skill_id=%s AND skill_version=%s""",
+                    (tenant, skill_id, skill_version))
+                row = cur.fetchone()
+                if row is None:
+                    return None
+                manifest = row[3]
+                if isinstance(manifest, str):
+                    try:
+                        manifest = json.loads(manifest)
+                    except (TypeError, ValueError):
+                        raise SkillRegistryError("stored manifest JSON is invalid") from None
+                if not isinstance(manifest, Mapping):
+                    raise SkillRegistryError("stored manifest is not a JSON object")
+                return {
+                    "tenant_id": str(uuid.UUID(row[0])),
+                    "skill_id": row[1],
+                    "skill_version": row[2],
+                    "manifest": dict(manifest),
+                    "manifest_sha256": str(row[4]).strip(),
+                    "package_sha256": str(row[5]).strip(),
+                    "source_commit": str(row[6]).strip(),
+                    "lifecycle_status": row[7],
+                }
+            finally:
+                cur.close()
+
     def register_version(self, *, principal: Any, now: int, manifest: Mapping[str, Any],
                          package_sha256: str, source_commit: str):
         try:
