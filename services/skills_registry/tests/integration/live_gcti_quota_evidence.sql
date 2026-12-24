@@ -140,7 +140,7 @@ SELECT reservation_id AS recovery_reservation_id
  WHERE reservation_status='reserved' \gset
 SELECT axis_skill_recovery_register(:'recovery_reservation_id'::uuid,
        'recovery-success-0001') AS recovery_case_id \gset
-DO $
+DO $$
 BEGIN
  BEGIN
   PERFORM * FROM axis_skill_recovery_claim(
@@ -149,7 +149,7 @@ BEGIN
   RAISE EXCEPTION 'application role unexpectedly claimed recovery';
  EXCEPTION WHEN insufficient_privilege THEN NULL;
  END;
-END $;
+END $$;
 RESET ROLE;
 SET ROLE axis_skills_recovery_worker;
 SELECT recovery_id AS recovery_lease_id
@@ -183,7 +183,7 @@ BEGIN
     OR v_reserved<>0 OR v_spent<>330 THEN
    RAISE EXCEPTION 'verified recovery settlement/accounting mismatch';
  END IF;
-END $;
+END $$;
 RESET ROLE;
 SET ROLE axis_skills_app;
 
@@ -277,7 +277,7 @@ END $$;
 
 RESET ROLE;
 SET ROLE axis_skills_recovery_worker;
-DO $
+DO $$
 BEGIN
  IF (SELECT count(*) FROM axis_skill_execution_recovery)<>0 THEN
    RAISE EXCEPTION 'recovery RLS isolation failed for worker';
@@ -285,9 +285,9 @@ BEGIN
  IF (SELECT count(*) FROM axis_skill_execution_recovery_events)<>0 THEN
    RAISE EXCEPTION 'recovery event RLS isolation failed for worker';
  END IF;
-END $;
+END $$;
 RESET ROLE;
-DO $
+DO $$
 DECLARE t text;
 BEGIN
  FOREACH t IN ARRAY ARRAY[
