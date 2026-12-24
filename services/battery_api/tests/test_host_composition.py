@@ -15,7 +15,6 @@ class HostCompositionTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             build_battery_wsgi_app(
                 repository=object(),
-                transaction_audit_append=lambda *args:None,
                 execution_audit_append=lambda event:None,
                 evidence_authorise=lambda *args:True,
                 authenticator=None,
