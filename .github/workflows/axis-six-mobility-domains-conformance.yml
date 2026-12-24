@@ -14,6 +14,8 @@ on:
       - 'services/infrastructure-digital-twin/**'
       - 'services/infrastructure-connectors/**'
       - 'services/infrastructure-dependency-graph/**'
+      - 'services/infrastructure-resilience-api/**'
+      - 'services/infrastructure-resilience-dashboard/**'
       - 'services/skills-orchestrator/**'
       - 'services/developer-api/src/**'
       - 'services/developer-api/tests/**'
@@ -132,3 +134,17 @@ jobs:
         run: python -m compileall -q services/infrastructure-dependency-graph
       - name: Run dependency graph and declared impact tests
         run: python -m unittest discover -s services/infrastructure-dependency-graph/tests -v
+
+  infrastructure-resilience-api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile resilience API and graph service
+        run: python -m compileall -q services/infrastructure-resilience-api services/infrastructure-dependency-graph
+      - name: Run tenant-scoped read API tests
+        env:
+          PYTHONPATH: services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src
+        run: python -m unittest discover -s services/infrastructure-resilience-api/tests -v
