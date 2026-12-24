@@ -20,3 +20,8 @@ The repository's `AXIS Battery Skills Production Matrix` workflow runs the unit-
 `.github/workflows/axis-battery-skills-production-matrix.yml`
 
 A successful run is limited to those automated checks on the exact commit. It is not evidence of validated SOC/SOH/SOP accuracy, chemistry-specific performance, battery safety, OEM/BMS interoperability, independent security review or production approval. This package remains draft and informational-only until the applicable domain, security and operational release gates are independently evidenced.
+
+
+## Security automation
+
+The repository security workflow `.github/workflows/axis-battery-security.yml` runs CodeQL static analysis for Python and audits the pinned battery CI dependency requirements with `pip-audit`. These automated checks are limited in scope and do not replace a complete runtime dependency/SBOM review, threat model, tenant-isolation assessment, independent penetration test, or battery-domain safety validation.
