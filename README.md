@@ -84,7 +84,7 @@ The engineering north star, capability groups, assurance model, security baselin
 
 ## 4B. Universal Infrastructure, Human & Asset Safety-Security
 
-The cross-domain Safety & Security Intelligence vertical is governed by the [AXIS Universal Infrastructure, Human & Asset Safety-Security Architecture v1.0](docs/engineering/AXIS-UNIVERSAL-INFRASTRUCTURE-HUMAN-ASSET-SAFETY-SECURITY-v1.0.md). The initial catalogue contains 12 draft, read-only, evidence-based Skills. They require qualified human review and do not operate physical security, alarms, suppression systems, machinery or emergency dispatch.
+The cross-domain Safety & Security Intelligence vertical is governed by the [AXIS Universal Infrastructure, Human & Asset Safety-Security Architecture v1.0](docs/engineering/AXIS-UNIVERSAL-INFRASTRUCTURE-HUMAN-ASSET-SAFETY-SECURITY-v1.0.md). The initial catalogue contains 12 draft, read-only, evidence-based Skills. They require qualified human review and do not operate physical security, alarms, suppression systems, machinery or emergency dispatch. Its defensive threat scenarios and verification requirements are defined in the [AXIS Safety & Security Threat Model v1.0](docs/security/AXIS-SAFETY-SECURITY-THREAT-MODEL-v1.0.md).
 
 ## 5. Architecture Overview
 
