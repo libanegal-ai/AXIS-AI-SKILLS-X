@@ -1,0 +1,41 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/axis-prototype:$COMMIT_SHA
+      - apps/axis-universal-mobility-prototype
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/axis-prototype:$COMMIT_SHA
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/axis-prototype:$COMMIT_SHA
+      - --region=${_REGION}
+      - --platform=managed
+      - --port=8080
+      - --memory=256Mi
+      - --cpu=1
+      - --concurrency=40
+      - --max-instances=3
+      - --timeout=30s
+      - --no-allow-unauthenticated
+      - --quiet
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/axis-prototype:$COMMIT_SHA
+
+substitutions:
+  _REGION: europe-west2
+  _AR_REPOSITORY: axis
+  _SERVICE: axis-universal-mobility-prototype
+
+options:
+  logging: CLOUD_LOGGING_ONLY
