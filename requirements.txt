@@ -1,0 +1,2 @@
+# Minimal Render runtime for the read-only AXIS reference dashboard host.
+gunicorn==23.0.0
