@@ -1,0 +1,100 @@
+"""Authenticated WSGI adapter for AXIS infrastructure intelligence.
+
+Authentication and authorization are delegated to an injected trusted principal
+resolver. This module has no token parsing, network clients, DB credentials or
+operational-control capability. Deploy behind a hardened production WSGI server.
+"""
+from __future__ import annotations
+import json
+from urllib.parse import parse_qs
+from pipeline import InfrastructureIntelligencePipeline, InfrastructurePipelineError
+from api import InfrastructureResilienceReadAPI
+
+MAX_BODY_BYTES=1_048_576
+
+
+class InfrastructureHTTPError(ValueError):
+    pass
+
+
+class InfrastructureWSGIApp:
+    def __init__(self, *, principal_resolver, pipeline: InfrastructureIntelligencePipeline,
+                 resilience_api: InfrastructureResilienceReadAPI):
+        if not callable(principal_resolver):
+            raise InfrastructureHTTPError("trusted principal resolver required")
+        self._principal_resolver=principal_resolver
+        self._pipeline=pipeline
+        self._api=resilience_api
+
+    def __call__(self,environ,start_response):
+        method=environ.get("REQUEST_METHOD","")
+        path=environ.get("PATH_INFO","")
+        query={k:v[-1] for k,v in parse_qs(environ.get("QUERY_STRING",""),keep_blank_values=True).items()}
+        request={"method":method,"path":path,"query":query,"environ":environ}
+        try:
+            if path in ("/v1/infrastructure/resilience/summary","/v1/infrastructure/resilience/impact"):
+                result=self._api.handle(request)
+                return self._send(start_response,result["status"],result["body"],result.get("headers"))
+            if method not in ("POST","GET"):
+                return self._send(start_response,405,{"error":"method_not_allowed"})
+            if path=="/healthz" and method=="GET":
+                return self._send(start_response,200,{"status":"ok","mode":"application-ready"})
+            if method!="POST":
+                return self._send(start_response,404,{"error":"not_found"})
+            if environ.get("CONTENT_TYPE","").split(";",1)[0].strip().lower()!="application/json":
+                return self._send(start_response,415,{"error":"application_json_required"})
+            try:
+                size=int(environ.get("CONTENT_LENGTH") or "0")
+            except ValueError:
+                return self._send(start_response,400,{"error":"invalid_content_length"})
+            if size<0 or size>MAX_BODY_BYTES:
+                return self._send(start_response,413,{"error":"request_body_too_large"})
+            raw=environ["wsgi.input"].read(size)
+            try:
+                body=json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError,ValueError):
+                return self._send(start_response,400,{"error":"invalid_json"})
+            if not isinstance(body,dict):
+                return self._send(start_response,400,{"error":"json_object_required"})
+            request["body"]=body
+            request["event"]=body.get("event")
+            principal=self._principal_resolver(request)
+            if not isinstance(principal,dict):
+                return self._send(start_response,401,{"error":"authentication_required"})
+            if path=="/v1/infrastructure/events" and method=="POST":
+                receipt=self._pipeline.ingest_event(request)
+                payload={"status":receipt.status,"tenant_ref":receipt.tenant_ref,
+                         "source_ref":receipt.source_ref,"event_id":receipt.event_id,
+                         "payload_sha256":receipt.payload_sha256,"received_at":receipt.received_at,
+                         "human_review_required":receipt.human_review_required,
+                         "operational_action_issued":receipt.operational_action_issued}
+                return self._send(start_response,202,payload)
+            if path=="/v1/infrastructure/graph-snapshots" and method=="POST":
+                records=body.get("records")
+                if not isinstance(records,list):
+                    return self._send(start_response,400,{"error":"records_array_required"})
+                result=self._pipeline.publish_dependency_snapshot(request,records)
+                return self._send(start_response,201,result)
+            return self._send(start_response,404,{"error":"not_found"})
+        except InfrastructurePipelineError as exc:
+            message=str(exc)
+            status=401 if "authentication_required" in message else 403
+            return self._send(start_response,status,{"error":message})
+        except Exception:
+            # Do not leak stack traces, credentials, source payloads or internals.
+            return self._send(start_response,400,{"error":"request_rejected_or_processing_failed"})
+
+    @staticmethod
+    def _send(start_response,status,body,extra_headers=None):
+        payload=json.dumps(body,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode("utf-8")
+        labels={200:"OK",201:"Created",202:"Accepted",400:"Bad Request",401:"Unauthorized",
+                403:"Forbidden",404:"Not Found",405:"Method Not Allowed",413:"Payload Too Large",
+                415:"Unsupported Media Type"}
+        headers=[("Content-Type","application/json; charset=utf-8"),("Content-Length",str(len(payload))),
+                 ("Cache-Control","no-store"),("X-Content-Type-Options","nosniff"),
+                 ("Referrer-Policy","no-referrer")]
+        for key,value in (extra_headers or {}).items():
+            if key.lower() not in {"content-type","content-length"}:
+                headers.append((key,value))
+        start_response(f"{status} {labels.get(status,'Error')}",headers)
+        return [payload]
