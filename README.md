@@ -78,6 +78,17 @@ Domain-specific adapters and integration interfaces for the seven mobility secto
 ### Global Interoperability
 A proposed framework for federation, portability and cross-platform communication.
 
+## 4.0 Interactive Product Prototype
+
+**Open the AXIS interactive prototype:** [Universal Mobility Intelligence Workspace](apps/axis-universal-mobility-prototype/index.html)
+
+The prototype provides a unified, browser-only walkthrough of the seven mobility domains, asset registry, representative Skills catalogue, evidence metadata, governed execution simulation, GCTI/trust controls, marketplace preview, finance concepts and developer API model. It uses synthetic sample data, makes no network requests and does not connect to live systems or execute AI Skills.
+
+- [Prototype guide and demonstration journeys](docs/product/AXIS-INTERACTIVE-PROTOTYPE-GUIDE-v0.1.0.md)
+- [Prototype conformance workflow](.github/workflows/axis-prototype-conformance.yml)
+
+**Status:** Interactive front-end prototype. Not a deployed backend, production service, safety system, payment system or compliance certification.
+
 ## 4A. World-Class Infrastructure Blueprint
 
 The engineering north star, capability groups, assurance model, security baseline, delivery roadmap and release gates are maintained in the [AXIS World-Class Universal Skills Infrastructure Blueprint v1.0](docs/engineering/AXIS-WORLD-CLASS-UNIVERSAL-SKILLS-INFRASTRUCTURE-BLUEPRINT-v1.0.md). It is a strategic target; implementation status is tracked separately in the completion register and CI evidence.
