@@ -102,3 +102,21 @@ A repository workflow has been added at `.github/workflows/axis-battery-sbom.yml
 **Evidence status:** workflow committed in `6c2e3fc68a9f583a134f12dc9da83ca37a11975b`. An SBOM artifact has not yet been generated and inspected at the time of this update. The workflow's successful execution, completeness of detected packages, licence interpretation and provenance still require review. This automation is not a legal licence opinion or proof of chain of title.
 
 Security workflow evidence: the earlier run [51629097778](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629097778) completed successfully for both the declared CI dependency audit and CodeQL Python analysis. A later run [51629203338](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629203338) was still in progress at the last check; do not treat that later commit as security-cleared until its run completes and is reviewed.
+
+
+## 11. SBOM generation result and tenant-isolation code review
+
+The SBOM workflow completed successfully on run [51629469660](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629469660). GitHub reports one artifact:
+
+- Artifact: `axis-battery-sbom-spdx`
+- Format: SPDX JSON
+- Artifact ID: `17786380375`
+- Size: 18,557 bytes
+- SHA-256 digest reported by GitHub: `7bdf34e97f49cc2de9e6e6741a2139899836581701ebccb11b141cd8e2589d60`
+- Expiry: 2027-03-24
+
+The workflow result and artifact existence are verified. The SPDX document still requires content review, reconciliation against all deployable/runtime dependency sources, licence/notice review and retention in the release evidence pack. A generated inventory is not proof of complete dependency discovery or licence rights.
+
+The latest security workflow for commit `f1e701756c8aebe2d6024c27c210cda7ceb7c647`, run [51629203338](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629203338), completed successfully: CodeQL Python analysis and the declared CI dependency audit both passed.
+
+A source review of the Battery API and PostgreSQL repository found tenant identifiers passed from the authenticated principal into repository calls; repository reads and writes shown in the reviewed implementation include tenant predicates, and the transaction adapter is required to establish trusted tenant context. Existing unit tests exercise tenant mismatch rejection, invalid tenant rejection, tenant-scoped SQL and audit append behaviour. These are useful code-level controls and unit-test evidence only. They do not demonstrate real PostgreSQL row-level security, concurrent cross-tenant isolation, connection-pool context reset, deployment IAM configuration or an independent penetration test. Those remain open acceptance tests.
