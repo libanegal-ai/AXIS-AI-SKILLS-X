@@ -1,0 +1,93 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.railway.railway-maintenance-possession-planning",
+    "name": "AXIS Railway Maintenance Possession Planning",
+    "version": "0.1.0",
+    "summary": "Provides tenant-scoped, evidence-linked railway maintenance possession planning from authorised records.",
+    "description": "Domain-specific read-only intelligence for railway. It does not issue movement authorities, signalling commands, safety approvals or statutory certification.",
+    "domain": "railway",
+    "category": "maintenance-intelligence",
+    "tags": [
+      "axis",
+      "railway",
+      "maintenance",
+      "read-only",
+      "human-review"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": [
+      "railway.maintenance_possession_context.assessed",
+      "railway.maintenance_possession_context.review_required"
+    ]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-reference",
+    "entrypoint": "src/skill.py:assess",
+    "timeoutSeconds": 10,
+    "memoryMb": 64,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [
+      "railway:read"
+    ],
+    "dataClasses": [
+      "internal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Informational evidence assessment only; no train control, signalling, route authority or movement clearance.",
+      "No statutory infrastructure or rolling-stock certification.",
+      "Operational use requires competent railway engineering and authority review."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Pending-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": true,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "First-party clean-room baseline; no third-party material included.",
+      "No licence or permission to distribute or commercially use this package is granted."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-24T00:00:00Z",
+    "updatedAt": "2026-12-24T00:00:00Z"
+  },
+  "verification": {
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "packageStandard": "AXIS-USPT-001",
+    "executionStandard": "AXIS-USS-001",
+    "releaseGate": "not-approved-for-production"
+  }
+}
