@@ -42,12 +42,12 @@ INSERT INTO axis_universal_assets(tenant_id,asset_ref,mobility_domain,asset_type
 VALUES('11111111-1111-4111-8111-111111111111','AX-AIR-001','aviation','aircraft',
  '{"manufacturer":"Example Aircraft","model":"Synthetic"}',repeat('a',64),
  'aaaaaaaa-0000-4000-8000-000000000001');
-DO $ BEGIN
+DO $$ BEGIN
  IF (SELECT count(*) FROM axis_universal_assets)<>1 THEN RAISE EXCEPTION 'tenant A cannot read own asset'; END IF;
-END $;
+END $$;
 COMMIT;
 -- Superuser-level integrity probe confirms the append-only trigger itself rejects mutation.
-DO $ BEGIN
+DO $$ BEGIN
  BEGIN
   UPDATE axis_universal_assets SET asset_type='forged'
    WHERE tenant_id='11111111-1111-4111-8111-111111111111' AND asset_ref='AX-AIR-001';
@@ -55,7 +55,7 @@ DO $ BEGIN
  EXCEPTION WHEN raise_exception THEN
   IF SQLERRM='immutable asset update unexpectedly succeeded' THEN RAISE; END IF;
  END;
-END $;
+END $$;
 -- Tenant B sees no Tenant A records and cannot forge a Tenant A insert.
 BEGIN;
 SET LOCAL ROLE axis_asset_app;
