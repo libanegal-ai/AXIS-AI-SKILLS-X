@@ -1,0 +1,13 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"AXIS UMP Job Result",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["job_id","status","result","evidence_refs"],
+  "properties":{
+    "job_id":{"type":"string","minLength":1,"maxLength":128},
+    "status":{"const":"succeeded"},
+    "result":{"type":"object"},
+    "evidence_refs":{"type":"array","items":{"type":"string","minLength":1,"maxLength":256},"maxItems":100}
+  }
+}
