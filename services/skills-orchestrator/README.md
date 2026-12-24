@@ -25,7 +25,6 @@ This service composes tenant-scoped Registry lookup, GCTI SkillPolicyEngine, ato
 - cost_estimator(...): server-side integer minor-unit estimate and currency.
 - quota_reserve(...): atomically create the tenant budget/quota reservation and durable recovery case in one transaction, enforce a unique tenant + actor + idempotency key, and return reservation_id plus recovery_case_id. Never implement as read then write.
 - quota_settle(...): idempotent settlement/cancellation tied to reservation ID and tenant.
-- quota_reserve(...): must atomically create the quota reservation and recovery case and return both reservation_id and recovery_case_id.
 - audit_append(event): durable append-only evidence store.
 - clock(): trusted UTC Unix timestamp.
 - policy_engine: existing SkillPolicyEngine.
