@@ -1,0 +1,28 @@
+name: AXIS Universal Mobility Protocol Envelope Conformance
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/universal-mobility-protocol/**"
+      - "docs/architecture/AXIS-PROTOCOL-001-v1.0.md"
+      - ".github/workflows/axis-universal-mobility-protocol.yml"
+  pull_request:
+    paths:
+      - "services/universal-mobility-protocol/**"
+      - "docs/architecture/AXIS-PROTOCOL-001-v1.0.md"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  envelope-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate canonical envelope
+        run: |
+          python -m compileall -q services/universal-mobility-protocol
+          python -m unittest discover -s services/universal-mobility-protocol/tests -p 'test_*.py' -v

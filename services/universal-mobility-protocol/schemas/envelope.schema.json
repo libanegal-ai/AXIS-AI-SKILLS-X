@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axis.example/schemas/universal-mobility-envelope-1.0.0.json",
+  "title": "AXIS Universal Mobility Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["message_id","message_type","schema_id","schema_version","profile_id","profile_version","producer_id","consumer_scope","tenant_id","domain","asset_class","source_ref","event_time","created_at","correlation_id","content_type","classification","purpose_ref","payload","payload_sha256"],
+  "properties": {
+    "message_id": {"type":"string","format":"uuid"},
+    "message_type": {"type":"string","pattern":"^[a-z][a-z0-9._:-]{1,127}$"},
+    "schema_id": {"type":"string","pattern":"^[a-z][a-z0-9._:-]{1,127}$"},
+    "schema_version": {"type":"string","pattern":"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"},
+    "profile_id": {"type":"string","pattern":"^[a-z][a-z0-9._:-]{1,127}$"},
+    "profile_version": {"type":"string","pattern":"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"},
+    "producer_id": {"type":"string","pattern":"^[a-z][a-z0-9._:-]{1,127}$"},
+    "consumer_scope": {"type":"string","minLength":1,"maxLength":256},
+    "tenant_id": {"type":"string","format":"uuid"},
+    "domain": {"enum":["road_automotive","aviation","maritime","railway","heavy_equipment","public_transport","micromobility"]},
+    "asset_class": {"type":"string","pattern":"^[a-z][a-z0-9._:-]{1,127}$"},
+    "asset_ref": {"type":["string","null"],"maxLength":256},
+    "source_ref": {"type":"string","pattern":"^[a-z][a-z0-9._:-]{1,127}$"},
+    "event_time": {"type":"string","format":"date-time"},
+    "created_at": {"type":"string","format":"date-time"},
+    "correlation_id": {"type":"string","format":"uuid"},
+    "causation_id": {"type":["string","null"],"format":"uuid"},
+    "sequence_ref": {"type":["string","null"],"maxLength":128},
+    "content_type": {"enum":["application/json"]},
+    "classification": {"enum":["public","internal","confidential","restricted"]},
+    "purpose_ref": {"type":"string","pattern":"^[a-z][a-z0-9._:-]{1,127}$"},
+    "payload": {"type":"object"},
+    "payload_sha256": {"type":"string","pattern":"^[0-9a-f]{64}$"}
+  }
+}
