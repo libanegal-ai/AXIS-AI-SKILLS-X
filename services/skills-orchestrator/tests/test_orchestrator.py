@@ -49,8 +49,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(result["recovery_case_id"],"recovery-atomic-1")
         self.assertEqual(len(self.runtime.calls),1)
 
-    def test_missing_atomic_case_and_fallback_blocks_dispatch(self):
-        self.subject.recovery_register=None
+    def test_missing_atomic_case_blocks_dispatch(self):
+        self.subject.reserve=lambda **kw:{"status":"reserved","reservation_id":"res-no-recovery"}
         with self.assertRaisesRegex(SkillOrchestrationError,"durable recovery case"):
             self.call()
         self.assertEqual(self.runtime.calls,[])
