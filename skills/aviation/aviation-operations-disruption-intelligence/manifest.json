@@ -1,0 +1,94 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.aviation.aviation-operations-disruption-intelligence",
+    "name": "AXIS Aviation Operations Disruption Intelligence",
+    "version": "0.1.0",
+    "summary": "Provides tenant-scoped, evidence-linked aviation operations disruption intelligence from authorised records.",
+    "description": "Domain-specific read-only intelligence for aviation. It does not issue operational commands, safety approvals, statutory determinations or certification.",
+    "domain": "aviation",
+    "category": "operations-intelligence",
+    "tags": [
+      "axis",
+      "aviation",
+      "operations",
+      "read-only",
+      "human-review"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab Ltd"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    },
+    "events": [
+      "aviation.operations_disruption_context.assessed",
+      "aviation.operations_disruption_context.review_required"
+    ]
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-reference",
+    "entrypoint": "src/skill.py:assess",
+    "timeoutSeconds": 10,
+    "memoryMb": 64,
+    "networkAccess": false,
+    "idempotency": true,
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "backoffSeconds": 0
+    },
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [
+      "aviation:read"
+    ],
+    "dataClasses": [
+      "internal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Informational evidence assessment only; no operational control.",
+      "Input provenance and source authority are not independently authenticated by this package.",
+      "Domain regulatory interpretation and operational deployment require competent review.",
+      "No live OEM, operator, authority, fleet, port, airport, railway or infrastructure integration is included."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Pending-Approval",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": true,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "First-party clean-room baseline; internal rights status only. No third-party datasets, code, standards text or external content included.",
+      "No licence or permission to copy, modify, distribute, sublicense or commercially use this package is granted by this manifest."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-24T00:00:00Z",
+    "updatedAt": "2026-12-24T00:00:00Z"
+  },
+  "verification": {
+    "securityReviewStatus": "not_reviewed"
+  },
+  "metadata": {
+    "packageStandard": "AXIS-USPT-001",
+    "executionStandard": "AXIS-USS-001",
+    "releaseGate": "not-approved-for-production"
+  }
+}
