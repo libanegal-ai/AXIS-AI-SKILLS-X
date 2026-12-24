@@ -18,3 +18,16 @@ Reference components for OIDC verified-principal adaptation, active tenant membe
 
 ## Production gates
 No real OIDC provider, JWKS verifier, KMS, PostgreSQL signing key, durable membership adapter, TLS, cookie session store or production deployment is bundled. CI tests use deterministic fake verifiers and keys only. Production requires provider/JWKS integration, KMS key rotation/revocation, restricted DB role grants, live signed-context/RLS tests for each product table, rate limits, secure transport, operational audit export and independent security review.
+
+## KMS key-provider contract
+
+`src/kms_key_provider.py` defines a fail-closed adapter for deployment-provided
+KMS/secret-manager lookups. It resolves the active key ID on every signing
+operation (no local secret cache), requires ACTIVE status and at least 256 bits
+of key material, and rejects revoked/decrypt-only keys for new signatures.
+The adapter is injected into `SignedTenantContext` as its active key provider.
+
+This is an integration contract, not a bundled AWS/Azure/GCP KMS client. The
+deployment must implement authenticated workload-identity access, key creation,
+rotation, revocation, audit logging, secret delivery and database verification
+key synchronisation. CI uses deterministic fake key lookups only.
