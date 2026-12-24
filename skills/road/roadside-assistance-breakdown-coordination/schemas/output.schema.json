@@ -1,0 +1,10 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","title":"AXIS Roadside Assistance Intake Output","type":"object","additionalProperties":false,
+ "required":["request_ref","jurisdiction_ref","request_type","reported_status","reported_at","caller_reported_urgency","urgency_independently_assessed","dispatch_performed","source_ref","source_record_sha256","review_status","limitations"],
+ "properties":{
+ "request_ref":{"type":"string"},"jurisdiction_ref":{"type":"string"},"request_type":{"type":"string"},"reported_status":{"type":"string"},
+ "reported_at":{"type":"string","format":"date-time"},"caller_reported_urgency":{"type":"string"},
+ "urgency_independently_assessed":{"const":false},"dispatch_performed":{"const":false},
+ "source_ref":{"type":"string"},"source_record_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+ "review_status":{"const":"human_operator_review_required"},"limitations":{"type":"array","items":{"type":"string"}}
+ }}
