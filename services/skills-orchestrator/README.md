@@ -14,7 +14,7 @@ This service composes tenant-scoped Registry lookup, GCTI SkillPolicyEngine, ato
 4. Obtain a server-side cost estimate; callers cannot set their own trusted price.
 5. Require GCTI policy allow bound to tenant, actor, Skill/version and canonical input digest.
 6. Atomically reserve quota and a unique idempotency reservation before dispatch.
-7. Require a durable recovery case against the reservation and original idempotency key. The PostgreSQL quota adapter creates it atomically with reservation; alternate adapters use recovery_register. If no case can be created, cancel the reservation and do not dispatch.
+7. Require a durable recovery case against the reservation and original idempotency key. Every quota adapter must create it atomically with the reservation and return recovery_case_id. If that reference is missing, cancel the reservation and do not dispatch.
 8. Persist pre-dispatch authorisation evidence. If this fails, cancel the reservation; the recovery worker later closes the case without runtime dispatch.
 9. Call the existing Skills Execution Engine, which independently validates lifecycle, manifest, package digests, approval and external sandbox dispatch.
 10. Settle quota and append outcome evidence. Settlement/evidence failures require reconciliation and must not be reported as a clean success.
@@ -23,7 +23,7 @@ This service composes tenant-scoped Registry lookup, GCTI SkillPolicyEngine, ato
 
 - registry_get(tenant_id, skill_id, skill_version): authoritative tenant-bound immutable registry record.
 - cost_estimator(...): server-side integer minor-unit estimate and currency.
-- quota_reserve(...): atomic tenant budget/quota reservation and unique constraint on tenant + actor + idempotency key. Never implement as read then write.
+- quota_reserve(...): atomically create the tenant budget/quota reservation and durable recovery case in one transaction, enforce a unique tenant + actor + idempotency key, and return reservation_id plus recovery_case_id. Never implement as read then write.
 - quota_settle(...): idempotent settlement/cancellation tied to reservation ID and tenant.
 - quota_reserve(...): must atomically create the quota reservation and recovery case and return both reservation_id and recovery_case_id.
 - audit_append(event): durable append-only evidence store.
