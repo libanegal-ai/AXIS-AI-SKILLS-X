@@ -69,11 +69,11 @@ isolation is tested separately.
 
 ## Execution recovery and reconciliation
 
-The PostgreSQL quota adapter now creates the recovery case in the same database
-transaction as the quota reservation, so both commit or neither does. The
-orchestrator accepts that atomic recovery-case reference; other host adapters must
-supply a durable recovery-registration callback before dispatch. If no durable
-recovery case can be created, it cancels the reservation and blocks dispatch. The recovery worker uses the original tenant,
+The PostgreSQL quota adapter creates the recovery case in the same database
+transaction as the quota reservation, so both commit or neither does. Every quota
+adapter wired to the orchestrator must provide the same atomic contract and return
+a durable recovery_case_id. If that reference is missing, the orchestrator cancels
+the reservation and blocks dispatch; there is no non-atomic fallback path. The recovery worker uses the original tenant,
 actor and idempotency key to inspect an existing runtime operation; it never
 re-executes a Skill.
 
