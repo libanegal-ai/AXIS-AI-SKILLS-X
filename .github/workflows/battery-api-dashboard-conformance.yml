@@ -5,6 +5,9 @@ on:
       - 'services/battery_api/**'
       - 'services/battery_energy_integration/**'
       - 'services/battery_energy_repository/**'
+      - 'services/identity/src/transaction_context.py'
+      - 'services/identity/src/signed_context.py'
+      - 'services/identity/tests/test_transaction_context.py'
       - 'services/identity/src/oidc_context.py'
       - 'services/secure-runtime/src/security.py'
       - 'requirements-battery-runtime.txt'
@@ -39,5 +42,9 @@ jobs:
       - name: Run API tests
         working-directory: services/battery_api
         run: python -m unittest discover -s tests -v
+      - name: Run PostgreSQL repository adapter tests
+        run: python -m unittest discover -s services/battery_energy_repository/tests -v
+      - name: Run signed tenant transaction context tests
+        run: python -m unittest discover -s services/identity/tests -p 'test_transaction_context.py' -v
       - name: Validate dashboard artifact
         run: test -s apps/battery-energy-dashboard/index.html
