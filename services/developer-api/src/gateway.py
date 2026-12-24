@@ -31,20 +31,24 @@ class DeveloperAPIGateway:
                  idempotency_get:Callable[[str,str,str],Mapping[str,Any]|None],
                  idempotency_put:Callable[[str,str,str,str,Mapping[str,Any]],bool],
                  audit:Callable[[Mapping[str,Any]],bool],
-                 clock:Callable[[],int]|None=None):
+                 clock:Callable[[],int]|None=None,
+                 orchestrator:Any|None=None):
         required=(authenticate,registry_lookup,authorizer,handler_lookup,schema_lookup,idempotency_get,idempotency_put,audit)
         if not all(callable(x) for x in required): raise ValueError("all host adapters are required")
         self.authenticate=authenticate; self.registry_lookup=registry_lookup
         self.authorizer=authorizer; self.runtime=runtime; self.handler_lookup=handler_lookup
         self.schema_lookup=schema_lookup; self.idempotency_get=idempotency_get
+        if orchestrator is not None and not callable(getattr(orchestrator, 'execute', None)):
+            raise ValueError('orchestrator.execute adapter required')
         self.idempotency_put=idempotency_put; self.audit=audit; self.clock=clock or (lambda:int(time.time()))
+        self.orchestrator=orchestrator
 
     def _response(self,status:int,body:Mapping[str,Any],request_id:str)->APIResponse:
         return APIResponse(status,dict(body),{"Content-Type":"application/json","Cache-Control":"no-store","X-Request-ID":request_id})
 
     def execute(self,*,bearer_token:str,tenant_id:str,request_id:str,correlation_id:str,
                 skill_id:str,version:str,idempotency_key:str,payload:Mapping[str,Any],
-                environment:str="production")->APIResponse:
+                environment:str="production",approval_reference:str|None=None)->APIResponse:
         if not all(isinstance(x,str) and _ID.fullmatch(x) for x in (tenant_id,request_id,correlation_id,skill_id,version)):
             return self._response(400,{"error":{"code":"invalid_request","message":"Invalid request identifiers"}},request_id if isinstance(request_id,str) else "unknown")
         if not isinstance(idempotency_key,str) or not _KEY.fullmatch(idempotency_key):
@@ -68,6 +72,21 @@ class DeveloperAPIGateway:
                 if prior.get("payload_hash")!=digest or prior.get("skill_id")!=skill_id or prior.get("version")!=version:
                     return self._response(409,{"error":{"code":"idempotency_conflict","message":"Key already used for a different request"}},request_id)
                 return self._response(int(prior["status"]),prior["body"],request_id)
+            if self.orchestrator is not None:
+                result=self.orchestrator.execute(principal=principal,skill_id=skill_id,
+                    skill_version=version,input_payload=payload,
+                    idempotency_key=idempotency_key,approval_reference=approval_reference)
+                body={"execution_id":request_id,"skill_id":skill_id,"skill_version":version,
+                      "status":"completed","result":result}
+                if self.audit({"event":"skills.execution.result_ready","tenant_id":tenant_id,
+                    "actor_id":principal.account_id,"request_id":request_id,"skill_id":skill_id,
+                    "version":version,"reservation_id":result.get("reservation_id"),
+                    "outcome":"result_ready"}) is not True:
+                    raise RuntimeError("durable API result audit not confirmed")
+                record={"payload_hash":digest,"skill_id":skill_id,"version":version,"status":200,"body":body}
+                if self.idempotency_put(tenant_id,principal.account_id,idempotency_key,digest,record) is not True:
+                    raise RuntimeError("API idempotency result was not durably committed")
+                return self._response(200,body,request_id)
             entry=self.registry_lookup(skill_id,version)
             if not isinstance(entry,Mapping): return self._response(404,{"error":{"code":"skill_not_found","message":"Skill version not found"}},request_id)
             descriptor=entry.get("descriptor")
