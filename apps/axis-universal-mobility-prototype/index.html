@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>AXIS — Universal Mobility Intelligence</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8eef7;background:#0b1220;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% -15%,#1c3450 0,transparent 38%),#0b1220}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.sidebar{background:#0e1727;border-right:1px solid #253247;padding:22px 15px;display:flex;flex-direction:column;gap:22px}.brand{padding:4px 10px 18px;border-bottom:1px solid #253247}.brandmark{font-size:22px;font-weight:850;letter-spacing:.16em}.brand small{display:block;color:#8da3bb;margin-top:5px;font-size:10px;letter-spacing:.16em;text-transform:uppercase}.navgroup{display:grid;gap:5px}.navlabel{color:#74879d;font-size:10px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;padding:0 11px 7px}.nav button{border:0;background:transparent;color:#9eafc3;width:100%;text-align:left;padding:11px;border-radius:9px;font-size:13px;display:flex;gap:10px;align-items:center}.nav button:hover,.nav button.active{background:#1b2b40;color:#fff}.nav button.active{box-shadow:inset 3px 0 #66d4c0}.nav .ico{width:18px;text-align:center;color:#75cbbb}.sidefoot{margin-top:auto;padding:13px;border:1px solid #2b3b50;border-radius:12px;color:#a7b7c9;font-size:11px;line-height:1.55}.sidefoot b{color:#e7f0f8}.main{min-width:0}.topbar{height:68px;border-bottom:1px solid #253247;display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:15px;background:#0d1725dd;position:sticky;top:0;z-index:4;backdrop-filter:blur(14px)}.crumb{font-size:12px;color:#8da1b7}.topright{display:flex;align-items:center;gap:12px}.demo{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#f2c77b;background:#46351c;border:1px solid #72562a;padding:6px 9px;border-radius:20px;font-weight:800}.tenant{font-size:11px;color:#a9b8c8;border:1px solid #304158;padding:7px 10px;border-radius:8px}.content{padding:30px;max-width:1500px;margin:auto}.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#76cbbb;font-weight:800}.pagehead h1{font-size:27px;letter-spacing:-.035em;margin:8px 0}.pagehead p{color:#9aacc0;font-size:13px;line-height:1.6;margin:0;max-width:760px}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid #3b526c;background:#21334a;color:#edf6ff;border-radius:8px;padding:9px 13px;font-size:12px;font-weight:700}.btn.primary{background:#6ed4c0;border-color:#6ed4c0;color:#10252b}.btn.ghost{background:transparent}.btn:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;gap:14px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}.card{background:linear-gradient(150deg,#172438,#121d2e);border:1px solid #293b52;border-radius:13px;padding:17px;min-width:0}.metric-label{font-size:11px;color:#92a7bd}.metric-value{font-size:25px;font-weight:800;letter-spacing:-.04em;margin:9px 0 4px}.metric-note{font-size:10px;color:#71869e}.cols{grid-template-columns:minmax(0,1.35fr) minmax(280px,.75fr)}.sectiontitle{font-size:14px;margin:0 0 14px}.subtle{font-size:11px;color:#8499b0;line-height:1.55}.domain-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.domain{padding:16px;border-radius:11px;border:1px solid #2b3d54;background:#142236}.domain .symbol{font-size:20px}.domain h3{font-size:13px;margin:10px 0 5px}.domain p{font-size:11px;color:#91a4b9;line-height:1.5;margin:0}.tag{display:inline-flex;border:1px solid #3a536b;color:#a9bfd3;border-radius:30px;padding:4px 8px;font-size:10px;margin:9px 5px 0 0}.tag.green{color:#79d9c4;border-color:#346b62;background:#173b3a}.tag.gold{color:#f0cb83;border-color:#6d5734;background:#392e1c}.tag.red{color:#f0a4a4;border-color:#71404a;background:#3b202b}.tablewrap{overflow:auto;border:1px solid #293b52;border-radius:10px}table{width:100%;border-collapse:collapse;min-width:600px;font-size:11px}th{text-align:left;color:#849ab2;background:#152338;font-weight:700}th,td{padding:12px 13px;border-bottom:1px solid #28384c;vertical-align:top}td{color:#d0dce8}tr:last-child td{border-bottom:0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:11px;color:#9fb2c7}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;background:#0e1928;border:1px solid #344a62;border-radius:8px;padding:10px;color:#e6eef8;outline:none;font-size:12px}.field textarea{min-height:100px;resize:vertical}.toolbar input{max-width:300px}.field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus{border-color:#71cdbd}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.notice{border:1px solid #72572e;background:#302819;color:#e7c98e;padding:12px 14px;border-radius:9px;font-size:11px;line-height:1.55;margin:14px 0}.notice.blue{border-color:#315c73;background:#172d3b;color:#a8d8e8}.notice.red{border-color:#71404a;background:#351f29;color:#edb0b0}.empty{color:#8094aa;font-size:12px;padding:24px;text-align:center}.hidden{display:none!important}.pill{font-size:10px;border-radius:20px;padding:4px 8px;background:#24374d;color:#b9cde0;white-space:nowrap}.activity{display:grid;gap:0}.event{display:grid;grid-template-columns:11px 1fr;gap:11px;padding:11px 0;border-bottom:1px solid #29394d}.event:last-child{border:0}.dot{width:8px;height:8px;background:#72d0bd;border-radius:50%;margin-top:5px}.event b{font-size:11px}.event p{margin:4px 0 0;color:#879cb2;font-size:10px;line-height:1.5}.progress{height:6px;background:#26374a;border-radius:9px;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;background:#6ed4c0}.toast{position:fixed;bottom:20px;right:20px;z-index:10;max-width:360px;padding:12px 15px;background:#183c39;border:1px solid #3b796e;border-radius:10px;color:#d8fff4;font-size:12px;box-shadow:0 12px 35px #0008}.toast.error{background:#46232c;border-color:#884a58;color:#ffe0e0}.footer{color:#62778e;font-size:10px;padding:25px 0 8px;line-height:1.6}.mobilemenu{display:none}
+@media(max-width:980px){.app{grid-template-columns:205px minmax(0,1fr)}.content{padding:22px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.domain-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.app{display:block}.sidebar{display:none}.topbar{padding:0 16px;height:60px}.mobilemenu{display:inline-flex}.content{padding:18px 14px}.pagehead{display:block}.pagehead .actions{margin-top:14px}.cols{grid-template-columns:1fr}.domain-grid{grid-template-columns:1fr 1fr}.tenant{display:none}.pagehead h1{font-size:23px}}
+@media(max-width:430px){.domain-grid{grid-template-columns:1fr}.metrics{gap:9px}.metric-value{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brandmark">AXIS<span style="color:#6ed4c0">.</span></div><small>Universal Mobility Intelligence</small></div>
+ <nav class="nav">
+  <div class="navgroup"><div class="navlabel">Workspace</div>
+   <button class="active" data-page="overview"><span class="ico">◈</span>Overview</button>
+   <button data-page="domains"><span class="ico">⌘</span>Mobility domains</button>
+   <button data-page="assets"><span class="ico">▣</span>Asset registry</button>
+   <button data-page="skills"><span class="ico">✧</span>Skills catalogue</button>
+   <button data-page="evidence"><span class="ico">◫</span>Evidence vault</button>
+   <button data-page="studio"><span class="ico">▷</span>Execution studio</button>
+  </div>
+  <div class="navgroup" style="margin-top:17px"><div class="navlabel">Platform</div>
+   <button data-page="governance"><span class="ico">⬡</span>Trust & governance</button>
+   <button data-page="marketplace"><span class="ico">◇</span>Marketplace</button>
+   <button data-page="finance"><span class="ico">＄</span>Finance operations</button>
+   <button data-page="developer"><span class="ico">⌘</span>Developer API</button>
+  </div>
+ </nav>
+ <div class="sidefoot"><b>Prototype environment</b><br>Sample tenant · Synthetic records only<br>No live vehicle, infrastructure, payment or external system connections.</div>
+</aside>
+<main class="main">
+ <header class="topbar"><div class="crumb"><button class="btn ghost mobilemenu" id="menuBtn">☰</button> AXIS / <span id="crumb">Overview</span></div><div class="topright"><span class="demo">Interactive prototype</span><span class="tenant">TENANT · DEMO-001</span></div></header>
+ <div class="content">
+  <section id="page-overview" class="page">
+   <div class="pagehead"><div><div class="eyebrow">Universal intelligence layer</div><h1>Mobility intelligence, connected.</h1><p>One governed workspace for assets, specialist Skills, evidence and mobility workflows across seven domains. Explore the AXIS prototype using synthetic demonstration data.</p></div><div class="actions"><button class="btn ghost" data-go="skills">Explore Skills</button><button class="btn primary" data-go="studio">Open execution studio ↗</button></div></div>
+   <div class="grid metrics">
+    <div class="card"><div class="metric-label">Mobility domains</div><div class="metric-value">7</div><div class="metric-note">One cross-domain platform</div></div>
+    <div class="card"><div class="metric-label">Demo assets</div><div class="metric-value" id="metric-assets">12</div><div class="metric-note">Synthetic asset records</div></div>
+    <div class="card"><div class="metric-label">Available Skills</div><div class="metric-value">64+</div><div class="metric-note">Prototype catalogue sample</div></div>
+    <div class="card"><div class="metric-label">Evidence records</div><div class="metric-value" id="metric-evidence">18</div><div class="metric-note">Sample metadata only</div></div>
+   </div>
+   <div class="grid cols">
+    <div class="card"><h2 class="sectiontitle">Universal mobility domains</h2><div class="grid domain-grid" id="overview-domains"></div></div>
+    <div class="card"><h2 class="sectiontitle">Platform activity</h2><div class="activity" id="activity-feed"></div><div class="notice blue">Battery & Energy is a cross-domain vertical. It supports relevant road, fleet, energy and industrial workflows; it is not an eighth mobility domain.</div></div>
+   </div>
+   <div class="grid cols" style="margin-top:14px">
+    <div class="card"><h2 class="sectiontitle">Platform capability map</h2><div id="capabilities"></div></div>
+    <div class="card"><h2 class="sectiontitle">Prototype boundaries</h2><p class="subtle">The demo shows the intended user journey and interface. Data is held in browser memory for this session. Skill runs are deterministic simulations, not live AI model execution.</p><div class="tag green">Synthetic data</div><div class="tag">No external network calls</div><div class="tag gold">Human review required</div><div class="tag red">Not production authorised</div></div>
+   </div>
+  </section>
+  <section id="page-domains" class="page hidden">
+   <div class="pagehead"><div><div class="eyebrow">Seven connected sectors</div><h1>Mobility domains</h1><p>Domain-specific intelligence, common identity and evidence structures, and shared trust controls. Domain workflows remain subject to sector validation.</p></div></div>
+   <div class="grid domain-grid" id="domain-catalogue"></div>
+   <div class="notice">AXIS integrates with authorised existing systems. It does not replace OEM controls, certified avionics, railway signalling, vessel safety systems, statutory inspections, BMS protection or competent human decisions.</div>
+  </section>
+  <section id="page-assets" class="page hidden">
+   <div class="pagehead"><div><div class="eyebrow">Universal asset identity</div><h1>Asset registry</h1><p>Explore synthetic mobility assets, configuration metadata, operating context and linked evidence.</p></div><div class="actions"><button class="btn primary" id="newAsset">＋ Add demo asset</button></div></div>
+   <div class="toolbar"><input id="assetSearch" placeholder="Search asset, type or domain"><select id="assetDomain"><option value="">All domains</option></select></div>
+   <div class="card"><div class="tablewrap"><table><thead><tr><th>Asset reference</th><th>Asset</th><th>Domain</th><th>Condition</th><th>Evidence</th><th>Last updated</th></tr></thead><tbody id="assetRows"></tbody></table></div></div>
+   <div class="notice blue">Create action adds a synthetic, provisional record to this browser session only. It does not create an asset passport in a live registry.</div>
+  </section>
+  <section id="page-skills" class="page hidden">
+   <div class="pagehead"><div><div class="eyebrow">Universal Skills infrastructure</div><h1>Skills catalogue</h1><p>Discover domain-specific intelligence capabilities and inspect their intended inputs, outputs and governance boundaries.</p></div><div class="actions"><button class="btn primary" data-go="studio">Run demo Skill ↗</button></div></div>
+   <div class="toolbar"><input id="skillSearch" placeholder="Search Skills"><select id="skillDomain"><option value="">All domains</option></select><select id="skillStatus"><option value="">All statuses</option><option>Draft</option><option>Prototype</option></select></div>
+   <div class="card"><div class="tablewrap"><table><thead><tr><th>Skill ID</th><th>Skill</th><th>Domain</th><th>Output class</th><th>Status</th><th></th></tr></thead><tbody id="skillRows"></tbody></table></div></div>
+   <div class="notice">Catalogue entries are prototype descriptions, not commercial licences or proof of regulatory approval. Skills with unresolved third-party rights remain excluded from executable or commercial use.</div>
+  </section>
+  <section id="page-evidence" class="page hidden">
+   <div class="pagehead"><div><div class="eyebrow">Evidence & provenance</div><h1>Evidence vault</h1><p>Inspect source references, hashes, timestamps and review status. The prototype stores metadata only; no files are uploaded.</p></div><div class="actions"><button class="btn primary" id="newEvidence">＋ Add sample evidence</button></div></div>
+   <div class="grid metrics">
+    <div class="card"><div class="metric-label">Evidence records</div><div class="metric-value" id="ev-total">18</div><div class="metric-note">Metadata references</div></div>
+    <div class="card"><div class="metric-label">Human review</div><div class="metric-value">Required</div><div class="metric-note">Before verified status</div></div>
+    <div class="card"><div class="metric-label">Integrity method</div><div class="metric-value">SHA-256</div><div class="metric-note">Demonstration digest only</div></div>
+    <div class="card"><div class="metric-label">Storage</div><div class="metric-value">Local</div><div class="metric-note">In-memory sample metadata</div></div>
+   </div>
+   <div class="card"><div class="tablewrap"><table><thead><tr><th>Evidence ref</th><th>Type</th><th>Asset</th><th>Source</th><th>Digest</th><th>Review</th></tr></thead><tbody id="evidenceRows"></tbody></table></div></div>
+   <div class="notice blue">A hash shown in this prototype is illustrative. It is not a claim that an original file was received, retained or independently verified.</div>
+  </section>
+  <section id="page-studio" class="page hidden">
+   <div class="pagehead"><div><div class="eyebrow">Governed workflow simulation</div><h1>Execution studio</h1><p>Select a sample asset and Skill, inspect the execution request and simulate the governance lifecycle.</p></div></div>
+   <div class="grid cols">
+    <div class="card"><h2 class="sectiontitle">Execution request</h2>
+     <div class="field"><label for="execAsset">Demo asset</label><select id="execAsset"></select></div>
+     <div class="field"><label for="execSkill">Skill</label><select id="execSkill"></select></div>
+     <div class="field"><label for="execPayload">Input JSON (synthetic)</label><textarea id="execPayload">{"inspection_status":"sampled","telemetry_quality":"partial","evidence_refs":["EV-DEMO-001"],"human_review_required":true}</textarea></div>
+     <div class="field"><label for="execPurpose">Purpose</label><select id="execPurpose"><option>Asset intelligence demonstration</option><option>Maintenance evidence review</option><option>Operational planning</option></select></div>
+     <button class="btn primary" id="simulateRun">Validate & simulate execution</button>
+    </div>
+    <div class="card"><h2 class="sectiontitle">Governance pipeline</h2><div id="pipeline">
+     <div class="event"><span class="dot"></span><div><b>1 · Identity & tenant context</b><p>Demo tenant and actor context</p></div></div>
+     <div class="event"><span class="dot"></span><div><b>2 · Manifest & permission validation</b><p>Check Skill scope and required fields</p></div></div>
+     <div class="event"><span class="dot"></span><div><b>3 · GCTI policy decision</b><p>Purpose, data class and approval controls</p></div></div>
+     <div class="event"><span class="dot"></span><div><b>4 · Quota reservation</b><p>Illustrative usage reservation only</p></div></div>
+     <div class="event"><span class="dot"></span><div><b>5 · Runtime simulation</b><p>No model call or external execution</p></div></div>
+     <div class="event"><span class="dot"></span><div><b>6 · Evidence & human review</b><p>Record provisional output and review status</p></div></div>
+    </div></div>
+   </div>
+   <div class="card" style="margin-top:14px"><h2 class="sectiontitle">Execution result</h2><div id="runResult" class="empty">No demo execution yet. Choose a Skill and run the simulation.</div></div>
+   <div class="notice red">This action does not invoke an AI model, connect to a vehicle or infrastructure system, perform a safety test, certify compliance, or authorise an operational action. Results are simulated and require human review.</div>
+  </section>
+  <section id="page-governance" class="page hidden">
+   <div class="pagehead"><div><div class="eyebrow">Global Compliance & Trust Infrastructure</div><h1>Trust & governance</h1><p>Illustrative policy, identity, evidence and safety controls that govern Skills across the AXIS platform.</p></div></div>
+   <div class="grid domain-grid" id="governanceCards"></div>
+   <div class="card" style="margin-top:14px"><h2 class="sectiontitle">Execution output classes</h2><div class="tablewrap"><table><thead><tr><th>Class</th><th>Meaning</th><th>Authority</th></tr></thead><tbody>
+    <tr><td>INFORMATIONAL</td><td>Descriptive information from supplied data</td><td>Not an approval</td></tr><tr><td>ESTIMATED</td><td>Calculated or inferred estimate</td><td>Method and assumptions disclosed</td></tr><tr><td>PREDICTIVE</td><td>Model-generated prediction</td><td>Validation and human review</td></tr><tr><td>RECOMMENDATION</td><td>Suggested next step</td><td>Authorised human decides</td></tr><tr><td>VERIFIED</td><td>Supported by a defined competent verification process</td><td>Evidence and verifier required</td></tr><tr><td>HUMAN_APPROVED</td><td>Explicit approval by authorised person</td><td>Approval record required</td></tr><tr><td>BLOCKED</td><td>Policy or safety boundary prevents action</td><td>No execution permitted</td></tr>
+   </tbody></table></div></div>
+   <div class="notice">Prototype governance cards are descriptive. They are not a legal opinion, independent audit, certification or assurance statement.</div>
+  </section>
+  <section id="page-marketplace" class="page hidden">
+   <div class="pagehead"><div><div class="eyebrow">Skills ecosystem</div><h1>Marketplace preview</h1><p>Explore how first-party and approved third-party Skills could be listed, discovered and licensed.</p></div></div>
+   <div class="grid domain-grid" id="marketCards"></div>
+   <div class="notice">Purchasing, licensing, publisher onboarding, payments, refunds and payouts are not connected in this prototype. No transaction can be made here.</div>
+  </section>
+  <section id="page-finance" class="page hidden">
+   <div class="pagehead"><div><div class="eyebrow">Commercial operations</div><h1>Finance operations</h1><p>Illustrative marketplace accounting concepts, separated from actual cash settlement and provider confirmation.</p></div></div>
+   <div class="grid metrics"><div class="card"><div class="metric-label">Demo gross sales</div><div class="metric-value">$4,820</div><div class="metric-note">Synthetic month-to-date</div></div><div class="card"><div class="metric-label">Platform share</div><div class="metric-value">$1,446</div><div class="metric-note">Illustrative 30% split</div></div><div class="card"><div class="metric-label">Publisher payable</div><div class="metric-value">$3,374</div><div class="metric-note">Illustrative liability</div></div><div class="card"><div class="metric-label">Cash received</div><div class="metric-value">Not connected</div><div class="metric-note">No payment provider</div></div></div>
+   <div class="card"><h2 class="sectiontitle">Illustrative ledger</h2><div class="tablewrap"><table><thead><tr><th>Entry</th><th>Type</th><th>Amount</th><th>State</th></tr></thead><tbody><tr><td>TX-DEMO-001</td><td>Skill sale</td><td>$120.00</td><td><span class="tag green">Simulated</span></td></tr><tr><td>TX-DEMO-002</td><td>Refund reserve</td><td>-$12.00</td><td><span class="tag gold">Pending review</span></td></tr><tr><td>TX-DEMO-003</td><td>Publisher payable</td><td>$75.60</td><td><span class="tag">Not paid</span></td></tr></tbody></table></div></div>
+   <div class="notice">All values are invented demonstration figures, not revenue forecasts, accounting records, invoices, receipts or proof of funds.</div>
+  </section>
+  <section id="page-developer" class="page hidden">
+   <div class="pagehead"><div><div class="eyebrow">Developer experience</div><h1>API & integration hub</h1><p>Preview the conceptual resource model and integration contracts for authorised enterprise systems.</p></div></div>
+   <div class="grid cols"><div class="card"><h2 class="sectiontitle">API resource map</h2><div class="activity">
+    <div class="event"><span class="dot"></span><div><b>GET /v1/domains</b><p>Discover supported mobility domains</p></div></div>
+    <div class="event"><span class="dot"></span><div><b>GET /v1/skills</b><p>Search registered Skill manifests</p></div></div>
+    <div class="event"><span class="dot"></span><div><b>GET /v1/assets/{asset_ref}</b><p>Read tenant-scoped asset identity</p></div></div>
+    <div class="event"><span class="dot"></span><div><b>POST /v1/skills/{skill_id}/executions</b><p>Submit a policy-governed execution request</p></div></div>
+    <div class="event"><span class="dot"></span><div><b>GET /v1/executions/{execution_id}</b><p>Read execution state and evidence reference</p></div></div>
+   </div></div><div class="card"><h2 class="sectiontitle">Integration principles</h2><div class="tag green">OAuth2 / OIDC</div><div class="tag">Tenant scoped</div><div class="tag">Versioned schemas</div><div class="tag">Idempotency keys</div><div class="tag">Signed evidence</div><div class="tag gold">Human approval</div><p class="subtle" style="margin-top:16px">Actual endpoints, authentication and data exchange are not enabled by this static prototype. Use the separately implemented service contracts as engineering references.</p></div></div>
+   <div class="card" style="margin-top:14px"><h2 class="sectiontitle">Example Skill execution request</h2><pre style="white-space:pre-wrap;color:#a9d9d1;font-size:11px;line-height:1.6">{
+  "tenant_id": "DEMO-001",
+  "skill_id": "axis.mobility.asset-condition",
+  "skill_version": "0.1.0",
+  "asset_ref": "AX-DEMO-001",
+  "purpose": "asset-intelligence-demo",
+  "idempotency_key": "demo-request-001",
+  "input": { "evidence_refs": ["EV-DEMO-001"] },
+  "human_approval_required": true
+}</pre></div>
+  </section>
+  <div class="footer">AXIS · Universal Mobility Intelligence Infrastructure · Prototype build 0.1.0<br>Seven mobility domains · Battery & Energy cross-domain vertical · Synthetic demonstration data only.</div>
+ </div>
+</main>
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script>
+(()=>{
+"use strict";
+const domains=[
+ {id:"road",name:"Road & Automotive",icon:"🚘",scope:"Vehicles, EVs, batteries, charging, roads, fleets and roadside workflows.",skills:26},
+ {id:"aviation",name:"Aviation",icon:"✈️",scope:"Aircraft identity, maintenance evidence, operations and disruption context.",skills:3},
+ {id:"maritime",name:"Maritime",icon:"🚢",scope:"Vessel identity, voyage context, port calls and maintenance evidence.",skills:3},
+ {id:"railway",name:"Railway",icon:"🚆",scope:"Rail assets, condition intelligence, possessions and service disruption.",skills:3},
+ {id:"heavy",name:"Heavy Equipment",icon:"🏗️",scope:"Industrial machinery, configuration, maintenance and site utilisation.",skills:3},
+ {id:"transit",name:"Public Transport",icon:"🚌",scope:"Fleet availability, service performance and accessibility evidence.",skills:3},
+ {id:"micro",name:"Micromobility",icon:"🛴",scope:"Light electric devices, shared fleets, parking and charging compliance.",skills:3}
+];
+const skills=[
+ ["AX-CORE-01","Universal asset identity","Cross-domain","INFORMATIONAL","Prototype"],
+ ["AX-CORE-02","Multi-source evidence analysis","Cross-domain","ESTIMATED","Prototype"],
+ ["AX-ROAD-01","Vehicle identity & configuration","Road & Automotive","INFORMATIONAL","Prototype"],
+ ["AX-ROAD-02","Battery condition intelligence","Road & Automotive","ESTIMATED","Prototype"],
+ ["AX-ROAD-03","Battery thermal context escalation","Road & Automotive","RECOMMENDATION","Draft"],
+ ["AX-ROAD-04","Road sign condition triage","Road & Automotive","INFORMATIONAL","Prototype"],
+ ["AX-AVI-01","Aircraft asset configuration intelligence","Aviation","INFORMATIONAL","Draft"],
+ ["AX-AVI-02","Aviation maintenance evidence linking","Aviation","INFORMATIONAL","Draft"],
+ ["AX-AVI-03","Aviation operations disruption intelligence","Aviation","ESTIMATED","Draft"],
+ ["AX-MAR-01","Vessel identity & voyage context","Maritime","INFORMATIONAL","Draft"],
+ ["AX-MAR-02","Maritime port-call coordination","Maritime","RECOMMENDATION","Draft"],
+ ["AX-MAR-03","Maritime maintenance evidence","Maritime","INFORMATIONAL","Draft"],
+ ["AX-RAI-01","Rail asset condition intelligence","Railway","ESTIMATED","Draft"],
+ ["AX-RAI-02","Railway maintenance possession planning","Railway","RECOMMENDATION","Draft"],
+ ["AX-RAI-03","Railway service disruption intelligence","Railway","ESTIMATED","Draft"],
+ ["AX-HEQ-01","Heavy equipment configuration","Heavy Equipment","INFORMATIONAL","Draft"],
+ ["AX-HEQ-02","Predictive maintenance context","Heavy Equipment","PREDICTIVE","Draft"],
+ ["AX-HEQ-03","Heavy equipment site utilisation","Heavy Equipment","ESTIMATED","Draft"],
+ ["AX-PT-01","Public transport fleet availability","Public Transport","ESTIMATED","Draft"],
+ ["AX-PT-02","Public transport service performance","Public Transport","ESTIMATED","Draft"],
+ ["AX-PT-03","Public transport accessibility evidence","Public Transport","INFORMATIONAL","Draft"],
+ ["AX-MIC-01","Micromobility device identity & health","Micromobility","ESTIMATED","Draft"],
+ ["AX-MIC-02","Micromobility shared fleet operations","Micromobility","RECOMMENDATION","Draft"],
+ ["AX-MIC-03","Micromobility parking & charging compliance","Micromobility","INFORMATIONAL","Draft"],
+ ["AX-SAFE-01","Human safety hazard intake & triage","Cross-domain Safety","RECOMMENDATION","Draft"],
+ ["AX-SAFE-02","Infrastructure utility dependency impact","Cross-domain Safety","ESTIMATED","Draft"],
+ ["AX-SAFE-03","Cyber asset inventory intelligence","Cross-domain Security","INFORMATIONAL","Draft"]
+].map((s,i)=>({id:s[0],name:s[1],domain:s[2],output:s[3],status:s[4],version:"0.1.0"}));
+const assets=[
+ ["AX-DEMO-001","Electric fleet vehicle","Road & Automotive","Review required",3],
+ ["AX-DEMO-002","Lithium-ion battery pack","Road & Automotive","Evidence partial",4],
+ ["AX-DEMO-003","Aircraft component set","Aviation","Evidence partial",2],
+ ["AX-DEMO-004","Port service vessel","Maritime","Review required",2],
+ ["AX-DEMO-005","Rail traction asset","Railway","Evidence current",3],
+ ["AX-DEMO-006","Excavator fleet unit","Heavy Equipment","Evidence current",1],
+ ["AX-DEMO-007","City bus","Public Transport","Review required",2],
+ ["AX-DEMO-008","Shared electric scooter","Micromobility","Evidence partial",1],
+ ["AX-DEMO-009","Roadside camera asset","Road & Automotive","Review required",2],
+ ["AX-DEMO-010","EV charging station","Road & Automotive","Evidence current",3],
+ ["AX-DEMO-011","Rail signalling cabinet","Railway","Review required",2],
+ ["AX-DEMO-012","Industrial generator","Heavy Equipment","Evidence partial",2]
+].map((a,i)=>({ref:a[0],name:a[1],domain:a[2],condition:a[3],evidence:a[4],updated:"2026-12-"+String(20+(i%5)).padStart(2,"0")}));
+const evidence=Array.from({length:18},(_,i)=>({ref:"EV-DEMO-"+String(i+1).padStart(3,"0"),type:["inspection_record","telemetry_snapshot","maintenance_record","test_report"][i%4],asset:assets[i%assets.length].ref,source:"SYNTHETIC-DEMO-SOURCE",digest:(String(i+1).padStart(2,"0")+"a".repeat(62)).slice(0,64),review:i%3===0?"Pending human review":"Provisional"}));
+const $=id=>document.getElementById(id);
+let current="overview",toastTimer;
+function toast(msg,error=false){const el=$("toast");el.textContent=msg;el.classList.remove("hidden","error");if(error)el.classList.add("error");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add("hidden"),3200)}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function go(page){if(!$("page-"+page))return;current=page;document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));$("page-"+page).classList.remove("hidden");document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("crumb").textContent=page.charAt(0).toUpperCase()+page.slice(1);if(page==="assets")renderAssets();if(page==="skills")renderSkills();if(page==="evidence")renderEvidence();if(page==="studio")populateStudio();window.scrollTo({top:0,behavior:"smooth"})}
+function domainCard(d){return '<article class="domain"><div class="symbol">'+d.icon+'</div><h3>'+esc(d.name)+'</h3><p>'+esc(d.scope)+'</p><span class="tag">'+d.skills+' catalogue entries</span><span class="tag green">Domain workspace</span></article>'}
+function renderDomains(){ $("overview-domains").innerHTML=domains.slice(0,6).map(domainCard).join("")+'<article class="domain"><div class="symbol">🔋</div><h3>Battery & Energy</h3><p>Cross-domain battery identity, health, diagnostics, charging, lifecycle and sustainability intelligence.</p><span class="tag">Cross-domain vertical</span></article>';$("domain-catalogue").innerHTML=domains.map(domainCard).join("")}
+function renderActivity(){$("activity-feed").innerHTML=[["Demo tenant initialised","Synthetic workspace is ready."],["Seven domain workspaces loaded","Domain catalogue available for exploration."],["Evidence metadata indexed","18 sample records available."],["Governance policy baseline","Human review required for safety-sensitive outputs."]].map(x=>'<div class="event"><span class="dot"></span><div><b>'+x[0]+'</b><p>'+x[1]+'</p></div></div>').join("")}
+function renderCapabilities(){const items=[["Universal Skills Registry",92],["Identity & GCTI governance",85],["Execution & orchestration",72],["Evidence & verification",78],["Mobility domain integration",64],["Marketplace & finance",42]];$("capabilities").innerHTML=items.map(x=>'<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:11px"><span>'+x[0]+'</span><span class="subtle">prototype coverage</span></div><div class="progress"><span style="width:'+x[1]+'%"></span></div></div>').join("")}
+function fillDomainOptions(){["assetDomain","skillDomain"].forEach(id=>{$(id).innerHTML='<option value="">All domains</option>'+domains.map(d=>'<option>'+esc(d.name)+'</option>').join("")})}
+function renderAssets(){const q=($("assetSearch").value||"").toLowerCase(),d=$("assetDomain").value;const rows=assets.filter(a=>(!d||a.domain===d)&&[a.ref,a.name,a.domain].join(" ").toLowerCase().includes(q));$("assetRows").innerHTML=rows.map(a=>'<tr><td><b>'+esc(a.ref)+'</b></td><td>'+esc(a.name)+'</td><td>'+esc(a.domain)+'</td><td><span class="tag '+(a.condition==="Evidence current"?"green":"gold")+'">'+esc(a.condition)+'</span></td><td>'+a.evidence+'</td><td>'+a.updated+'</td></tr>').join("")||'<tr><td colspan="6" class="empty">No matching assets.</td></tr>';$("metric-assets").textContent=assets.length}
+function renderSkills(){const q=($("skillSearch").value||"").toLowerCase(),d=$("skillDomain").value,s=$("skillStatus").value;const rows=skills.filter(x=>(!d||x.domain===d)&&(!s||x.status===s)&&[x.id,x.name,x.domain].join(" ").toLowerCase().includes(q));$("skillRows").innerHTML=rows.map(x=>'<tr><td><b>'+esc(x.id)+'</b><div class="subtle">v'+x.version+'</div></td><td>'+esc(x.name)+'</td><td>'+esc(x.domain)+'</td><td>'+esc(x.output)+'</td><td><span class="tag '+(x.status==="Prototype"?"green":"gold")+'">'+esc(x.status)+'</span></td><td><button class="btn ghost" data-use-skill="'+esc(x.id)+'">Inspect</button></td></tr>').join("")||'<tr><td colspan="6" class="empty">No Skills match this filter.</td></tr>'}
+function renderEvidence(){$("evidenceRows").innerHTML=evidence.map(e=>'<tr><td><b>'+esc(e.ref)+'</b></td><td>'+esc(e.type)+'</td><td>'+esc(e.asset)+'</td><td>'+esc(e.source)+'</td><td><code>'+esc(e.digest.slice(0,14))+'…</code></td><td><span class="tag gold">'+esc(e.review)+'</span></td></tr>').join("");$("ev-total").textContent=evidence.length;$("metric-evidence").textContent=evidence.length}
+function populateStudio(){$("execAsset").innerHTML=assets.map(a=>'<option value="'+esc(a.ref)+'">'+esc(a.ref+' · '+a.name)+'</option>').join("");$("execSkill").innerHTML=skills.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.id+' · '+s.name)+'</option>').join("")}
+function addAsset(){const ref="AX-DEMO-"+String(assets.length+1).padStart(3,"0");const name=prompt("Demo asset name (synthetic only):");if(!name||!name.trim())return;const domain=prompt("Domain (Road & Automotive, Aviation, Maritime, Railway, Heavy Equipment, Public Transport, Micromobility):","Road & Automotive");if(!domains.some(d=>d.name===domain))return toast("Choose one of the seven listed domains.",true);assets.push({ref,name:name.trim(),domain,condition:"Provisional",evidence:0,updated:"2026-12-24"});renderAssets();toast("Synthetic asset added to this session.")}
+function addEvidence(){const ref="EV-DEMO-"+String(evidence.length+1).padStart(3,"0");evidence.push({ref,type:"sample_metadata",asset:assets[0].ref,source:"USER-ENTERED-DEMO",digest:"d".repeat(64),review:"Pending human review"});renderEvidence();toast("Sample evidence metadata added. No file uploaded.")}
+function simulate(){let payload;try{payload=JSON.parse($("execPayload").value)}catch(e){return toast("Input must be valid JSON.",true)}if(!payload||Array.isArray(payload)||typeof payload!=="object")return toast("Input must be a JSON object.",true);const asset=assets.find(a=>a.ref===$("execAsset").value),skill=skills.find(s=>s.id===$("execSkill").value);if(!asset||!skill)return toast("Choose a valid asset and Skill.",true);const request={execution_id:"EX-DEMO-"+String(Date.now()).slice(-8),tenant:"DEMO-001",actor:"DEMO-OPERATOR",asset_ref:asset.ref,skill_id:skill.id,skill_version:skill.version,purpose:$("execPurpose").value,idempotency_key:"idem-"+Math.random().toString(36).slice(2,12),policy:"ALLOW_DEMO_ONLY",quota:"SIMULATED_RESERVATION",runtime:"NOT_INVOKED",output_class:skill.output,result:{summary:"Synthetic demonstration completed. No live data or model was used.",observations:Object.keys(payload).length,provisional:true},evidence_refs:Array.isArray(payload.evidence_refs)?payload.evidence_refs:[],review_status:"HUMAN_REVIEW_REQUIRED",created_at:new Date().toISOString()};$("runResult").className="";$("runResult").innerHTML='<div class="tag green">Demo flow completed</div><div class="tag gold">Human review required</div><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d9d2;font-size:11px;line-height:1.65;margin-top:14px">'+esc(JSON.stringify(request,null,2))+'</pre>';toast("Demo workflow simulated. No real Skill executed.")}
+function renderGovernance(){const rows=[["Identity & access","OIDC design, tenant membership and role-based permissions."],["GCTI policy","Purpose, actor, tenant, Skill scope and input digest binding."],["Execution safety","Sandbox boundaries, quotas, idempotency and recovery."],["Evidence integrity","Provenance, hashes, append-only audit and human review."],["Privacy & retention","Purpose limitation, minimisation and retention controls."],["Safety escalation","No autonomous safety-critical actuation or statutory decisions."]];$("governanceCards").innerHTML=rows.map(x=>'<article class="domain"><h3>'+x[0]+'</h3><p>'+x[1]+'</p><span class="tag gold">Prototype control model</span></article>').join("")}
+function renderMarketplace(){const rows=[["First-party Skills","Versioned, governed capabilities maintained by AXIS."],["Approved publishers","Third-party creators subject to rights and policy review."],["Licensing controls","Explicit scope, permitted use, version and revocation."],["Usage metering","Quota reservation, settlement and reconciliation."],["Publisher reporting","Gross sales, fees, refunds and payable liabilities."],["Trust signals","Evidence, tests, provenance and human review status."]];$("marketCards").innerHTML=rows.map(x=>'<article class="domain"><h3>'+x[0]+'</h3><p>'+x[1]+'</p><span class="tag">Concept preview</span></article>').join("")}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));$("menuBtn").addEventListener("click",()=>toast("Use the workspace navigation on a wider screen to switch sections."));
+$("newAsset").addEventListener("click",addAsset);$("newEvidence").addEventListener("click",addEvidence);$("assetSearch").addEventListener("input",renderAssets);$("assetDomain").addEventListener("change",renderAssets);$("skillSearch").addEventListener("input",renderSkills);$("skillDomain").addEventListener("change",renderSkills);$("skillStatus").addEventListener("change",renderSkills);$("simulateRun").addEventListener("click",simulate);
+$("skillRows").addEventListener("click",e=>{const b=e.target.closest("[data-use-skill]");if(!b)return;go("studio");$("execSkill").value=b.dataset.useSkill;toast("Skill selected in execution studio.")});
+renderDomains();renderActivity();renderCapabilities();fillDomainOptions();renderAssets();renderSkills();renderEvidence();renderGovernance();renderMarketplace();populateStudio();
+})();
+</script>
+</body>
+</html>
