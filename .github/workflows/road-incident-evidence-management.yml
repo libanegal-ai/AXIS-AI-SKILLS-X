@@ -1,0 +1,26 @@
+name: Road Incident Evidence Management Conformance
+on:
+  push:
+    paths:
+      - 'skills/road/incident-evidence-management/**'
+      - '.github/workflows/road-incident-evidence-management.yml'
+  pull_request:
+    paths:
+      - 'skills/road/incident-evidence-management/**'
+      - '.github/workflows/road-incident-evidence-management.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSON documents
+        run: |
+          python -c "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('skills/road/incident-evidence-management').rglob('*.json')]"
+      - name: Run unit tests
+        run: python -m unittest discover -s skills/road/incident-evidence-management/tests -v
