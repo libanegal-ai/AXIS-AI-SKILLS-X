@@ -1,0 +1,80 @@
+{
+  "manifestVersion": "1.0.0",
+  "skill": {
+    "id": "axis.road.vehicle-service-evidence-structuring",
+    "name": "Vehicle Service Evidence Structuring",
+    "version": "0.1.0",
+    "summary": "Structures caller-supplied service and repair records with provenance; it does not validate work quality or return-to-service.",
+    "description": "Structures caller-supplied service and repair records with provenance; it does not validate work quality or return-to-service.",
+    "domain": "road_electric_mobility",
+    "category": "road-automotive-intelligence",
+    "tags": [
+      "road",
+      "automotive",
+      "read-only",
+      "human-review"
+    ]
+  },
+  "publisher": {
+    "publisherId": "axis-ledger-lab",
+    "name": "Axis Ledger Lab"
+  },
+  "interfaces": {
+    "inputSchema": {
+      "$ref": "schemas/input.schema.json"
+    },
+    "outputSchema": {
+      "$ref": "schemas/output.schema.json"
+    }
+  },
+  "execution": {
+    "mode": "request_response",
+    "runtime": "python-stdlib",
+    "entrypoint": "src/skill.py:run",
+    "timeoutSeconds": 10,
+    "memoryMb": 64,
+    "networkAccess": false,
+    "idempotency": true,
+    "dependencies": []
+  },
+  "permissions": {
+    "scopes": [
+      "road.vehicle.service-evidence.structure"
+    ],
+    "dataClasses": [
+      "internal"
+    ],
+    "tenantIsolationRequired": true,
+    "externalServices": []
+  },
+  "risk": {
+    "classification": "moderate",
+    "humanApprovalRequired": true,
+    "safetyImpact": "indirect",
+    "knownLimitations": [
+      "Structures caller-supplied service and repair records with provenance; it does not validate work quality or return-to-service.",
+      "Caller-supplied references and data are not independently authenticated.",
+      "No statutory, safety, certification or operational control decisions."
+    ]
+  },
+  "licensing": {
+    "spdxExpression": "LicenseRef-AXIS-Internal-Restricted",
+    "commercialUseAllowed": false,
+    "thirdPartyMaterialsReviewed": true,
+    "attributionRequired": false,
+    "shareAlikeRequired": false,
+    "notices": [
+      "Rights-status notice only; no reuse, redistribution or commercial-use permission is granted.",
+      "Obtain documented rights-holder permission before external or commercial use."
+    ]
+  },
+  "lifecycle": {
+    "status": "draft",
+    "createdAt": "2026-12-24T00:00:00Z",
+    "updatedAt": "2026-12-24T00:00:00Z"
+  },
+  "verification": {
+    "testSuiteVersion": "0.1.0",
+    "securityReviewStatus": "not_reviewed"
+  }
+}
