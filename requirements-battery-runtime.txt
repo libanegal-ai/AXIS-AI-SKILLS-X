@@ -1,0 +1,4 @@
+# Runtime package contracts for the Battery & Energy MVP.
+# Database driver, OIDC provider, KMS and object storage clients are deployment-injected.
+jsonschema==4.23.0
+cryptography>=42,<47
