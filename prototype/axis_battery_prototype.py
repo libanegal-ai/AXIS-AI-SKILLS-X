@@ -79,6 +79,14 @@ def _load_callable(slug: str):
         _CACHE[slug] = function
     return _CACHE[slug]
 
+def load_example(slug: str) -> dict:
+    if slug not in REGISTRY:
+        raise KeyError("unknown_skill")
+    path = SKILLS_ROOT / slug / "examples" / "synthetic-example.json"
+    if not path.is_file():
+        raise FileNotFoundError("synthetic_example_unavailable")
+    return json.loads(path.read_text(encoding="utf-8"))
+
 def run_skill(slug: str, payload: dict) -> dict:
     if not isinstance(payload, dict):
         raise ValueError("JSON request body must be an object")
@@ -134,7 +142,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;color:#e7edf8
 </section></main>
 <script>
 const sel=document.querySelector('#skill'), out=document.querySelector('#output');
-async function load(){const r=await fetch('/api/skills');const data=await r.json();document.querySelector('#skills').innerHTML=data.skills.map(s=>'<div class="skill"><b>'+s.name+'</b><div class="small">'+s.skill_id+' · '+s.lifecycle+'</div></div>').join('');sel.innerHTML=data.skills.map(s=>'<option value="'+s.slug+'">'+s.name+'</option>').join('');}
+async function loadExample(){const r=await fetch('/api/examples/'+sel.value);const data=await r.json();if(!r.ok)throw new Error(data.detail||data.error);document.querySelector('#payload').value=JSON.stringify(data.example,null,2);}
+async function load(){const r=await fetch('/api/skills');const data=await r.json();document.querySelector('#skills').innerHTML=data.skills.map(s=>'<div class="skill"><b>'+s.name+'</b><div class="small">'+s.skill_id+' · '+s.lifecycle+'</div></div>').join('');sel.innerHTML=data.skills.map(s=>'<option value="'+s.slug+'">'+s.name+'</option>').join('');await loadExample();}
+sel.onchange=()=>loadExample().catch(e=>{out.textContent=String(e);});
 document.querySelector('#run').onclick=async()=>{out.textContent='Running…';try{const payload=JSON.parse(document.querySelector('#payload').value);const r=await fetch('/api/run/'+sel.value,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await r.json();out.textContent=JSON.stringify(data,null,2);}catch(e){out.textContent=String(e);}};
 load().catch(e=>{document.querySelector('#skills').textContent='Catalogue unavailable: '+e;});
 </script></body></html>"""
@@ -155,6 +165,19 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, HTML, "text/html; charset=utf-8")
         if path == "/api/health":
             return self._send(200, json.dumps({"status":"ok","prototype":"local-only","skills":len(REGISTRY)}))
+        if path.startswith("/api/examples/"):
+            try:
+                slug = path[len("/api/examples/"):]
+                example = load_example(slug)
+                schema_path = SKILLS_ROOT / slug / "schemas" / "input.schema.json"
+                import jsonschema
+                schema = json.loads(schema_path.read_text(encoding="utf-8"))
+                jsonschema.validate(instance=example, schema=schema)
+                return self._send(200, json.dumps({"example": example}))
+            except KeyError:
+                return self._send(404, json.dumps({"error":"unknown_skill"}))
+            except Exception as exc:
+                return self._send(422, json.dumps({"error":"example_unavailable","detail":str(exc)}))
         if path == "/api/skills":
             try:
                 return self._send(200, json.dumps({"skills":list_skills()}))
