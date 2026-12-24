@@ -34,7 +34,7 @@ class WSGITests(unittest.TestCase):
    def handle(self,*,principal,query):
     return {"status":200,"body":{"items":[{"catalogue":self.name}],"tenant_ref":principal["tenant_id"]}}
   self.app=InfrastructureWSGIApp(principal_resolver=resolver,pipeline=self.pipeline,resilience_api=self.api,
-   asset_catalog_api=Catalog("assets"),skills_catalog_api=Catalog("skills"))
+   asset_catalog_api=Catalog("assets"),skills_catalog_api=Catalog("skills"),evidence_catalog_api=Catalog("evidence"))
  def call(self,path,method="GET",body=None,query=""):
   raw=b"" if body is None else json.dumps(body).encode()
   env={"REQUEST_METHOD":method,"PATH_INFO":path,"QUERY_STRING":query,"CONTENT_TYPE":"application/json","CONTENT_LENGTH":str(len(raw)),"wsgi.input":io.BytesIO(raw)}
@@ -59,6 +59,8 @@ class WSGITests(unittest.TestCase):
   self.assertTrue(r["status"].startswith("200"));self.assertEqual(b["items"][0]["catalogue"],"assets")
   r,b=self.call("/v1/skills")
   self.assertTrue(r["status"].startswith("200"));self.assertEqual(b["items"][0]["catalogue"],"skills")
+  r,b=self.call("/v1/evidence")
+  self.assertTrue(r["status"].startswith("200"));self.assertEqual(b["items"][0]["catalogue"],"evidence")
  def test_rejects_oversize_body(self):
   env={"REQUEST_METHOD":"POST","PATH_INFO":"/v1/infrastructure/events","CONTENT_TYPE":"application/json","CONTENT_LENGTH":str(1048577),"wsgi.input":io.BytesIO(b"")}
   cap={};self.app(env,lambda s,h:cap.update(status=s,headers=dict(h)))
