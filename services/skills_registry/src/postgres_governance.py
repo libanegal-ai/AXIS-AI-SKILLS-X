@@ -171,6 +171,26 @@ class PostgresSkillsGovernanceStore:
             finally:
                 cur.close()
 
+    def recovery_pending(self, *, tenant_id: str, actor_id: str,
+                         limit: int = 50) -> list[Mapping[str, str]]:
+        tenant, actor = _identity(tenant_id, actor_id)
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise GovernanceStoreError("recovery pending limit must be between 1 and 500")
+        with self.tx(tenant, actor) as conn:
+            cur = conn.cursor()
+            try:
+                cur.execute("""SELECT reservation_id::text,idempotency_key
+                    FROM axis_skill_execution_recovery
+                    WHERE tenant_id=%s AND actor_id=%s
+                      AND status IN ('pending','leased')
+                      AND (status='pending' OR lease_expires_at<=now())
+                    ORDER BY created_at LIMIT %s""", (tenant, actor, limit))
+                rows = cur.fetchall()
+                return [{"reservation_id": str(uuid.UUID(row[0])),
+                         "idempotency_key": row[1]} for row in rows]
+            finally:
+                cur.close()
+
     def recovery_claim(self, *, reservation_id: str, tenant_id: str,
                        actor_id: str, worker_id: str, lease_seconds: int = 60) -> Mapping[str, Any]:
         tenant, actor = _identity(tenant_id, actor_id)
