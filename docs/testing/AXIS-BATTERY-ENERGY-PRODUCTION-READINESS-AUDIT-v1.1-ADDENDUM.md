@@ -233,3 +233,19 @@ The repository still needs deployment-specific provision and acceptance of:
 No credentials, production key, real issuer, database DSN, storage account, cloud environment or hardware access have been invented or committed. The gateway file is a template, not a running service.
 
 **Release decision remains NOT APPROVED FOR PRODUCTION OR COMMERCIAL DISTRIBUTION.** The MVP code can be exercised in a controlled developer/staging environment once the host dependencies above are provisioned and reviewed.
+
+## 17. Latest 16-Skill conformance and release-evidence artifacts
+
+The repository-wide Battery Skills production matrix run [51629203328](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629203328) completed successfully: all 16 named Skill package jobs and the repository-wide manifest/schema validator passed.
+
+The latest Battery API/dashboard conformance run [51631991492](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51631991492) completed successfully. The live PostgreSQL two-tenant RLS run [51631951076](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51631951076) completed successfully.
+
+The latest SBOM workflow run [51631991413](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51631991413) completed successfully and uploaded:
+- `axis-battery-sbom-spdx`: 19,320 bytes; artifact SHA-256 `c35f124b7f29f391301225270cccc834f7d4130d774e982325f9e2f6fd46806a`.
+- `axis-battery-release-rights-inventory`: 926 bytes; artifact SHA-256 `df8471cb24eb5376bf3dc2675afe8fe15a40fd2e01d562110108c482dae64c19`.
+
+The workflow runs JSON syntax validation on both generated files. The SPDX SBOM is generated with `path: .`, so it is a repository-wide SBOM, not a battery-only dependency SBOM. Artifact metadata and successful generation are confirmed; the artifact payloads have not been independently downloaded, parsed or reviewed in this audit.
+
+The rights inventory script explicitly labels itself as an evidence inventory, not a legal opinion. It records the 16 manifest rights markers, whether a LICENSE notice exists, and whether commercial use remains explicitly disabled. A present LICENSE file or rights marker is not proof of ownership, chain of title, third-party licence compatibility or permission for commercial distribution. Legal review and documented rights approval remain release gates.
+
+The release state is unchanged: prototype/MVP code and specified automated tests are implemented; production deployment and commercial release remain blocked pending the host, legal, security, operational and battery-domain gates in Section 16.
