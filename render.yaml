@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: AXIS-AI-SKILLS-X
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    rootDir: apps/axis-universal-mobility-prototype
+    buildCommand: python -c "from pathlib import Path; assert Path('index.html').is_file()"
+    startCommand: python -m http.server $PORT --bind 0.0.0.0
+    healthCheckPath: /
+    autoDeploy: true
