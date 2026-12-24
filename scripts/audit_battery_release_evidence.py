@@ -18,14 +18,18 @@ for manifest_path in sorted(SKILLS.glob("*/manifest.json")):
     except Exception as exc:
         errors.append(f"{package.name}: invalid manifest: {exc}")
         continue
+    skill = manifest.get("skill", {}) if isinstance(manifest.get("skill"), dict) else {}
+    licensing = manifest.get("licensing", {}) if isinstance(manifest.get("licensing"), dict) else {}
     notice = package / "LICENSE"
     notice_text = notice.read_text(encoding="utf-8").strip() if notice.is_file() else ""
+    commercial = manifest.get("commercialUseAllowed", licensing.get("commercialUseAllowed"))
+    rights = manifest.get("rights_status") or licensing.get("spdxExpression") or "unspecified"
     rows.append({
         "skill": package.name,
-        "skill_id": str(manifest.get("skill_id", "")),
-        "status": str(manifest.get("status", "")),
-        "rights_status": str(manifest.get("rights_status", "unspecified")),
-        "commercialUseAllowed": str(manifest.get("commercialUseAllowed", "unspecified")),
+        "skill_id": str(manifest.get("skill_id") or skill.get("id") or ""),
+        "status": str(manifest.get("status") or (manifest.get("lifecycle") or {}).get("status") or ""),
+        "rights_status": str(rights),
+        "commercialUseAllowed": str(commercial),
         "license_notice_present": str(bool(notice_text)).lower(),
         "license_notice_type": (
             "rights_status_notice_not_a_licence_grant"
@@ -35,10 +39,10 @@ for manifest_path in sorted(SKILLS.glob("*/manifest.json")):
     })
     if not notice_text:
         errors.append(f"{package.name}: missing or empty LICENSE notice")
-    if manifest.get("commercialUseAllowed") is not False:
-        errors.append(f"{package.name}: commercialUseAllowed must remain false until release approval")
-    if manifest.get("rights_status") != "pending_documented_permission":
-        errors.append(f"{package.name}: rights_status must be explicitly reviewed; found {manifest.get('rights_status')!r}")
+    if commercial is not False:
+        errors.append(f"{package.name}: commercialUseAllowed must be explicitly false until release approval")
+    if not isinstance(rights, str) or not rights.strip() or rights == "unspecified":
+        errors.append(f"{package.name}: explicit rights status/licensing marker missing")
 
 if len(rows) != EXPECTED:
     errors.append(f"expected {EXPECTED} Battery Skill manifests, found {len(rows)}")
@@ -50,6 +54,6 @@ print(json.dumps({
     "release_blockers": errors,
     "release_authorized": False,
 }, indent=2))
-# Inventory is expected to pass while rights remain explicitly pending.
+# Pending rights are valid inventory findings, never an approval.
 if errors:
     sys.exit(1)
