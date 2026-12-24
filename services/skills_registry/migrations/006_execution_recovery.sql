@@ -170,10 +170,10 @@ BEGIN
   SELECT * INTO v_res FROM axis_skill_quota_reservations
    WHERE reservation_id=p_reservation_id AND tenant_id=v_tenant AND actor_id=v_actor;
   IF FOUND AND v_res.status<>'reserved' THEN
-    UPDATE axis_skill_execution_recovery
+    UPDATE axis_skill_execution_recovery AS rec
       SET status='settled',lease_owner=NULL,lease_expires_at=NULL,
           updated_at=now(),settled_at=coalesce(settled_at,now())
-      WHERE recovery_id=v_case.recovery_id;
+      WHERE rec.recovery_id=v_case.recovery_id;
     PERFORM axis_skill_recovery_append_event(v_case.recovery_id,
       'recovery.closed_without_dispatch',
       jsonb_build_object('reservation_status',v_res.status));
@@ -185,10 +185,10 @@ BEGIN
     RETURN;
   END IF;
   IF v_case.attempt_count>=8 THEN
-    UPDATE axis_skill_execution_recovery
+    UPDATE axis_skill_execution_recovery AS rec
       SET status='needs_review',lease_owner=NULL,lease_expires_at=NULL,
           last_error_code='recovery_attempt_limit',updated_at=now()
-      WHERE recovery_id=v_case.recovery_id;
+      WHERE rec.recovery_id=v_case.recovery_id;
     PERFORM axis_skill_recovery_append_event(v_case.recovery_id,
       'recovery.manual_review',
       jsonb_build_object('reason','recovery_attempt_limit',
@@ -200,8 +200,8 @@ BEGIN
     SET status='leased',lease_owner=p_worker_id,
         lease_expires_at=now()+make_interval(secs=>p_lease_seconds),
         attempt_count=attempt_count+1,updated_at=now()
-    WHERE recovery_id=v_case.recovery_id
-    RETURNING * INTO v_case;
+    WHERE rec.recovery_id=v_case.recovery_id
+    RETURNING rec.* INTO v_case;
   PERFORM axis_skill_recovery_append_event(v_case.recovery_id,'recovery.claimed',
     jsonb_build_object('attempt',v_case.attempt_count,'worker_id',p_worker_id));
   RETURN QUERY SELECT v_case.recovery_id,'leased'::text,v_case.attempt_count;
