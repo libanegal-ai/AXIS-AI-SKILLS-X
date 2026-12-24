@@ -136,13 +136,13 @@ END $$;
 SELECT reservation_id AS recovery_reservation_id
  FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','recovery-success-0001',
       repeat('a',64),100,'GBP',:'policy_decision_id'::uuid)
- WHERE reservation_status='reserved' \\gset
+ WHERE reservation_status='reserved' \gset
 SELECT axis_skill_recovery_register(:'recovery_reservation_id'::uuid,
-       'recovery-success-0001') AS recovery_case_id \\gset
+       'recovery-success-0001') AS recovery_case_id \gset
 SELECT recovery_id AS recovery_lease_id
  FROM axis_skill_recovery_claim(:'recovery_reservation_id'::uuid,
       '55555555-5555-4555-8555-555555555555'::uuid,60)
- WHERE recovery_status='leased' \\gset
+ WHERE recovery_status='leased' \gset
 DO $
 DECLARE v_status text;
 BEGIN
@@ -177,13 +177,13 @@ END $;
 SELECT reservation_id AS recovery_unknown_reservation_id
  FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','recovery-unknown-0001',
       repeat('a',64),50,'GBP',:'policy_decision_id'::uuid)
- WHERE reservation_status='reserved' \\gset
+ WHERE reservation_status='reserved' \gset
 SELECT axis_skill_recovery_register(:'recovery_unknown_reservation_id'::uuid,
        'recovery-unknown-0001');
 SELECT recovery_id AS recovery_unknown_lease_id
  FROM axis_skill_recovery_claim(:'recovery_unknown_reservation_id'::uuid,
       '55555555-5555-4555-8555-555555555555'::uuid,60)
- WHERE recovery_status='leased' \\gset
+ WHERE recovery_status='leased' \gset
 SELECT axis_skill_recovery_finalize(:'recovery_unknown_reservation_id'::uuid,
   '55555555-5555-4555-8555-555555555555'::uuid,'unknown',0,
   NULL,NULL,'runtime_lookup_timeout');
