@@ -71,7 +71,7 @@ AXIS is an intelligence, interoperability, workflow and evidence layer. It must 
 
 The following 15 capabilities are approved strategic scope items. Their presence here means they are in the target architecture, not that they are complete:
 
-1. Global Mobility Command Centre
+1. AXIS Global Mobility Command Centre
 2. Global Geospatial Intelligence
 3. Mobility Cybersecurity & Threat Intelligence
 4. Emergency & Crisis Intelligence
@@ -85,9 +85,9 @@ The following 15 capabilities are approved strategic scope items. Their presence
 12. Workforce & Skills Intelligence
 13. Global Regulatory Change Intelligence
 14. AI Observability & Reliability Intelligence
-15. Global Mobility Data / Knowledge Intelligence
+15. Global Mobility Commerce & Procurement Exchange
 
-**Control:** For each capability, create a linked specification containing: purpose, users, domain applicability, inputs and lawful data basis, outputs, dependencies, human approval points, threat/privacy analysis, API/schema, implementation path, tests, operational owner and evidence required for acceptance. Where the approved master blueprint uses a different canonical title for item 15, preserve that title in the next controlled revision rather than silently renaming it.
+**Control:** For each capability, create a linked specification containing: purpose, users, domain applicability, inputs and lawful data basis, outputs, dependencies, human approval points, threat/privacy analysis, API/schema, implementation path, tests, operational owner and evidence required for acceptance. Keep these canonical titles and ordering unchanged in controlled revisions unless an explicitly approved change record is issued.
 
 ## 5. Cross-cutting acceptance controls
 
