@@ -47,7 +47,9 @@ require exactly 700 reserved, zero spent and seven reservation rows for tenant A
 (six unique reservations plus the shared idempotent request), and 500/zero/five
 for tenant B.
 
-The test uses a CI-only GUC tenant/actor shim and test policy rows. It is a
-concurrency regression test, not production signed-context/KMS certification,
-a high-volume load benchmark, or a guarantee of performance under production
-traffic. Production signed-context isolation is tested separately.
+The test also injects a controlled reservation-insert failure and asserts that
+both the quota budget update and reservation row roll back atomically. It uses a
+CI-only GUC tenant/actor shim and test policy rows. It is a concurrency and
+transaction-atomicity regression test, not production signed-context/KMS
+certification, a high-volume load benchmark, or a guarantee of performance under
+production traffic. Production signed-context isolation is tested separately.
