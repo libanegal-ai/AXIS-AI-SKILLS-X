@@ -19,6 +19,10 @@ on:
       - "services/agent_registry/**"
       - "services/product_surface_gateway/**"
       - "services/infrastructure-http-host/**"
+      - "services/commerce_orchestration/**"
+      - "services/payments/**"
+      - "services/finance/**"
+      - "services/production_readiness/**"
       - "services/identity/**"
       - ".github/workflows/axis-completion-release-conformance.yml"
   workflow_dispatch:
@@ -41,7 +45,9 @@ jobs:
       - name: Install identity verification dependency
         run: python -m pip install --disable-pip-version-check -r services/identity/requirements.txt
       - name: Compile release services
-        run: python -m compileall -q services/ai_engine_registry services/agent_registry services/product_surface_gateway services/infrastructure-http-host
+        run: python -m compileall -q services/ai_engine_registry services/agent_registry services/product_surface_gateway services/infrastructure-http-host services/commerce_orchestration services/payments services/finance services/production_readiness services/identity
+      - name: Test strict production OIDC configuration
+        run: python -m unittest discover -s services/identity/tests -p 'test_production_config.py' -v
       - name: Test production release evidence gates
         run: python -m unittest discover -s services/production_readiness/tests -p 'test_*.py' -v
       - name: Test all 30 analytical engine implementations
