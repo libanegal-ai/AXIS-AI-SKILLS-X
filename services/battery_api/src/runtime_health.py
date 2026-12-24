@@ -19,10 +19,9 @@ class RuntimeHealth:
         if path == "/readyz":
             try:
                 with self.pool.connection(timeout=self.timeout) as connection:
-                    with connection.cursor() as cursor:
-                        cursor.execute("SELECT 1")
-                        if cursor.fetchone() != (1,):
-                            raise RuntimeError("database readiness query failed")
+                    result = connection.execute("SELECT 1").fetchone()
+                    if result != (1,):
+                        raise RuntimeError("database readiness query failed")
                 return self._respond(start_response, 200, {"status": "ready"})
             except Exception:
                 return self._respond(start_response, 503, {"status": "not_ready"})
