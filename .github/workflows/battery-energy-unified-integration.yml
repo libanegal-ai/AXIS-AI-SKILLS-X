@@ -2,7 +2,7 @@ name: Battery energy unified integration conformance
 on:
   push:
     paths:
-      - 'services/battery_energy_integration/**'
+      - 'services/battery_energy_integration/**'\n      - 'requirements-battery-ci.txt'
       - 'standards/battery-energy/skill-execution-*.json'
       - '.github/workflows/battery-energy-unified-integration.yml'
   pull_request:
@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install pinned schema validator
+        run: python -m pip install -r requirements-battery-ci.txt
       - name: Validate schemas
         run: |
           python -m json.tool standards/battery-energy/skill-execution-input.schema.json >/dev/null
