@@ -1,8 +1,9 @@
 \set ON_ERROR_STOP on
--- CI-only trusted-context shim. Production uses identity/003 signed context and KMS keys.
+-- CI-only trusted-context shim. Production uses signed identity context and KMS keys.
 CREATE ROLE axis_skills_app NOLOGIN NOSUPERUSER NOBYPASSRLS;
 CREATE ROLE axis_skills_owner NOLOGIN NOSUPERUSER NOBYPASSRLS;
 CREATE ROLE axis_gcti_writer NOLOGIN NOSUPERUSER NOBYPASSRLS;
+
 CREATE OR REPLACE FUNCTION axis_current_tenant_id()
 RETURNS uuid LANGUAGE sql STABLE AS $$
  SELECT nullif(current_setting('axis.tenant_id', true), '')::uuid
@@ -11,24 +12,29 @@ CREATE OR REPLACE FUNCTION axis_current_actor_id()
 RETURNS uuid LANGUAGE sql STABLE AS $$
  SELECT nullif(current_setting('axis.actor_id', true), '')::uuid
 $$;
+
 GRANT USAGE ON SCHEMA public TO axis_skills_app;
+GRANT USAGE ON SCHEMA public TO axis_gcti_writer;
 \i services/skills_registry/migrations/004_skill_registry.sql
 \i services/skills_registry/migrations/005_gcti_quota_evidence.sql
+
 GRANT SELECT, INSERT ON axis_skill_registry_versions TO axis_skills_app;
 GRANT SELECT ON axis_gcti_policy_decisions TO axis_skills_app;
-GRANT USAGE ON SCHEMA public TO axis_gcti_writer;
 GRANT SELECT, INSERT ON axis_gcti_policy_decisions TO axis_gcti_writer;
-GRANT SELECT, INSERT ON axis_skill_execution_evidence TO axis_skills_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON axis_skill_execution_evidence TO axis_skills_app;
 GRANT SELECT ON axis_skill_quota_budgets, axis_skill_quota_reservations TO axis_skills_app;
-GRANT EXECUTE ON FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,char(64),bigint,char(3),uuid) TO axis_skills_app;
+GRANT EXECUTE ON FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,character,bigint,character,uuid) TO axis_skills_app;
 GRANT EXECUTE ON FUNCTION axis_skill_quota_settle(uuid,varchar,bigint) TO axis_skills_app;
 
+-- Seed quota as the database administrator; application roles cannot change limits.
 INSERT INTO axis_skill_quota_budgets(tenant_id,actor_id,currency,quota_limit_minor)
-VALUES ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','GBP',1000);
+VALUES ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','GBP',1000);
 
 SET ROLE axis_skills_app;
 SELECT set_config('axis.tenant_id','11111111-1111-4111-8111-111111111111',false);
 SELECT set_config('axis.actor_id','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
+
 INSERT INTO axis_skill_registry_versions
  (tenant_id,skill_id,skill_version,manifest_version,manifest_json,manifest_sha256,
   package_sha256,source_commit,lifecycle_status,created_by)
@@ -37,12 +43,13 @@ VALUES
   '{"skill":{"id":"axis.live.test","version":"1.0.0"}}'::jsonb,
   repeat('1',64),repeat('2',64),repeat('3',40),'draft',
   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
-DO $
+
+DO $$
 BEGIN
- IF (SELECT count(*) FROM axis_skill_registry_versions)<>1 THEN
+ IF (SELECT count(*) FROM axis_skill_registry_versions) <> 1 THEN
    RAISE EXCEPTION 'tenant A registry read failed';
  END IF;
-END $;
+END $$;
 
 RESET ROLE;
 SET ROLE axis_gcti_writer;
@@ -52,10 +59,14 @@ VALUES
  ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'axis.demo.skill','1.0.0',repeat('a',64),'gcti-test-v1','allow','[]')
 RETURNING decision_id AS policy_decision_id \gset
+
+RESET ROLE;
+SET ROLE axis_skills_app;
 SELECT reservation_id AS first_reservation_id
  FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','idem-live-000001',
       repeat('a',64),300,'GBP',:'policy_decision_id'::uuid)
  WHERE reservation_status='reserved' \gset
+
 DO $$
 DECLARE v_reserved bigint; v_spent bigint;
 BEGIN
@@ -63,7 +74,8 @@ BEGIN
   WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP';
  IF v_reserved<>300 OR v_spent<>0 THEN RAISE EXCEPTION 'reservation accounting incorrect'; END IF;
 END $$;
--- Same request must replay the original reservation and must not double-reserve.
+
+-- Same request replays the existing reservation without double-reserving.
 DO $$
 DECLARE v_id uuid; v_status text; v_reserved bigint;
 BEGIN
@@ -75,14 +87,19 @@ BEGIN
   WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP';
  IF v_reserved<>300 THEN RAISE EXCEPTION 'idempotent replay double charged'; END IF;
 END $$;
+
+-- Same key with a different payload must not reserve quota.
 DO $$
 DECLARE v_id uuid; v_status text;
 BEGIN
  SELECT reservation_id,reservation_status INTO v_id,v_status
  FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','idem-live-000001',
       repeat('b',64),300,'GBP',NULL);
- IF v_id IS NOT NULL OR v_status<>'idempotency_conflict' THEN RAISE EXCEPTION 'idempotency conflict not blocked'; END IF;
+ IF v_id IS NOT NULL OR v_status<>'idempotency_conflict' THEN
+   RAISE EXCEPTION 'idempotency conflict not blocked';
+ END IF;
 END $$;
+
 -- A reservation exceeding remaining quota must be rejected.
 DO $$
 DECLARE v_id uuid; v_status text;
@@ -90,24 +107,32 @@ BEGIN
  SELECT reservation_id,reservation_status INTO v_id,v_status
  FROM axis_skill_quota_reserve('axis.demo.skill','1.0.0','idem-live-000002',
       repeat('c',64),800,'GBP',NULL);
- IF v_id IS NOT NULL OR v_status<>'quota_exceeded' THEN RAISE EXCEPTION 'quota overrun not blocked'; END IF;
+ IF v_id IS NOT NULL OR v_status<>'quota_exceeded' THEN
+   RAISE EXCEPTION 'quota overrun not blocked';
+ END IF;
 END $$;
+
 SELECT axis_skill_quota_settle(:'first_reservation_id'::uuid,'settled',250);
 DO $$
-DECLARE v_reserved bigint; v_spent bigint;
+DECLARE v_reserved bigint; v_spent bigint; v_id uuid;
 BEGIN
  SELECT reserved_minor,spent_minor INTO v_reserved,v_spent FROM axis_skill_quota_budgets
   WHERE tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id() AND currency='GBP';
  IF v_reserved<>0 OR v_spent<>250 THEN RAISE EXCEPTION 'settlement accounting incorrect'; END IF;
- IF axis_skill_quota_settle((SELECT reservation_id FROM axis_skill_quota_reservations WHERE idempotency_key='idem-live-000001'),'settled',250)<>'idempotent_replay' THEN
+ SELECT reservation_id INTO v_id FROM axis_skill_quota_reservations
+  WHERE idempotency_key='idem-live-000001';
+ IF axis_skill_quota_settle(v_id,'settled',250)<>'idempotent_replay' THEN
    RAISE EXCEPTION 'settlement replay failed';
  END IF;
 END $$;
+
 INSERT INTO axis_skill_execution_evidence
  (tenant_id,actor_id,reservation_id,event_type,payload_json,payload_sha256,event_key)
 VALUES
  (axis_current_tenant_id(),axis_current_actor_id(),:'first_reservation_id'::uuid,
   'skills.execution.settled','{"source":"live-postgres-ci"}',repeat('d',64),repeat('f',64));
+
+-- Append-only trigger must reject mutation even when UPDATE privilege exists.
 DO $$
 BEGIN
  BEGIN
@@ -118,9 +143,8 @@ BEGIN
   IF SQLERRM='evidence mutation unexpectedly succeeded' THEN RAISE; END IF;
  END;
 END $$;
--- Tenant B sees none of tenant A records and cannot insert into tenant A scope.
-RESET ROLE;
-SET ROLE axis_skills_app;
+
+-- Tenant B sees no tenant A data and cannot write into tenant A's scope.
 SELECT set_config('axis.tenant_id','22222222-2222-4222-8222-222222222222',false);
 SELECT set_config('axis.actor_id','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false);
 DO $$
@@ -135,19 +159,23 @@ DO $$
 BEGIN
  BEGIN
   INSERT INTO axis_skill_execution_evidence
-   (tenant_id,actor_id,event_type,payload_json,payload_sha256)
+   (tenant_id,actor_id,event_type,payload_json,payload_sha256,event_key)
   VALUES ('11111111-1111-4111-8111-111111111111',
-          'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','cross.tenant.write','{}',repeat('e',64));
+          'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','cross.tenant.write','{}',repeat('e',64),repeat('a',64));
   RAISE EXCEPTION 'cross-tenant insert unexpectedly succeeded';
  EXCEPTION WHEN insufficient_privilege THEN NULL;
  END;
 END $$;
+
 RESET ROLE;
 DO $$
 DECLARE t text;
 BEGIN
- FOREACH t IN ARRAY ARRAY['axis_skill_registry_versions','axis_skill_quota_budgets',
-  'axis_gcti_policy_decisions','axis_skill_quota_reservations','axis_skill_execution_evidence'] LOOP
+ FOREACH t IN ARRAY ARRAY[
+  'axis_skill_registry_versions','axis_skill_quota_budgets',
+  'axis_gcti_policy_decisions','axis_skill_quota_reservations',
+  'axis_skill_execution_evidence'
+ ] LOOP
   IF NOT (SELECT relforcerowsecurity FROM pg_class WHERE oid=to_regclass(t)) THEN
    RAISE EXCEPTION 'FORCE RLS missing on %',t;
   END IF;
