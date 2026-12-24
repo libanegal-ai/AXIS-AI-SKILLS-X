@@ -35,8 +35,8 @@ Important scope limitation: JSON parsing does **not** validate JSON Schema seman
 | Independent verification of ownership / chain of title | Not performed |
 | Third-party rights and dependency clearance | Not yet evidenced for every artefact |
 | External commercial distribution rights record | **BLOCKED pending documented rights record** |
-| 16-package automated test execution | Workflow added; run result must be checked for the exact commit |
-| JSON Schema dialect validation | Not yet implemented by this workflow |
+| 16-package automated test execution | **PASSED — 16/16** on run `51628307745` (exact run evidence linked below) |
+| JSON Schema dialect validation | Validator and repository-wide CI gate added; execution result for the new gate still pending |
 | Chemistry/application and laboratory validation | **BLOCKED** |
 | Hardware/BMS/OEM/charger interoperability | **BLOCKED** |
 | Independent security and privacy review | **BLOCKED** |
@@ -50,3 +50,37 @@ The 16 Skills remain decision-support and evidence-workflow components. They do 
 ## 5. Evidence discipline
 
 A successful matrix run will demonstrate only that the selected JSON files parse and the 16 package Python unit-test commands complete successfully on that commit. It will not, by itself, promote any package to production-grade status.
+
+## 6. CI evidence recorded
+
+The following GitHub Actions runs were inspected:
+
+- **16/16 package matrix:** run [51628307745](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51628307745) — all 16 package jobs completed successfully.
+- **Battery package conformance:** run [51628672289](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51628672289) — conformance job completed successfully.
+- **All-16 matrix:** run [51628679557](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51628679557) — completed successfully.
+
+These are automated repository checks only. They are not independent domain validation, cybersecurity assurance, regulatory approval or operational production acceptance.
+
+## 7. Additional repository-wide validation gate
+
+The CI workflow now includes a separate repository-wide conformance job that installs the pinned JSON Schema validator from `requirements-battery-ci.txt` and runs `scripts/validate_battery_energy.py`. The validator checks:
+- expected package count and required package artefacts;
+- supported manifest structures, execution restrictions and callable entrypoints;
+- JSON Schema Draft 2020-12 schema validity;
+- the Python unit-test suite for each package.
+
+The expanded job was added after the successful runs listed above. Its own execution result has not yet been verified; therefore schema validation is not marked passed.
+
+## 8. Production release gate checklist
+
+No package may be promoted to production-approved until its evidence pack includes, at minimum:
+
+1. **Rights and supply chain:** documented chain of title or owner authorisation suitable for the release, third-party licence inventory, dependency review and SBOM.
+2. **Engineering quality:** all package tests, schema validation, static analysis, type checks where applicable, coverage thresholds and reproducible build evidence.
+3. **Security:** threat model, tenant-isolation tests, secrets handling, dependency vulnerability review, signed build artefacts, independent penetration test and remediation closure.
+4. **Battery-domain validation:** chemistry- and application-specific requirements, representative datasets with documented rights, measurement traceability, calibrated test equipment, qualified laboratory/engineering review and documented limitations.
+5. **Interoperability:** controlled tests against authorised BMS, OEM, charger and fleet interfaces; no bypass or replacement of protective controls.
+6. **Operational readiness:** staging acceptance, monitoring and alerting, incident response, backup/restore and disaster-recovery rehearsal, rollback plan and support ownership.
+7. **Release governance:** named accountable approvers, exact immutable release commit/image digest, signed evidence records and change-control approval.
+
+The above gates must be evaluated per Skill and per supported battery chemistry/application where relevant. A shared CI pass cannot substitute for a domain-specific acceptance record.
