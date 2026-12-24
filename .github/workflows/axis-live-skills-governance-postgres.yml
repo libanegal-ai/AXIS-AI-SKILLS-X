@@ -32,6 +32,15 @@ jobs:
           --health-retries 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run governance and execution recovery adapter tests
+        env:
+          PYTHONPATH: services/skills_registry/src
+        run: |
+          python -m unittest discover -s services/skills_registry/tests -p 'test_postgres_governance.py' -v
+          python -m unittest discover -s services/skills_registry/tests -p 'test_execution_recovery.py' -v
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Apply migrations and run live governance tests
