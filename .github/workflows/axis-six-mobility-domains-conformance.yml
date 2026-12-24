@@ -103,7 +103,7 @@ jobs:
       - name: Run orchestration policy, quota and fail-closed tests
         working-directory: services/skills-orchestrator/src
         env:
-          PYTHONPATH: ../src
+          PYTHONPATH: services/production_readiness/src:../src
         run: python -m unittest discover -s ../tests -v
       - name: Run Developer API delegation tests
         working-directory: services/developer-api/src
