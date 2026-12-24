@@ -299,3 +299,10 @@ Its long-term ambition is to become an interoperable intelligence infrastructure
 ### Cyber Resilience & Critical Infrastructure Protection
 
 Six additional defensive, read-only Skills extend the cross-domain Safety & Security vertical: Cyber Asset Inventory Intelligence; Vulnerability Exposure Prioritisation; Secure Configuration Posture Review; Backup & Recovery Resilience Assurance; Identity & Access Governance Review; and Security Event Evidence Correlation. They analyse authorised, pre-collected evidence only. They do not scan target systems, exploit vulnerabilities, collect credentials, execute malware, change accounts, remediate systems or contain incidents. All outputs require qualified human review. These remain draft Skills without production approval or commercial permission.
+
+
+## Smart Infrastructure & Digital Twin
+
+AXIS now includes six draft cross-domain infrastructure Skills: asset identity registry; spatial/topology mapping; telemetry data quality; digital-twin state reconciliation; maintenance lifecycle intelligence; and utility dependency impact. A separate read-only reference core validates tenant-scoped asset snapshots, evidence-linked relationships, deterministic hashes and snapshot differences.
+
+Architecture: [AXIS Smart Infrastructure & Digital Twin v1.0](docs/engineering/AXIS-SMART-INFRASTRUCTURE-DIGITAL-TWIN-ARCHITECTURE-v1.0.md). The current implementation validates synthetic or customer-supplied records only. It is not a live digital twin and has no BMS, SCADA, IoT, GIS or CMMS connector, no operational write path and no actuator capability.
