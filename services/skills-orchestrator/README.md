@@ -45,8 +45,9 @@ Pass the orchestrator instance to DeveloperAPIGateway(..., orchestrator=...). In
 
 ## Recovery safety
 
-SkillOrchestrator now requires recovery_register as a mandatory host adapter.
-It creates the recovery case before dispatch. The registry recovery module exposes
+SkillOrchestrator requires a durable recovery case before dispatch. The PostgreSQL
+quota adapter returns that case atomically with the reservation; alternate host
+adapters must provide recovery_register as a fallback. The registry recovery module exposes
 ExecutionRecoveryCoordinator.recover_pending(...) for scheduled workers.
 The worker may inspect and reconcile an existing runtime operation by its original
 idempotency key, but has no runtime execution capability. It only settles quota
