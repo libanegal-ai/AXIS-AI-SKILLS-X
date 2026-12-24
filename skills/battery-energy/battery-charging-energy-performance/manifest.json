@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "status": "draft",
   "domain": "battery-energy",
-  "entrypoint": "src/charging.py",
+  "entrypoint": "src/charging.py:analyse",
   "commercialUseAllowed": false,
   "execution": {
     "mode": "local-reference",
