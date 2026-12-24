@@ -158,3 +158,34 @@ Every repository service, domain workspace, Skill standard, migration, API, work
 7. Schedule physical hardware and external-system testing only after lawful access, documented permissions and approved test plans.
 
 **Release gate:** no component is production-approved solely because its automated tests pass. Production requires the relevant live integration, security, legal, operational, safety and human-governance evidence.
+
+## Interactive prototype milestone — 24 December 2026
+
+**Deliverable:** `apps/axis-universal-mobility-prototype/index.html`  
+**Guide:** `docs/product/AXIS-INTERACTIVE-PROTOTYPE-GUIDE-v0.1.0.md`  
+**Status:** Implemented as a browser-only interactive product prototype; CI conformance pending.
+
+The prototype consolidates these journeys into one workspace:
+- Overview and seven mobility domains.
+- Synthetic asset registry with search/filter and provisional in-session asset creation.
+- Representative Skills catalogue with search/filter.
+- Synthetic evidence metadata vault and sample metadata creation.
+- Deterministic governance/execution simulation.
+- Trust/GCTI, marketplace, finance and developer API previews.
+- Responsive navigation for desktop and mobile.
+
+### Prototype verification scope
+- 39 HTML IDs inspected; no duplicate IDs found.
+- All 10 navigation targets map to an existing page section.
+- One inline JavaScript bundle; no external script, iframe or form submission.
+- No browser network APIs or browser persistence APIs found in the prototype.
+- Synthetic data and explicit non-production/safety boundaries are displayed.
+- Automated checks are defined in `.github/workflows/axis-prototype-conformance.yml`.
+
+### CI evidence state
+Latest observed run: [AXIS Interactive Prototype Conformance — 51617044167](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51617044167). At register update time it was queued; no passing test result is claimed.
+
+### What this milestone does not establish
+This is not a production frontend, deployed website, live API integration, authenticated multi-tenant application, actual AI Skill execution, real evidence upload, payment or payout service, operational digital twin, live mobility connector, safety approval, regulatory certification or independent security assurance.
+
+The project has reached an interactive prototype milestone. Backend integration, production hosting, external system permissions, independent assurance and release approval remain separate milestones.
