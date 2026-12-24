@@ -43,8 +43,8 @@ unique 100-minor-unit reservations against a 500-minor-unit budget; the expected
 result is exactly five reservations and eleven quota denials per tenant. Eight
 simultaneous calls with one identical idempotency key must produce one new
 reservation and seven replays. Final tenant-scoped ledger checks require exactly
-500 reserved, zero spent and six reservation rows for tenant A (five unique
-reservations plus the shared idempotent request), and 500/zero/six for tenant B.
+600 reserved, zero spent and six reservation rows for tenant A (five unique
+reservations plus the shared idempotent request), and 500/zero/five for tenant B.
 
 The test uses a CI-only GUC tenant/actor shim and test policy rows. It is a
 concurrency regression test, not production signed-context/KMS certification,
