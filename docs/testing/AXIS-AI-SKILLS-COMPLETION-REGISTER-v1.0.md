@@ -321,3 +321,14 @@ No live Registry/PostgreSQL registration, API-to-policy-to-runtime transaction, 
 - CI: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51605497864
 - This CI validates offline package contracts and synthetic reference logic only. No production deployment, live integration, safety certification, statutory compliance, cybersecurity assurance or commercial-use permission is claimed.
 - Outstanding: connector-specific permissions and contracts, signed source identity, production identity/KMS, secure ingestion and event storage, site acceptance, data retention and privacy review, graph scale/performance testing, recovery/availability testing, independent cyber and engineering assurance.
+
+
+## 2026-12-24 — Live Infrastructure Integration Framework
+
+- Added `services/infrastructure-connectors/` with a transport-neutral event envelope, tenant/source-scoped read-only grants, asset/event allowlists, injected signature verification, canonical payload SHA-256 and an injected atomic persistence/idempotency boundary.
+- Added offline tests for accepted read-only events, cross-tenant denial, invalid signatures, asset/event allowlist denial, duplicate idempotency, timezone enforcement, write-capable grant rejection and unsupported control fields.
+- Defined BMS, CMMS/EAM, IoT gateway and GIS source-family contracts. No vendor-specific or live adapters are implemented.
+- Added `docs/engineering/AXIS-LIVE-INFRASTRUCTURE-INTEGRATION-CONNECTOR-CONTRACT-v1.0.md` with security architecture, event reliability, rollout gates and operational safety boundaries.
+- Added a dedicated CI job. CI evidence pending at this commit; no claim of passing connector tests until the run completes.
+- Production prerequisites: authenticated OIDC tenant context; KMS/HSM-backed source signing and verification; transactional durable idempotency and append-only audit; connector permissions; encryption; retention; revocation; monitoring; independent security/privacy review and pilot acceptance.
+- No external network access, credentials, operational writes, actuator commands, alarm operations, utility switching, machinery control or emergency dispatch are included. No production deployment, safety certification, legal compliance or commercial-use permission is claimed.

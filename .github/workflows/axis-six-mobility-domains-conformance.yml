@@ -12,6 +12,7 @@ on:
       - 'skills/safety-security/**'
       - 'services/mobility-domain-integration/**'
       - 'services/infrastructure-digital-twin/**'
+      - 'services/infrastructure-connectors/**'
       - 'services/skills-orchestrator/**'
       - 'services/developer-api/src/**'
       - 'services/developer-api/tests/**'
@@ -109,3 +110,15 @@ jobs:
         run: python -m compileall -q services/infrastructure-digital-twin
       - name: Run digital twin core tests
         run: python -m unittest discover -s services/infrastructure-digital-twin/tests -v
+
+  infrastructure-connector-contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile connector contracts
+        run: python -m compileall -q services/infrastructure-connectors
+      - name: Run authorised-source gateway tests
+        run: python -m unittest discover -s services/infrastructure-connectors/tests -v

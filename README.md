@@ -306,3 +306,13 @@ Six additional defensive, read-only Skills extend the cross-domain Safety & Secu
 AXIS now includes six draft cross-domain infrastructure Skills: asset identity registry; spatial/topology mapping; telemetry data quality; digital-twin state reconciliation; maintenance lifecycle intelligence; and utility dependency impact. A separate read-only reference core validates tenant-scoped asset snapshots, evidence-linked relationships, deterministic hashes and snapshot differences.
 
 Architecture: [AXIS Smart Infrastructure & Digital Twin v1.0](docs/engineering/AXIS-SMART-INFRASTRUCTURE-DIGITAL-TWIN-ARCHITECTURE-v1.0.md). The current implementation validates synthetic or customer-supplied records only. It is not a live digital twin and has no BMS, SCADA, IoT, GIS or CMMS connector, no operational write path and no actuator capability.
+
+
+## Live Infrastructure Integration Framework
+
+A transport-neutral, read-only connector contract now defines tenant/source grants, asset and event allowlists, injected source-signature verification, canonical payload digests and idempotent persistence boundaries. Connector families are specified for BMS, CMMS/EAM, IoT gateways and GIS.
+
+- [Connector framework](services/infrastructure-connectors/README.md)
+- [Live integration contract and deployment plan](docs/engineering/AXIS-LIVE-INFRASTRUCTURE-INTEGRATION-CONNECTOR-CONTRACT-v1.0.md)
+
+This is an offline reference gateway only. It contains no vendor-specific adapter, live network client, production key management, database implementation, write scope or actuator/control-plane interface. Test signatures are fixtures, not cryptographic proof.

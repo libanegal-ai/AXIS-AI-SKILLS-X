@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Authorised Connector Event Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenant_ref",
+    "source_ref",
+    "event_id",
+    "idempotency_key",
+    "event_type",
+    "asset_ref",
+    "observed_at",
+    "payload",
+    "signature"
+  ],
+  "properties": {
+    "tenant_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "event_type": {
+      "enum": [
+        "asset.telemetry.snapshot",
+        "asset.inventory.updated",
+        "asset.maintenance.evidence",
+        "asset.condition.observed",
+        "asset.relationship.updated"
+      ]
+    },
+    "asset_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "payload": {
+      "type": "object"
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
