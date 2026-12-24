@@ -35,6 +35,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install cryptographic test dependency
+        run: python -m pip install --disable-pip-version-check cryptography
       - name: Run governance and execution recovery adapter tests
         env:
           PYTHONPATH: services/skills_registry/src
@@ -42,6 +44,7 @@ jobs:
           python -m unittest discover -s services/skills_registry/tests -p 'test_postgres_governance.py' -v
           python -m unittest discover -s services/skills_registry/tests -p 'test_execution_recovery.py' -v
           python -m unittest discover -s services/skills_registry/tests -p 'test_runtime_receipts.py' -v
+          python -m unittest discover -s services/skills_registry/tests -p 'test_runtime_receipt_jwks_integration.py' -v
           python -m unittest discover -s services/skills_registry/tests -p 'test_recovery_worker_service.py' -v
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
