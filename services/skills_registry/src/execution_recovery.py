@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 import uuid
-from typing import Any, Callable, Mapping
+from typing import Any, Mapping
 
 _SHA = re.compile(r"^[a-f0-9]{64}$")
 _KEY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$")
@@ -118,8 +118,8 @@ class ExecutionRecoveryCoordinator:
         }
         if any(receipt.get(k) != v for k, v in expected.items()):
             result = self.store.recovery_finalize(
-                reservation_id=reservation_id, tenant_id=tenant_id,
-                actor_id=actor_id, worker_id=self.worker_id,
+                reservation_id=reservation, tenant_id=tenant,
+                actor_id=actor, worker_id=self.worker_id,
                 runtime_status="unknown", actual_cost_minor=0,
                 result_sha256="", execution_id="",
                 error_code="runtime_receipt_binding_mismatch",
