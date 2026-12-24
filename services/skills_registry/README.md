@@ -38,13 +38,14 @@ The quota SECURITY DEFINER functions are owned by a separately provisioned `axis
 
 `tests/integration/run_live_quota_stress.sh` provisions an isolated PostgreSQL 16
 CI database using migrations 004 and 005, then launches 32 concurrent independent
-psql sessions across two tenant/actor pairs (16 per tenant). Each tenant receives 16 simultaneous
-unique 100-minor-unit reservations against a 500-minor-unit budget; the expected
-result is exactly five reservations and eleven quota denials per tenant. Eight
-simultaneous calls with one identical idempotency key must produce one new
-reservation and seven replays. Final tenant-scoped ledger checks require exactly
-600 reserved, zero spent and six reservation rows for tenant A (five unique
-reservations plus the shared idempotent request), and 500/zero/five for tenant B.
+psql sessions across two tenant/actor pairs (16 per tenant). Tenant A receives 16 simultaneous unique 100-minor-unit reservations against a
+700-minor-unit budget (six reservations and ten quota denials); tenant B receives
+the same burst against a 500-minor-unit budget (five reservations and eleven
+quota denials). Eight simultaneous calls with one identical idempotency key must
+produce one new reservation and seven replays. Final tenant-scoped ledger checks
+require exactly 700 reserved, zero spent and seven reservation rows for tenant A
+(six unique reservations plus the shared idempotent request), and 500/zero/five
+for tenant B.
 
 The test uses a CI-only GUC tenant/actor shim and test policy rows. It is a
 concurrency regression test, not production signed-context/KMS certification,
