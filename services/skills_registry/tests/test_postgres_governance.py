@@ -116,6 +116,19 @@ class GovernanceTests(unittest.TestCase):
         self.assertEqual(self.tx.calls[-1], (TENANT, ACTOR))
         self.assertEqual(self.tx.cursors[-1].params[1], "cancelled")
 
+    def test_recovery_operations_require_separate_worker_transaction(self):
+        app_tx, recovery_tx = FakeTransactions(), FakeTransactions()
+        store = PostgresSkillsGovernanceStore(
+            transaction_for_identity=app_tx.transaction,
+            recovery_transaction_for_identity=recovery_tx.transaction)
+        store.recovery_pending(tenant_id=TENANT, actor_id=ACTOR, limit=5)
+        self.assertEqual(app_tx.calls, [])
+        self.assertEqual(recovery_tx.calls, [(TENANT, ACTOR)])
+
+    def test_missing_recovery_worker_adapter_is_rejected(self):
+        with self.assertRaisesRegex(TypeError, "dedicated recovery worker"):
+            PostgresSkillsGovernanceStore(transaction_for_identity=self.tx.transaction)
+
     def test_recovery_pending_discovery_is_tenant_actor_bound(self):
         rows = self.store.recovery_pending(
             tenant_id=TENANT, actor_id=ACTOR, limit=10)
