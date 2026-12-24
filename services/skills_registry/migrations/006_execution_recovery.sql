@@ -27,7 +27,9 @@ CREATE TABLE IF NOT EXISTS axis_skill_execution_recovery (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   settled_at timestamptz,
-  UNIQUE (tenant_id, actor_id, idempotency_key)
+  UNIQUE (tenant_id, actor_id, idempotency_key),
+  CHECK ((status='leased') = (lease_owner IS NOT NULL AND lease_expires_at IS NOT NULL)),
+  CHECK ((status='settled') = (settled_at IS NOT NULL))
 );
 
 CREATE TABLE IF NOT EXISTS axis_skill_execution_recovery_events (
