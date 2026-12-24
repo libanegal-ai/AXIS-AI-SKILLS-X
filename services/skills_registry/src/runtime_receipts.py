@@ -108,10 +108,13 @@ class SignedRuntimeReceiptInspector:
             raise RuntimeReceiptError("receipt audience mismatch")
         issued = claims.get("iat")
         expires = claims.get("exp")
+        not_before = claims.get("nbf", issued)
         if (isinstance(issued, bool) or not isinstance(issued, (int, float))
                 or isinstance(expires, bool) or not isinstance(expires, (int, float))
-                or issued > now + self._skew or expires < now - self._skew
-                or expires <= issued or expires - issued > self._max_lifetime):
+                or isinstance(not_before, bool) or not isinstance(not_before, (int, float))
+                or issued > now + self._skew or not_before > now + self._skew
+                or expires < now - self._skew or expires <= issued
+                or not_before > expires or expires - issued > self._max_lifetime):
             raise RuntimeReceiptError("receipt time claims invalid")
         if not isinstance(claims.get("jti"), str) or not claims["jti"] or len(claims["jti"]) > 256:
             raise RuntimeReceiptError("receipt unique identifier missing")
