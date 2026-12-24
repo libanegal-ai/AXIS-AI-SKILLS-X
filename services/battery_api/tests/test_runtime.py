@@ -63,7 +63,7 @@ class RuntimeHealthTests(unittest.TestCase):
             def __exit__(self, *args):
                 return False
             def cursor(self):
-                return RuntimeHealthTests.RuntimeHealthTests.Cursor()
+                return RuntimeHealthTests.Cursor()
         class Cursor:
             def __enter__(self):
                 return self
