@@ -17,9 +17,25 @@ GRANT EXECUTE ON FUNCTION axis_skill_quota_settle(uuid,varchar,bigint) TO axis_s
 INSERT INTO axis_skill_quota_budgets(tenant_id,actor_id,currency,quota_limit_minor)
 VALUES
  ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','GBP',600),
- ('22222222-2222-4222-8222-222222222222','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','GBP',500);
+ ('22222222-2222-4222-8222-222222222222','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','GBP',500),
+ ('11111111-1111-4111-8111-111111111111','cccccccc-cccc-4ccc-8ccc-cccccccccccc','GBP',100);
 INSERT INTO axis_gcti_policy_decisions
  (decision_id,tenant_id,actor_id,skill_id,skill_version,input_sha256,policy_version,decision,reason_codes)
 VALUES
  ('aaaaaaaa-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','axis.concurrent','1.0.0',repeat('a',64),'stress-v1','allow','[]'),
- ('bbbbbbbb-0000-4000-8000-000000000002','22222222-2222-4222-8222-222222222222','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','axis.concurrent','1.0.0',repeat('a',64),'stress-v1','allow','[]');
+ ('bbbbbbbb-0000-4000-8000-000000000002','22222222-2222-4222-8222-222222222222','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','axis.concurrent','1.0.0',repeat('a',64),'stress-v1','allow','[]'),
+ ('cccccccc-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111','cccccccc-cccc-4ccc-8ccc-cccccccccccc','axis.concurrent','1.0.0',repeat('a',64),'stress-v1','allow','[]');
+
+-- Inject a deterministic insert failure to prove the budget update rolls back.
+CREATE OR REPLACE FUNCTION axis_test_fail_quota_insert()
+RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+  IF NEW.idempotency_key='rollback-check-001' THEN
+    RAISE EXCEPTION 'AXIS_TEST_FORCED_INSERT_FAILURE';
+  END IF;
+  RETURN NEW;
+END;
+$;
+CREATE TRIGGER axis_test_quota_insert_failure
+  BEFORE INSERT ON axis_skill_quota_reservations
+  FOR EACH ROW EXECUTE FUNCTION axis_test_fail_quota_insert();
