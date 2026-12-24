@@ -21,7 +21,8 @@ run_call() {
   fi
 }
 
-# Two independent tenants each issue 16 simultaneous unique reservations.
+# Both tenants issue 16 unique reservations concurrently in the same burst.
+pids=()
 for tenant in a b; do
   if [ "$tenant" = a ]; then
     tid="11111111-1111-4111-8111-111111111111"
@@ -32,12 +33,14 @@ for tenant in a b; do
     aid="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
     pid="bbbbbbbb-0000-4000-8000-000000000002"
   fi
-  pids=()
   for n in $(seq -w 1 16); do
     run_call "$tid" "$aid" "$pid" "stress-$tenant-$n" "$tmp/$tenant-$n" &
     pids+=("$!")
   done
-  for pid_job in "${pids[@]}"; do wait "$pid_job"; done
+done
+for pid_job in "${pids[@]}"; do wait "$pid_job"; done
+
+for tenant in a b; do
   reserved="$(cat "$tmp/$tenant-"* | awk '$0=="reserved"{n++} END{print n+0}')"
   exceeded="$(cat "$tmp/$tenant-"* | awk '$0=="quota_exceeded"{n++} END{print n+0}')"
   if [ "$reserved" -ne 5 ] || [ "$exceeded" -ne 11 ]; then
