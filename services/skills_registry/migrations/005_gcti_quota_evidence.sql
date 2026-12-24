@@ -106,7 +106,7 @@ CREATE OR REPLACE FUNCTION axis_skill_quota_reserve(
   p_input_sha256 char(64), p_estimated_cost_minor bigint, p_currency char(3),
   p_policy_decision_id uuid DEFAULT NULL
 ) RETURNS TABLE(reservation_id uuid, reservation_status text)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_tenant uuid := axis_current_tenant_id();
   v_actor uuid := axis_current_actor_id();
@@ -117,7 +117,7 @@ BEGIN
   IF v_tenant IS NULL OR v_actor IS NULL THEN RAISE EXCEPTION 'trusted tenant and actor context required'; END IF;
   IF p_skill_id IS NULL OR p_skill_version IS NULL OR p_idempotency_key IS NULL
      OR length(p_idempotency_key) < 8 OR p_estimated_cost_minor IS NULL OR p_estimated_cost_minor < 0
-     OR p_input_sha256 IS NULL OR p_input_sha256 !~ '^[a-f0-9]{64}
+     OR p_input_sha256 IS NULL OR p_input_sha256 !~ '^[a-f0-9]{64}$'
     RAISE EXCEPTION 'invalid quota reservation input';
   END IF;
 
@@ -169,7 +169,7 @@ $$;
 CREATE OR REPLACE FUNCTION axis_skill_quota_settle(
   p_reservation_id uuid, p_terminal_status varchar,
   p_actual_cost_minor bigint
-) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_tenant uuid := axis_current_tenant_id();
   v_actor uuid := axis_current_actor_id();
@@ -224,7 +224,7 @@ REVOKE ALL ON FUNCTION axis_skill_quota_settle(uuid,varchar,bigint) FROM PUBLIC;
 
 COMMIT;
 
-     OR p_currency IS NULL OR p_currency !~ '^[A-Z]{3}
+     OR p_currency IS NULL OR p_currency !~ '^[A-Z]{3}$' THEN
     RAISE EXCEPTION 'invalid quota reservation input';
   END IF;
 
@@ -268,7 +268,7 @@ $$;
 CREATE OR REPLACE FUNCTION axis_skill_quota_settle(
   p_reservation_id uuid, p_terminal_status varchar,
   p_actual_cost_minor bigint
-) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_tenant uuid := axis_current_tenant_id();
   v_actor uuid := axis_current_actor_id();
@@ -356,7 +356,7 @@ $$;
 CREATE OR REPLACE FUNCTION axis_skill_quota_settle(
   p_reservation_id uuid, p_terminal_status varchar,
   p_actual_cost_minor bigint
-) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_tenant uuid := axis_current_tenant_id();
   v_actor uuid := axis_current_actor_id();
