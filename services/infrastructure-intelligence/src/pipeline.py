@@ -4,6 +4,7 @@ All authentication, source grants, signature verification, tenant mapping and
 persistence are injected. This module performs no network or control actions.
 """
 from __future__ import annotations
+import uuid
 from dependency_graph import build_dependency_graph
 
 
@@ -45,7 +46,11 @@ class InfrastructureIntelligencePipeline:
             raise InfrastructurePipelineError("authenticated_tenant_context_required")
         if not isinstance(scopes,(list,tuple,set)) or "infrastructure:publish" not in scopes:
             raise InfrastructurePipelineError("infrastructure:publish_scope_required")
-        tenant_id=self._tenant_uuid_resolver(tenant_ref)
+        resolved_tenant_id=self._tenant_uuid_resolver(tenant_ref)
+        try:
+            tenant_id=str(uuid.UUID(resolved_tenant_id))
+        except (TypeError,ValueError,AttributeError) as exc:
+            raise InfrastructurePipelineError("trusted tenant resolver must return a valid UUID") from exc
         graph=build_dependency_graph(records,tenant_ref=tenant_id)
         stored=self._graph_store.save_snapshot(tenant_id=tenant_id,graph=graph)
         return {
