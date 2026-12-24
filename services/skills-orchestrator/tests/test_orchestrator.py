@@ -42,7 +42,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(out["quota_status"],"settled")
         self.assertEqual(len(self.policy.calls),1); self.assertEqual(len(self.runtime.calls),1)
         self.assertEqual(self.settlements[0]["status"],"settled")
-        self.assertEqual(self.events[-1]["event_type"],"skills.orchestration.execution_settled")
+        self.assertEqual(self.events[-1]["event_type"],"skills.orchestration.execution_settlement_requested")
     def test_recovery_registration_failure_cancels_and_blocks_dispatch(self):
         self.subject.recovery_register=lambda **kw:(_ for _ in ()).throw(RuntimeError("recovery store offline"))
         with self.assertRaisesRegex(SkillOrchestrationError,"recovery registration failed"):
@@ -74,10 +74,11 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(SkillOrchestrationError,"pre-dispatch audit failed"): self.call()
         self.assertEqual(self.runtime.calls,[])
         self.assertEqual(self.settlements[0]["status"],"cancelled_before_dispatch")
-    def test_runtime_failure_settles_reservation(self):
-        self.subject.runtime.execute=lambda **kw:(_ for _ in ()).throw(RuntimeError("down"))
-        with self.assertRaisesRegex(SkillOrchestrationError,"Runtime failed"): self.call()
-        self.assertEqual(self.settlements[0]["status"],"failed")
+    def test_runtime_transport_failure_leaves_reservation_for_recovery(self):
+        self.subject.runtime.execute=lambda **kw:(_ for _ in ()).throw(RuntimeError("connection lost"))
+        with self.assertRaisesRegex(SkillOrchestrationError,"outcome is unknown"): self.call()
+        self.assertEqual(self.settlements,[])
+        self.assertEqual(self.events[-1]["event_type"],"skills.orchestration.execution_outcome_unknown")
     def test_duplicate_idempotency_replay_never_dispatches_twice(self):
         calls={"count":0}
         def reserve(**kw):
