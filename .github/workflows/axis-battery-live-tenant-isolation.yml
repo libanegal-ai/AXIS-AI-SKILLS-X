@@ -7,6 +7,9 @@ on:
       - "services/identity/migrations/003_signed_tenant_context.sql"
       - "services/infrastructure-persistence/migrations/**"
       - "services/infrastructure-persistence/tests/integration/live_signed_two_tenant_rls.sql"
+      - "services/battery_energy_integration/migrations/**"
+      - "services/battery_energy_repository/migrations/**"
+      - "services/battery_energy_repository/tests/**"
       - ".github/workflows/axis-battery-live-tenant-isolation.yml"
   pull_request:
     paths:
@@ -44,6 +47,19 @@ jobs:
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
+      - name: Apply ordered AXIS identity and battery migrations
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d axis_test -v ON_ERROR_STOP=1 -f services/identity/migrations/001_initial_identity_registry.sql
+          psql -h 127.0.0.1 -U postgres -d axis_test -v ON_ERROR_STOP=1 -f services/identity/migrations/002_rls_and_durable_audit.sql
+          psql -h 127.0.0.1 -U postgres -d axis_test -v ON_ERROR_STOP=1 -f services/identity/migrations/003_signed_tenant_context.sql
+          psql -h 127.0.0.1 -U postgres -d axis_test -v ON_ERROR_STOP=1 -f services/battery_energy_integration/migrations/001_battery_energy_shared_evidence.sql
+          psql -h 127.0.0.1 -U postgres -d axis_test -v ON_ERROR_STOP=1 -f services/battery_energy_repository/migrations/002_battery_energy_production.sql
+          psql -h 127.0.0.1 -U postgres -d axis_test -v ON_ERROR_STOP=1 -f services/battery_energy_repository/migrations/003_signed_tenant_rls.sql
+          expected=5
+          actual=$(psql -h 127.0.0.1 -U postgres -d axis_test -Atc "SELECT count(*) FROM pg_policies WHERE schemaname='public' AND tablename IN ('axis_battery_assets','axis_battery_evidence','axis_battery_skill_runs','axis_battery_audit_events','axis_battery_regulatory_obligations') AND qual LIKE '%axis_current_tenant_id%' AND with_check LIKE '%axis_current_tenant_id%'")
+          test "$actual" = "$expected"
       - name: Execute signed tenant-context and cross-tenant RLS tests
         env:
           PGPASSWORD: postgres
