@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vessel Identity & Voyage Context Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "skill_id",
+    "assessment_type",
+    "tenant_ref",
+    "asset_ref",
+    "source_ref",
+    "evidence_refs",
+    "observed_at",
+    "result_class",
+    "human_review_required",
+    "operational_control_issued",
+    "record_sha256"
+  ],
+  "properties": {
+    "skill_id": {
+      "const": "axis.maritime.vessel-identity-voyage-context"
+    },
+    "assessment_type": {
+      "const": "vessel_voyage_context"
+    },
+    "tenant_ref": {
+      "type": "string"
+    },
+    "asset_ref": {
+      "type": "string"
+    },
+    "source_ref": {
+      "type": "string"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "result_class": {
+      "const": "INFORMATIONAL"
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "operational_control_issued": {
+      "const": false
+    },
+    "record_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
