@@ -5,7 +5,14 @@ on:
     paths:
       - "apps/axis-universal-mobility-prototype/axis-api.js"
       - "apps/axis-universal-mobility-prototype/index.html"
+      - "apps/axis-universal-mobility-prototype/index.html"
       - "services/identity/src/request_gateway.py"
+      - "services/infrastructure-http-host/src/wsgi_app.py"
+      - "services/infrastructure-http-host/src/composition.py"
+      - "services/asset_registry/**"
+      - "services/product_catalog_api/**"
+      - "services/skills_registry/src/catalog_reader.py"
+      - "services/identity/tests/test_request_gateway.py"
       - "tests/mvp-api/**"
       - ".github/workflows/axis-mvp-api-conformance.yml"
   pull_request:
