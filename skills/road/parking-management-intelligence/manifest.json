@@ -1,0 +1,18 @@
+{
+  "skill_id": "axis.road.parking_management_intelligence",
+  "name": "AXIS Road Parking Management Intelligence",
+  "version": "0.1.0",
+  "status": "draft",
+  "description": "Structures caller-supplied parking facility status and capacity counts; estimates availability only from supplied counts.",
+  "entrypoint": "src/skill.py:assess_parking_facility",
+  "input_schema": "schemas/input.schema.json",
+  "output_schema": "schemas/output.schema.json",
+  "permissions": ["road.parking.facilities.assess"],
+  "data_classes": ["internal", "confidential", "personal"],
+  "tenant_isolation_required": true,
+  "network_access": false,
+  "human_approval_required": true,
+  "risk_level": "moderate",
+  "dependencies": [],
+  "rights": {"origin": "first_party_clean_room", "external_commercial_use_allowed": false, "written_approval_required_for_external_distribution": true}
+}
