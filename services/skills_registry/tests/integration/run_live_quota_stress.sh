@@ -12,9 +12,13 @@ trap 'rm -rf "$tmp"' EXIT
 
 run_call() {
   local tenant="$1" actor="$2" policy="$3" key="$4" output="$5"
-  psql -X -qAt -v ON_ERROR_STOP=1 \
+  if ! psql -X -qAt -v ON_ERROR_STOP=1 \
     -c "SET ROLE axis_skills_app; SET axis.tenant_id='$tenant'; SET axis.actor_id='$actor'; SELECT reservation_status FROM axis_skill_quota_reserve('axis.concurrent','1.0.0','$key',repeat('a',64),100,'GBP','$policy'::uuid)" \
-    >"$output"
+    >"$output" 2>"$output.err"; then
+    echo "quota call failed for $key:"
+    cat "$output.err"
+    return 1
+  fi
 }
 
 # Two independent tenants each issue 16 simultaneous unique reservations.
@@ -28,12 +32,14 @@ for tenant in a b; do
     aid="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
     pid="bbbbbbbb-0000-4000-8000-000000000002"
   fi
+  pids=()
   for n in $(seq -w 1 16); do
     run_call "$tid" "$aid" "$pid" "stress-$tenant-$n" "$tmp/$tenant-$n" &
+    pids+=("$!")
   done
-  wait
-  reserved="$(grep -hxc 'reserved' "$tmp/$tenant-"* 2>/dev/null | awk -F: '{s+=$NF} END{print s+0}')"
-  exceeded="$(grep -hxc 'quota_exceeded' "$tmp/$tenant-"* 2>/dev/null | awk -F: '{s+=$NF} END{print s+0}')"
+  for pid_job in "${pids[@]}"; do wait "$pid_job"; done
+  reserved="$(cat "$tmp/$tenant-"* | awk '$0=="reserved"{n++} END{print n+0}')"
+  exceeded="$(cat "$tmp/$tenant-"* | awk '$0=="quota_exceeded"{n++} END{print n+0}')"
   if [ "$reserved" -ne 5 ] || [ "$exceeded" -ne 11 ]; then
     echo "tenant $tenant expected 5 reserved/11 quota_exceeded; got $reserved/$exceeded"
     exit 1
@@ -41,15 +47,17 @@ for tenant in a b; do
 done
 
 # Simultaneous duplicate idempotency requests: exactly one reservation, the rest replay.
+pids=()
 for n in $(seq -w 1 8); do
   run_call "11111111-1111-4111-8111-111111111111" \
     "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" \
     "aaaaaaaa-0000-4000-8000-000000000001" \
     "same-idempotency-key-001" "$tmp/replay-$n" &
+  pids+=("$!")
 done
-wait
-first="$(grep -hxc 'reserved' "$tmp"/replay-* 2>/dev/null | awk -F: '{s+=$NF} END{print s+0}')"
-replays="$(grep -hxc 'replay:reserved' "$tmp"/replay-* 2>/dev/null | awk -F: '{s+=$NF} END{print s+0}')"
+for pid_job in "${pids[@]}"; do wait "$pid_job"; done
+first="$(cat "$tmp"/replay-* | awk '$0=="reserved"{n++} END{print n+0}')"
+replays="$(cat "$tmp"/replay-* | awk '$0=="replay:reserved"{n++} END{print n+0}')"
 if [ "$first" -ne 1 ] || [ "$replays" -ne 7 ]; then
   echo "expected 1 reservation/7 replays for duplicate idempotency; got $first/$replays"
   exit 1
