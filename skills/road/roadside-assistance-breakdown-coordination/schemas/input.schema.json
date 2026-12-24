@@ -1,0 +1,15 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","title":"AXIS Roadside Assistance Intake Input","type":"object","additionalProperties":false,
+ "required":["tenant_ref","purpose","record"],
+ "properties":{"tenant_ref":{"type":"string","minLength":1},"purpose":{"const":"assistance_request_intake"},
+ "record":{"type":"object","additionalProperties":false,
+ "required":["request_ref","jurisdiction_ref","source_ref","request_type","status","reported_at"],
+ "properties":{
+ "request_ref":{"type":"string","minLength":1},"jurisdiction_ref":{"type":"string","minLength":1},"source_ref":{"type":"string","minLength":1},
+ "request_type":{"enum":["breakdown","flat_tyre","battery_issue","out_of_fuel","lockout","towing_request","other"]},
+ "status":{"enum":["submitted","under_review","assigned_by_operator","resolved","cancelled","unknown"]},
+ "reported_at":{"type":"string","format":"date-time"},
+ "caller_reported_urgency":{"enum":["unspecified","routine","priority","emergency_reported"]}
+ },
+ "not":{"anyOf":[{"required":["person_name"]},{"required":["phone_number"]},{"required":["email"]},{"required":["driver_id"]},{"required":["vehicle_id"]},{"required":["registration_number"]},{"required":["face_embedding"]},{"required":["device_id"]},{"required":["precise_location"]}]}
+ }}}
