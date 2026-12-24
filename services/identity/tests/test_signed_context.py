@@ -24,7 +24,7 @@ class SignedContextTests(unittest.TestCase):
   c=self.signer.build(tenant_id=TENANT,actor_id=ACTOR,context_id="ctx-1");cur=Cursor()
   SignedTenantContext.apply_transaction_local(cur,c)
   self.assertEqual(len(cur.calls),5)
-  self.assertTrue(all("set_config(%s, %s, true)"==x[0] for x in cur.calls))
+  self.assertTrue(all("SELECT set_config(%s, %s, true)"==x[0] for x in cur.calls))
  def test_incomplete_context_rejected(self):
   with self.assertRaises(PolicyDenied):SignedTenantContext.apply_transaction_local(Cursor(),{})
 if __name__=="__main__":unittest.main()
