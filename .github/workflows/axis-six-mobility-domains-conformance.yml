@@ -48,7 +48,6 @@ jobs:
             count=$((count + 1))
           done
           test "$count" -eq 3
-
   safety-security-tests:
     runs-on: ubuntu-latest
     steps:
@@ -68,7 +67,6 @@ jobs:
             count=$((count + 1))
           done
           test "$count" -eq 24
-
   catalog-integration:
     runs-on: ubuntu-latest
     steps:
@@ -80,7 +78,6 @@ jobs:
         run: python -m compileall -q services/mobility-domain-integration
       - name: Validate manifests, schemas and package integrity across all 42 Skills
         run: python -m unittest discover -s services/mobility-domain-integration/tests -v
-
   orchestration-integration:
     runs-on: ubuntu-latest
     steps:
@@ -98,7 +95,6 @@ jobs:
       - name: Run Developer API delegation tests
         working-directory: services/developer-api/src
         run: python -m unittest discover -s ../tests -v
-
   infrastructure-digital-twin-tests:
     runs-on: ubuntu-latest
     steps:
@@ -110,7 +106,6 @@ jobs:
         run: python -m compileall -q services/infrastructure-digital-twin
       - name: Run digital twin core tests
         run: python -m unittest discover -s services/infrastructure-digital-twin/tests -v
-
   infrastructure-connector-contract-tests:
     runs-on: ubuntu-latest
     steps:
@@ -122,3 +117,5 @@ jobs:
         run: python -m compileall -q services/infrastructure-connectors
       - name: Run authorised-source gateway tests
         run: python -m unittest discover -s services/infrastructure-connectors/tests -v
+      - name: Run telemetry quality tests
+        run: python -m unittest discover -s services/infrastructure-connectors/tests -p 'test_telemetry.py' -v
