@@ -22,7 +22,8 @@ class InfrastructureHTTPError(ValueError):
 class InfrastructureWSGIApp:
     def __init__(self, *, principal_resolver, pipeline: InfrastructureIntelligencePipeline,
                  resilience_api: InfrastructureResilienceReadAPI, actor_context=None,
-                 asset_catalog_api=None, skills_catalog_api=None, evidence_catalog_api=None):
+                 asset_catalog_api=None, skills_catalog_api=None, evidence_catalog_api=None,
+                 surface_gateway=None):
         if not callable(principal_resolver):
             raise InfrastructureHTTPError("trusted principal resolver required")
         self._principal_resolver=principal_resolver
@@ -32,6 +33,7 @@ class InfrastructureWSGIApp:
         self._asset_catalog_api=asset_catalog_api
         self._skills_catalog_api=skills_catalog_api
         self._evidence_catalog_api=evidence_catalog_api
+        self._surface_gateway=surface_gateway
 
     def __call__(self,environ,start_response):
         method=environ.get("REQUEST_METHOD","")
@@ -39,13 +41,17 @@ class InfrastructureWSGIApp:
         query={k:v[-1] for k,v in parse_qs(environ.get("QUERY_STRING",""),keep_blank_values=True).items()}
         request={"method":method,"path":path,"query":query,"environ":environ}
         try:
-            if path in ("/v1/infrastructure/resilience/summary","/v1/infrastructure/resilience/impact","/v1/assets","/v1/skills","/v1/evidence"):
+            if path in ("/v1/infrastructure/resilience/summary","/v1/infrastructure/resilience/impact","/v1/assets","/v1/skills","/v1/evidence") or path.startswith("/v1/surfaces/"):
                 principal=self._principal_resolver(request)
                 if not isinstance(principal,dict) or not isinstance(principal.get("actor_id"),str):
                     return self._send(start_response,401,{"error":"authentication_required"})
                 scope=self._actor_context.bind(principal["actor_id"]) if self._actor_context is not None else nullcontext()
                 with scope:
-                    if path=="/v1/assets":
+                    if path.startswith("/v1/surfaces/"):
+                        if self._surface_gateway is None:return self._send(start_response,503,{"error":"surface_backends_not_configured"})
+                        surface_id=path.removeprefix("/v1/surfaces/")
+                        result={"status":200,"body":self._surface_gateway.read(surface_id=surface_id,principal=principal,query=query)}
+                    elif path=="/v1/assets":
                         if self._asset_catalog_api is None:return self._send(start_response,404,{"error":"not_found"})
                         result=self._asset_catalog_api.handle(principal=principal,query=query)
                     elif path=="/v1/skills":
@@ -100,6 +106,8 @@ class InfrastructureWSGIApp:
                     result=self._pipeline.publish_dependency_snapshot(request,records)
                     return self._send(start_response,201,result)
             return self._send(start_response,404,{"error":"not_found"})
+        except PermissionError as exc:
+            return self._send(start_response,403,{"error":str(exc)})
         except PolicyDenied as exc:
             message=str(exc)
             unauthenticated=("bearer" in message or "token" in message or "issuer" in message or

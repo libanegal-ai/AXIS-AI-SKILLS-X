@@ -1,7 +1,7 @@
 import io,json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
-for p in ("services/infrastructure-http-host/src","services/infrastructure-intelligence/src","services/infrastructure-connectors/src","services/infrastructure-dependency-graph/src","services/infrastructure-resilience-api/src"):
+for p in ("services/product_surface_gateway/src","services/infrastructure-http-host/src","services/infrastructure-intelligence/src","services/infrastructure-connectors/src","services/infrastructure-dependency-graph/src","services/infrastructure-resilience-api/src"):
  sys.path.insert(0,str(ROOT/p))
 from wsgi_app import InfrastructureWSGIApp
 from pipeline import InfrastructureIntelligencePipeline
@@ -33,7 +33,17 @@ class WSGITests(unittest.TestCase):
    def __init__(self,name):self.name=name
    def handle(self,*,principal,query):
     return {"status":200,"body":{"items":[{"catalogue":self.name}],"tenant_ref":principal["tenant_id"]}}
+  from gateway import ProductSurfaceGateway,SURFACES
+  self.surface_calls=[]
+  adapters={}
+  for surface in SURFACES:
+   def adapter(surface_id=surface.surface_id, **kw):
+    self.surface_calls.append((surface_id,kw));return {"surface":surface_id}
+   adapters[surface.backend_id]=adapter
+  surface_gateway=ProductSurfaceGateway(adapters=adapters,audit=lambda event:True)
+  self.principal={**self.principal,"scopes":self.principal["scopes"]+[s.permission for s in SURFACES]}
   self.app=InfrastructureWSGIApp(principal_resolver=resolver,pipeline=self.pipeline,resilience_api=self.api,
+   surface_gateway=surface_gateway,
    asset_catalog_api=Catalog("assets"),skills_catalog_api=Catalog("skills"),evidence_catalog_api=Catalog("evidence"))
  def call(self,path,method="GET",body=None,query=""):
   raw=b"" if body is None else json.dumps(body).encode()
@@ -61,6 +71,17 @@ class WSGITests(unittest.TestCase):
   self.assertTrue(r["status"].startswith("200"));self.assertEqual(b["items"][0]["catalogue"],"skills")
   r,b=self.call("/v1/evidence")
   self.assertTrue(r["status"].startswith("200"));self.assertEqual(b["items"][0]["catalogue"],"evidence")
+ def test_all_twelve_surface_routes_use_tenant_bound_adapters(self):
+  from gateway import SURFACES
+  for surface in SURFACES:
+   response,body=self.call("/v1/surfaces/"+surface.surface_id)
+   self.assertTrue(response["status"].startswith("200"),(surface.surface_id,response))
+   self.assertEqual(body["surface_id"],surface.surface_id)
+  self.assertEqual(len(self.surface_calls),12)
+ def test_surface_permission_is_required(self):
+  self.principal={**self.principal,"scopes":[]}
+  response,body=self.call("/v1/surfaces/assets")
+  self.assertTrue(response["status"].startswith("403"))
  def test_rejects_oversize_body(self):
   env={"REQUEST_METHOD":"POST","PATH_INFO":"/v1/infrastructure/events","CONTENT_TYPE":"application/json","CONTENT_LENGTH":str(1048577),"wsgi.input":io.BytesIO(b"")}
   cap={};self.app(env,lambda s,h:cap.update(status=s,headers=dict(h)))
