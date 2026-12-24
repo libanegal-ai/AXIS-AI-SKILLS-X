@@ -23,8 +23,10 @@ class FakeCursor:
         self.sql = ""
         self.params = None
         self.row = None
+        self.statements = []
     def execute(self, sql, params):
         self.sql, self.params = sql, params
+        self.statements.append(sql)
         if "INSERT INTO axis_gcti_policy_decisions" in sql:
             self.row = (DECISION,)
         elif "axis_skill_quota_reserve" in sql:
@@ -100,8 +102,10 @@ class GovernanceTests(unittest.TestCase):
             input_sha256="a"*64, estimated_cost_minor=10, currency="GBP",
             policy_decision={"decision": "allow", "decision_id": DECISION},
         )
-        self.assertEqual(result, {"status": "reserved", "reservation_id": RESERVATION})
-        self.assertIn("axis_skill_quota_reserve", self.tx.cursors[-1].sql)
+        self.assertEqual(result, {"status": "reserved", "reservation_id": RESERVATION,
+                                 "recovery_case_id": RECOVERY})
+        self.assertTrue(any("axis_skill_quota_reserve" in q for q in self.tx.cursors[-1].statements))
+        self.assertTrue(any("axis_skill_recovery_register" in q for q in self.tx.cursors[-1].statements))
 
     def test_settlement_is_actor_bound_and_maps_pre_dispatch_cancel(self):
         result = self.store.quota_settle(
@@ -215,7 +219,8 @@ class GovernanceTests(unittest.TestCase):
             store.quota_reserve(**kwargs)
         # A later transaction can recover; the failed acquisition issued no SQL.
         result = store.quota_reserve(**kwargs)
-        self.assertEqual(result, {"status": "reserved", "reservation_id": RESERVATION})
+        self.assertEqual(result, {"status": "reserved", "reservation_id": RESERVATION,
+                                 "recovery_case_id": RECOVERY})
         self.assertEqual(attempts["count"], 2)
 
 
