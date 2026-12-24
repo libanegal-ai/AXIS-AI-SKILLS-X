@@ -182,6 +182,18 @@ BEGIN
     RETURN QUERY SELECT v_case.recovery_id,'busy'::text,v_case.attempt_count;
     RETURN;
   END IF;
+  IF v_case.attempt_count>=8 THEN
+    UPDATE axis_skill_execution_recovery
+      SET status='needs_review',lease_owner=NULL,lease_expires_at=NULL,
+          last_error_code='recovery_attempt_limit',updated_at=now()
+      WHERE recovery_id=v_case.recovery_id;
+    PERFORM axis_skill_recovery_append_event(v_case.recovery_id,
+      'recovery.manual_review',
+      jsonb_build_object('reason','recovery_attempt_limit',
+                         'attempt_count',v_case.attempt_count));
+    RETURN QUERY SELECT v_case.recovery_id,'needs_review'::text,v_case.attempt_count;
+    RETURN;
+  END IF;
   UPDATE axis_skill_execution_recovery
     SET status='leased',lease_owner=p_worker_id,
         lease_expires_at=now()+make_interval(secs=>p_lease_seconds),
