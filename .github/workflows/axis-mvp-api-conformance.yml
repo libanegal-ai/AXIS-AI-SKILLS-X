@@ -5,7 +5,6 @@ on:
     paths:
       - "apps/axis-universal-mobility-prototype/axis-api.js"
       - "apps/axis-universal-mobility-prototype/index.html"
-      - "apps/axis-universal-mobility-prototype/index.html"
       - "services/identity/src/request_gateway.py"
       - "services/infrastructure-http-host/src/wsgi_app.py"
       - "services/infrastructure-http-host/src/composition.py"
@@ -13,12 +12,24 @@ on:
       - "services/product_catalog_api/**"
       - "services/skills_registry/src/catalog_reader.py"
       - "services/skills_registry/src/evidence_reader.py"
+      - "services/skills_registry/tests/test_evidence_reader.py"
+      - "services/infrastructure-http-host/tests/**"
+      - "services/identity/tests/**"
+      - "services/skills_registry/src/evidence_reader.py"
       - "services/identity/tests/test_request_gateway.py"
       - "tests/mvp-api/**"
       - ".github/workflows/axis-mvp-api-conformance.yml"
   pull_request:
     paths:
       - "apps/axis-universal-mobility-prototype/axis-api.js"
+      - "apps/axis-universal-mobility-prototype/index.html"
+      - "services/infrastructure-http-host/**"
+      - "services/asset_registry/**"
+      - "services/product_catalog_api/**"
+      - "services/skills_registry/src/catalog_reader.py"
+      - "services/skills_registry/src/evidence_reader.py"
+      - "services/identity/src/request_gateway.py"
+      - "services/identity/tests/**"
       - "tests/mvp-api/**"
       - ".github/workflows/axis-mvp-api-conformance.yml"
   workflow_dispatch:

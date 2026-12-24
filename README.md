@@ -40,11 +40,12 @@ AXIS also includes a separate cross-domain Safety & Security Intelligence vertic
 The proposed platform is organised into:
 
 - **15 Architecture Layers** — the structural foundation of the platform.
-- **30 Infrastructure Modules** — reusable technical and operational capabilities.
-- **16 Product Interfaces** — access points for developers, organisations and ecosystem participants.
+- **30 AI Engines** — domain and cross-domain intelligence capabilities.
+- **16 AI Agents** — governed specialist orchestration roles.
+- **12 Product Surfaces** — access points for developers, organisations and ecosystem participants.
 - **Universal Mobility Protocol (UMP)** — a proposed interoperability specification for exchanging Skill definitions, execution requests, results and evidence.
 
-These are architectural targets, not claims of completed implementation or external standards adoption.
+These are architectural targets, not claims of completed implementation or external standards adoption. The current package inventory and evidence status are tracked in the [Skills Completion Register](docs/testing/AXIS-AI-SKILLS-COMPLETION-REGISTER-v1.0.md) and [Master Project Completion Register](docs/operations/AXIS-MASTER-PROJECT-COMPLETION-REGISTER-v1.0.md).
 
 ## 4. Core Capabilities
 
@@ -91,7 +92,7 @@ The prototype provides a unified walkthrough of the seven mobility domains, asse
 
 ## 4A. Functional MVP Asset and Skills Catalogue APIs
 
-The first tenant-scoped product catalogue APIs are implemented as read-only backend services: `GET /v1/assets`, `GET /v1/skills` and `GET /v1/evidence`. They use the shared authenticated principal, signed PostgreSQL tenant context, forced RLS and bounded pagination. The Asset Registry schema is in `services/asset_registry/migrations/001_universal_assets.sql`; the Skill catalogue reader uses the immutable Skill registry; the Evidence Vault reads the append-only execution evidence ledger. The prototype Developer page can request both catalogues when a trusted authenticated host is configured. The dedicated Asset and Skills dashboard pages remain synthetic demo views. See the [Functional MVP integration boundary](docs/engineering/AXIS-FUNCTIONAL-MVP-INTEGRATION-BOUNDARY-v0.1.md) and [release gates](docs/operations/AXIS-FUNCTIONAL-MVP-RELEASE-GATES-v1.0.md).
+The first tenant-scoped product catalogue APIs are implemented as read-only backend services: `GET /v1/assets`, `GET /v1/skills` and `GET /v1/evidence`. They use the shared authenticated principal, signed PostgreSQL tenant context, forced RLS and bounded pagination. The Asset Registry schema is in `services/asset_registry/migrations/001_universal_assets.sql`; the Skill catalogue reader uses the immutable Skill registry; the Evidence Vault reads the append-only execution evidence ledger. The prototype Asset, Skills and Evidence pages can request their tenant-scoped catalogues when a trusted authenticated host is configured; otherwise they explicitly use synthetic demo records. Marketplace, finance and execution studio remain demonstration-only. See the [Functional MVP integration boundary](docs/engineering/AXIS-FUNCTIONAL-MVP-INTEGRATION-BOUNDARY-v0.1.md) and [release gates](docs/operations/AXIS-FUNCTIONAL-MVP-RELEASE-GATES-v1.0.md).
 
 ## 4A. World-Class Infrastructure Blueprint
 

@@ -8,7 +8,7 @@
 
 The repository contains an interactive static prototype, an authenticated browser API client contract, an infrastructure WSGI application, tenant-aware identity and signed database-context components, PostgreSQL governance primitives, Skill orchestration and execution-recovery components.
 
-The prototype currently uses synthetic in-browser records for the asset registry, Skills catalogue, evidence vault, marketplace, finance and execution studio. Those screens are not live enterprise services. The browser API client currently exposes only the infrastructure endpoints listed below.
+The prototype can load tenant-scoped Asset Registry, Skills Catalogue and execution-evidence metadata through authenticated read APIs when the host injects the trusted OIDC token and tenant providers. If the host is absent, these screens explicitly use synthetic demo records. Marketplace, finance and Skill execution remain demonstration-only.
 
 | Capability | Current implementation boundary |
 |---|---|
@@ -35,6 +35,9 @@ The identity gateway reads `HTTP_X_AXIS_TENANT_ID`, validates the selected tenan
 
 Implemented HTTP routes:
 - `GET /healthz` — unauthenticated process liveness only.
+- `GET /v1/assets` — tenant-scoped asset identity metadata; requires `assets:read`.
+- `GET /v1/skills` — tenant-scoped immutable Skill version metadata; requires `skills:catalogue:read`.
+- `GET /v1/evidence` — tenant-scoped append-only execution evidence metadata; requires `evidence:read`.
 - `GET /v1/infrastructure/resilience/summary` — authenticated tenant-scoped read.
 - `GET /v1/infrastructure/resilience/impact?asset_ref=...` — authenticated tenant-scoped read.
 - `POST /v1/infrastructure/events` — authenticated, bounded event intake.
@@ -71,7 +74,7 @@ Every gate below must be completed and evidenced before production traffic is en
 
 ### Frontend and product services
 - Replace all synthetic prototype data with authenticated, tenant-scoped APIs before labelling a screen live.
-- Implement real Asset Registry, Skills Catalogue, Evidence Vault and audit query services with pagination and tenant isolation.
+- Extend the Asset Registry, Skills Catalogue and Evidence Vault beyond current read APIs with governed write workflows, pagination, retention, audit and tenant isolation.
 - Add server-side validation, schema versioning, idempotency, retention and audit for every write operation.
 - Implement marketplace publisher onboarding, licence review, pricing, tax, refunds, fraud controls and accounting before accepting payment.
 - Integrate a payment provider only after legal entity, merchant underwriting, payout and settlement arrangements are approved.
