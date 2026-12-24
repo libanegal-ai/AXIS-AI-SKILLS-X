@@ -106,7 +106,7 @@ CREATE OR REPLACE FUNCTION axis_skill_quota_reserve(
   p_input_sha256 char(64), p_estimated_cost_minor bigint, p_currency char(3),
   p_policy_decision_id uuid DEFAULT NULL
 ) RETURNS TABLE(reservation_id uuid, reservation_status text)
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $
 DECLARE
   v_tenant uuid := axis_current_tenant_id();
   v_actor uuid := axis_current_actor_id();
@@ -161,7 +161,7 @@ $$;
 CREATE OR REPLACE FUNCTION axis_skill_quota_settle(
   p_reservation_id uuid, p_terminal_status varchar,
   p_actual_cost_minor bigint
-) RETURNS text LANGUAGE plpgsql AS $$
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $
 DECLARE
   v_tenant uuid := axis_current_tenant_id();
   v_actor uuid := axis_current_actor_id();
