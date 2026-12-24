@@ -32,7 +32,7 @@ CASES={
 "maintenance-planning":{"maintenance_due":[{"work_ref":"w1","status":"overdue"}]},
 "incident-evidence-triage":{"incident_items":[{"evidence_ref":"ev:1"}]},
 "compliance-mapping":{"requirements":["r1"],"evidence_by_requirement":{"r1":["ev:1"]}},
-"trust-verification":{"content":"axis","content_sha256":"ba2df4903a2c14e86dc3bcca58911b44ac1d2514b7227bf6eb08cfb978f55a1b"}
+"trust-verification":{"content":"axis","content_sha256":"d39c118729fe8767485afa7c88c47930e4e10cf80e4866287a501132d90a4427"}
 }
 class EngineAlgorithmTests(unittest.TestCase):
  def test_all_30_have_distinct_implemented_algorithm(self):
