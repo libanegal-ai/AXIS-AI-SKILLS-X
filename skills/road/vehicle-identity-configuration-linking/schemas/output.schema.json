@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vehicle Identity & Configuration Linking Output",
+  "type": "object",
+  "required": [
+    "request_id",
+    "skill_id",
+    "skill_version",
+    "human_review_required",
+    "limitations"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "skill_id": {
+      "const": "axis.road.vehicle-identity-configuration-linking"
+    },
+    "skill_version": {
+      "const": "0.1.0"
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
