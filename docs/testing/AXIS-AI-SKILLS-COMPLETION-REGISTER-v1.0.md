@@ -200,3 +200,23 @@ These are first-party baseline implementations with shared evidence-envelope val
 | **Total** | **70** | **60** |
 
 The 10 rights-restricted Road specification-only packages remain quarantined. CI verification for Foundational 10 and Battery & Energy 16 remains a separate outstanding task. The six-domain workflow completed successfully and all six job logs were inspected; these 18 Skills have CI unit-test pass evidence. This remains test evidence only, not production approval, domain certification or independent validation. Integration through the central AXIS Skills Registry/Runtime, tenant/policy controls, audit/revocation and cross-domain end-to-end tests remains open.
+
+
+## 11. Registry / Runtime / GCTI integration baseline — 24 December 2026
+
+The 18 six-domain Skills now each have a manifest and domain-specific input/output JSON Schema references, in addition to their Skill documentation, source and unit tests. All 18 manifests remain `draft`, all have `commercialUseAllowed=false`, network access disabled, tenant isolation required and human approval required. Domain enum identifiers follow the canonical AXIS manifest schema (for example, `heavy_equipment` and `public_transport`).
+
+New repository components:
+- `services/mobility-domain-integration/src/catalog.py` — read-only catalog loader, canonical manifest validation, schema-reference resolution and deterministic in-memory ZIP package builder.
+- `services/mobility-domain-integration/tests/test_domain_skill_contracts.py` — integration tests for all 18 packages, manifests, schemas and offline package-integrity verification.
+- `services/mobility-domain-integration/README.md` — adapter boundaries and test command.
+- `docs/engineering/AXIS-SIX-MOBILITY-DOMAIN-INTEGRATION-ARCHITECTURE-v1.0.md` — registration, policy, runtime, API, evidence and GCTI flow; open release gates.
+- `.github/workflows/axis-six-mobility-domains-conformance.yml` — six-domain matrix plus catalog integration job.
+
+Integration design uses the existing services rather than duplicating them: `PostgresSkillRegistry`, `SkillPackageVerifier`, `SkillPolicyEngine`, `SkillExecutionEngine`, `SecureSkillRuntime` and `DeveloperAPIGateway`. The new catalog builds package bytes and digests but does not write to PostgreSQL, publish a release or execute Skill code. Deployment still requires trusted package-store, database, authorization, approval, audit and independent sandbox adapters.
+
+### CI status
+The first catalog integration run (51599353595) failed because the manifest domain enum for folder names containing hyphens did not match the canonical enum. This was corrected in all six affected manifests where required and in the catalog's folder-to-enum mapping. A fresh full run (51599564266) was queued at the last check; **the corrected integration suite is not yet marked passed**. The earlier six-domain unit-test run remains passed: 144/144 tests.
+
+### Production gates remain closed
+No live Registry/PostgreSQL registration, API-to-policy-to-runtime transaction, package-store persistence, real sandbox execution, durable evidence integration, commercial licensing approval or production deployment has been performed. All 18 Skills remain draft and non-commercial pending review. Passing CI is not domain certification, legal clearance, safety assurance or production approval.
