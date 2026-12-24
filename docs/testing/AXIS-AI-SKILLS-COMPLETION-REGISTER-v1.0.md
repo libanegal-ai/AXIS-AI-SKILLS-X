@@ -246,3 +246,11 @@ No live Registry/PostgreSQL registration, API-to-policy-to-runtime transaction, 
 - Orchestration integration and Developer API delegation test steps both passed; all six mobility-domain suites and catalog integration also passed.
 - The preceding run 51600355848 exposed a validation-regex defect; it was corrected, and the subsequent runs 51600377051 and 51600423628 passed. The earlier failed run is retained as engineering history, not represented as a passing run.
 - Latest CI: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51600423628
+
+## 2026-12-24 — World-Class Universal Skills Infrastructure Blueprint
+
+- Added [AXIS World-Class Universal Skills Infrastructure Blueprint v1.0](../engineering/AXIS-WORLD-CLASS-UNIVERSAL-SKILLS-INFRASTRUCTURE-BLUEPRINT-v1.0.md).
+- Covers 20 strategic capability groups: universal Skill standards/lifecycle, registry/federation/UMP, secure runtime/orchestration/connectors, GCTI/zero-trust/supply-chain/AI governance/privacy, mobility knowledge/evidence/evaluation, marketplace and developer ecosystem.
+- Defines Skill contract requirements, execution gates, assurance dimensions, risk tiers, operational reliability, data interoperability, security threat model, observability, test strategy, commercial integrity, phased roadmap, release gates and evidence-backed scorecard.
+- Linked from the repository README.
+- **Status:** blueprint/documentation committed; not an implementation claim. P0 remains live PostgreSQL/RLS, atomic quota ledger, live GCTI policy and evidence stores, API-to-runtime end-to-end tests, independently reviewed sandbox and rights/security reviews.
