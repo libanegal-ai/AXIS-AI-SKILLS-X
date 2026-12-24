@@ -122,6 +122,7 @@ jobs:
           python -m unittest discover -s services/asset_registry/tests -v
           python -m unittest discover -s services/skills_registry/tests -p 'test_catalog_reader.py' -v
           python -m unittest discover -s services/skills_registry/tests -p 'test_evidence_reader.py' -v
+          python -m unittest discover -s services/skills_registry/tests -p 'test_evidence_reader.py' -v
           python -m unittest discover -s services/product_catalog_api/tests -v
       - name: Test authenticated HTTP host routes and composition
         env:
