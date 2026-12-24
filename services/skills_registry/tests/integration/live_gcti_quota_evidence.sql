@@ -152,7 +152,7 @@ BEGIN
      WHERE idempotency_key='recovery-success-0001'),
    '66666666-6666-4666-8666-666666666666'::uuid,60);
  IF v_status<>'busy' THEN RAISE EXCEPTION 'active recovery lease was not fenced'; END IF;
-END $;
+END $$;
 SELECT axis_skill_recovery_finalize(:'recovery_reservation_id'::uuid,
   '55555555-5555-4555-8555-555555555555'::uuid,'succeeded',80,
   repeat('e',64),'runtime-op-001',NULL);
@@ -170,7 +170,7 @@ BEGIN
     OR v_reserved<>0 OR v_spent<>330 THEN
    RAISE EXCEPTION 'verified recovery settlement/accounting mismatch';
  END IF;
-END $;
+END $$;
 
 -- Unknown runtime outcome is never re-dispatched or auto-charged: it is fenced
 -- for manual review and its reservation remains visible as reserved.
@@ -199,7 +199,7 @@ BEGIN
  IF v_recovery<>'needs_review' OR v_reservation<>'reserved' OR v_reserved<>50 THEN
    RAISE EXCEPTION 'unknown runtime outcome was not safely fenced for review';
  END IF;
-END $;
+END $$;
 
 -- Recovery event ledger is append-only.
 RESET ROLE;
@@ -212,7 +212,9 @@ BEGIN
  EXCEPTION WHEN raise_exception THEN
   IF SQLERRM='recovery evidence mutation unexpectedly succeeded' THEN RAISE; END IF;
  END;
-END $;
+END $$;
+
+SET ROLE axis_skills_app;
 
 INSERT INTO axis_skill_execution_evidence
  (tenant_id,actor_id,reservation_id,event_type,payload_json,payload_sha256,event_key)
