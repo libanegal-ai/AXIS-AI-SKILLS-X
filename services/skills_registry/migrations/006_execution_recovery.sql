@@ -182,7 +182,7 @@ BEGIN
      OR v_case.lease_expires_at<=now() THEN
     RETURN 'lease_lost';
   END IF;
-  IF p_runtime_status NOT IN ('succeeded','failed') THEN
+  IF p_runtime_status IS NULL OR p_runtime_status NOT IN ('succeeded','failed') THEN
     UPDATE axis_skill_execution_recovery
       SET status='needs_review',runtime_status='unknown',
           lease_owner=NULL,lease_expires_at=NULL,
