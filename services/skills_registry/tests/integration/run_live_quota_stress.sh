@@ -67,6 +67,50 @@ if [ "$first" -ne 1 ] || [ "$replays" -ne 7 ]; then
   exit 1
 fi
 
+# Force an INSERT failure after the SECURITY DEFINER function updates the budget.
+# The exception is caught in a savepoint; the budget update must have rolled back.
+psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
+SET ROLE axis_skills_app;
+SET axis.tenant_id='11111111-1111-4111-8111-111111111111';
+SET axis.actor_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+DO $
+DECLARE v_status text;
+BEGIN
+  BEGIN
+    SELECT reservation_status INTO v_status
+      FROM axis_skill_quota_reserve(
+        'axis.concurrent','1.0.0','rollback-check-001',repeat('a',64),100,'GBP',
+        'cccccccc-0000-4000-8000-000000000003'::uuid
+      );
+    RAISE EXCEPTION 'AXIS_TEST_EXPECTED_TRIGGER_FAILURE_NOT_RAISED';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM='AXIS_TEST_EXPECTED_TRIGGER_FAILURE_NOT_RAISED' THEN
+      RAISE;
+    END IF;
+    IF SQLERRM <> 'AXIS_TEST_FORCED_INSERT_FAILURE' THEN
+      RAISE;
+    END IF;
+  END;
+  IF EXISTS (
+    SELECT 1 FROM axis_skill_quota_budgets
+    WHERE tenant_id=axis_current_tenant_id()
+      AND actor_id=axis_current_actor_id()
+      AND currency='GBP'
+      AND reserved_minor <> 0
+  ) THEN
+    RAISE EXCEPTION 'AXIS_TEST_QUOTA_BUDGET_NOT_ROLLED_BACK';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM axis_skill_quota_reservations
+    WHERE tenant_id=axis_current_tenant_id()
+      AND actor_id=axis_current_actor_id()
+      AND idempotency_key='rollback-check-001'
+  ) THEN
+    RAISE EXCEPTION 'AXIS_TEST_RESERVATION_ROW_SURVIVED_ROLLBACK';
+  END IF;
+END $;
+SQL
+
 # Verify final accounting and tenant-scoped visibility through the non-owner app role.
 for tenant in a b; do
   if [ "$tenant" = a ]; then tid="11111111-1111-4111-8111-111111111111"; aid="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"; else tid="22222222-2222-4222-8222-222222222222"; aid="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"; fi
