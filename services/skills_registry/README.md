@@ -35,6 +35,7 @@ The quota SECURITY DEFINER functions are owned by a separately provisioned `axis
 
 - `src/postgres_governance.py`: host-injected DB-API adapters for durable GCTI decision records, atomic quota reservation/settlement, recovery registration/claim/finalization and append-only evidence. It requires trusted tenant+actor transaction factories; it does not open connections or load secrets.
 - `src/runtime_receipts.py`: read-only runtime-operation inspector that accepts only a compact signed receipt JWT, validates issuer/audience/time/type and tenant+actor+idempotency binding, and returns an allow-listed verified claim set. Inject `RS256JWKSVerifier` from the identity package for RS256/JWKS key rotation; inject a bounded HTTPS GET-only transport.
+- Receipt issuer integration contract: `docs/engineering/AXIS-RUNTIME-SIGNED-RECEIPT-CONTRACT-v1.0.md`.
 - `src/recovery_worker_service.py`: bounded polling loop driven by a trusted control-plane tenant/actor work source; no cross-tenant database scan and no execution/dispatch capability.
 - `src/execution_recovery.py`: recovery worker that discovers pending cases, claims expiring leases, inspects the original runtime operation by idempotency key and reconciles only verified receipts. It has no execute/dispatch method; unknown or unverified outcomes go to manual review.
 - `recovery_review_queue(...)`: read-only tenant/actor-scoped listing for cases awaiting human review. Automatic lease recovery is capped at eight attempts.
