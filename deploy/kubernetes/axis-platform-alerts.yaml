@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: axis-http-host-platform-alerts
+  namespace: axis-production
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: axis-kubernetes-availability
+      rules:
+        - alert: AxisHttpHostUnavailable
+          expr: kube_deployment_status_replicas_available{namespace="axis-production",deployment="axis-http-host"} < 2
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: AXIS HTTP host has fewer than two available replicas
+        - alert: AxisHttpHostCrashLoop
+          expr: increase(kube_pod_container_status_restarts_total{namespace="axis-production",container="http-host"}[10m]) > 3
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: AXIS HTTP host container is repeatedly restarting
+        - alert: AxisHttpHostDesiredReplicasMismatch
+          expr: kube_deployment_spec_replicas{namespace="axis-production",deployment="axis-http-host"} > kube_deployment_status_replicas_available{namespace="axis-production",deployment="axis-http-host"}
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: AXIS HTTP host is below its desired replica count
