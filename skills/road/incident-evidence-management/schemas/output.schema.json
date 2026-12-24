@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Road Incident Evidence Output",
+  "type": "object",
+  "required": ["incident_ref", "incident_type", "jurisdiction_ref", "purpose", "reported_at", "status", "report_source_ref", "evidence_refs", "evidence_count", "review_status", "source_record_sha256", "limitations"],
+  "properties": {
+    "incident_ref": {"type": "string"},
+    "incident_type": {"type": "string"},
+    "jurisdiction_ref": {"type": "string"},
+    "purpose": {"type": "string"},
+    "reported_at": {"type": "string", "format": "date-time"},
+    "status": {"type": "string"},
+    "report_source_ref": {"type": "string"},
+    "evidence_refs": {"type": "array", "items": {"type": "object"}},
+    "evidence_count": {"type": "integer", "minimum": 0},
+    "review_status": {"const": "human_review_required"},
+    "source_record_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}
