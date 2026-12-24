@@ -239,3 +239,10 @@ No live Registry/PostgreSQL registration, API-to-policy-to-runtime transaction, 
 - CI: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51600206848
 - Integration plan: [AXIS Mobility Registry–GCTI–Runtime–API Integration Plan v1.0](../engineering/AXIS-MOBILITY-REGISTRY-GCTI-RUNTIME-API-INTEGRATION-PLAN-v1.0.md)
 - **Still outstanding:** live PostgreSQL/RLS, atomic quota ledger implementation, live policy and evidence stores, real sandbox backend isolation/egress controls, concurrency/failure recovery and independent reviews. CI uses fake adapters; no production integration or release approval is claimed.
+
+### Latest verification after identifier/semantic-version validation hardening
+
+- CI run **51600423628 — completed successfully; all 8 jobs passed** after the final identifier and semantic-version validation correction.
+- Orchestration integration and Developer API delegation test steps both passed; all six mobility-domain suites and catalog integration also passed.
+- The preceding run 51600355848 exposed a validation-regex defect; it was corrected, and the subsequent runs 51600377051 and 51600423628 passed. The earlier failed run is retained as engineering history, not represented as a passing run.
+- Latest CI: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51600423628
