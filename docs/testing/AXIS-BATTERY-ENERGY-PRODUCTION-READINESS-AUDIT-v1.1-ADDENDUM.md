@@ -120,3 +120,33 @@ The workflow result and artifact existence are verified. The SPDX document still
 The latest security workflow for commit `f1e701756c8aebe2d6024c27c210cda7ceb7c647`, run [51629203338](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629203338), completed successfully: CodeQL Python analysis and the declared CI dependency audit both passed.
 
 A source review of the Battery API and PostgreSQL repository found tenant identifiers passed from the authenticated principal into repository calls; repository reads and writes shown in the reviewed implementation include tenant predicates, and the transaction adapter is required to establish trusted tenant context. Existing unit tests exercise tenant mismatch rejection, invalid tenant rejection, tenant-scoped SQL and audit append behaviour. These are useful code-level controls and unit-test evidence only. They do not demonstrate real PostgreSQL row-level security, concurrent cross-tenant isolation, connection-pool context reset, deployment IAM configuration or an independent penetration test. Those remain open acceptance tests.
+
+## 12. Evidence reconciliation — 24 December 2026
+
+This section supersedes the earlier pending-status statements in Sections 9 and 10 where later workflow evidence is now available.
+
+### 12.1 Security workflow status
+
+The dedicated security workflow run [51629203338](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629203338) completed successfully on commit `f1e701756c8aebe2d6024c27c210cda7ceb7c647`. Both jobs passed: the declared CI dependency audit and CodeQL Python static analysis. This result does not expand the dependency-audit scope beyond `requirements-battery-ci.txt`, and does not constitute a penetration test or independent security assurance.
+
+### 12.2 SBOM artifact access and review boundary
+
+The SBOM workflow [51629469660](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629469660) completed successfully and GitHub reports the SPDX artifact and digest recorded in Section 11. The artifact-list metadata was independently retrieved. The available GitHub connector can return UTF-8 text but does not provide binary artifact download/content extraction; consequently the SPDX JSON payload itself has not been parsed in this review. Do not describe its package entries, licence expressions, dependency completeness or vulnerability status as inspected.
+
+The workflow scans the repository root, so its output is a repository-wide SBOM rather than a battery-only dependency inventory. Before release, download and inspect the artifact, validate SPDX structure, reconcile package entries against every deployable service and runtime lock/requirements file, and record package URLs, versions, declared/concluded licence fields and provenance. Resolve unknown or conflicting licence expressions manually.
+
+### 12.3 Battery Skill licence-file inventory
+
+The repository tree contains a `LICENSE` file in each of the 16 Battery & Energy Skill directories. This confirms file presence only. The legal identity of each licence, consistency between each file and its manifest metadata, copyright/author provenance, third-party notices, compatibility with the intended distribution model and chain-of-title evidence have not yet been legally reviewed. File presence is not proof that the content is an appropriate licence or that all embedded materials are distributable.
+
+### 12.4 Remaining acceptance work
+
+- Parse and review the SPDX artifact and reconcile all runtime dependency sources.
+- Review all 16 Battery Skill licence texts and manifests, plus third-party notices and source provenance.
+- Run live PostgreSQL RLS tests covering cross-tenant reads/writes, transaction rollback, connection-pool reuse and tenant-context reset under concurrent sessions.
+- Complete OIDC/KMS or HSM configuration review, secrets rotation and production IAM checks.
+- Complete independent penetration testing and close findings.
+- Complete chemistry/application-specific laboratory validation and authorised BMS/OEM/charger interoperability testing.
+- Complete staging acceptance, backup/restore and disaster-recovery rehearsal, monitoring, alerting and rollback validation.
+
+**Release decision remains unchanged:** no Battery & Energy Skill is production-approved on the basis of the evidence in this addendum. Automated CI success and SBOM artifact generation are necessary evidence inputs, not production release approval.
