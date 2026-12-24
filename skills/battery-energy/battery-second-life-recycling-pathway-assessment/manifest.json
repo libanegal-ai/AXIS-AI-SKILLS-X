@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "status": "draft",
   "domain": "battery-energy",
-  "entrypoint": "src/pathways.py",
+  "entrypoint": "src/pathways.py:screen",
   "commercialUseAllowed": false,
   "execution": {
     "mode": "local-reference",
