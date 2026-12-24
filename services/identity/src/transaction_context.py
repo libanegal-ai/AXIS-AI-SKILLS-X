@@ -14,13 +14,13 @@ class SignedContextTransactionFactory:
   self._base=base_transaction_factory;self._signer=signer
   self._actor=actor_resolver;self._context_id=context_id_factory
 
- def __call__(self,*,tenant_id:str):
+ def __call__(self,*,tenant_id:str,actor_id:str|None=None):
   @contextmanager
   def transaction():
-   actor_id=self._actor()
+   trusted_actor_id=actor_id if actor_id is not None else self._actor()
    kwargs={}
    if self._context_id is not None: kwargs["context_id"]=self._context_id()
-   signed=self._signer.build(tenant_id=tenant_id,actor_id=actor_id,**kwargs)
+   signed=self._signer.build(tenant_id=tenant_id,actor_id=trusted_actor_id,**kwargs)
    # Base factory must begin the DB transaction before yielding the connection.
    with self._base(tenant_id=tenant_id) as connection:
     cursor=connection.cursor()
