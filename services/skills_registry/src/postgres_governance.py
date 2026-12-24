@@ -123,7 +123,16 @@ class PostgresSkillsGovernanceStore:
                     raise GovernanceStoreError("quota reservation returned no status")
                 status = row[1]
                 if status == "reserved":
-                    return {"status": "reserved", "reservation_id": str(uuid.UUID(row[0]))}
+                    reservation_id = str(uuid.UUID(row[0]))
+                    # Create the recovery case in this same DB transaction as
+                    # the quota reservation. Either both commit or neither does.
+                    cur.execute("SELECT axis_skill_recovery_register(%s,%s)::text",
+                                (reservation_id, idempotency_key))
+                    recovery_row = cur.fetchone()
+                    if not recovery_row or not recovery_row[0]:
+                        raise GovernanceStoreError("atomic recovery registration returned no identifier")
+                    return {"status": "reserved", "reservation_id": reservation_id,
+                            "recovery_case_id": str(uuid.UUID(recovery_row[0]))}
                 if isinstance(status, str) and status.startswith("replay:"):
                     # Never re-dispatch an existing idempotency key from this adapter.
                     return {"status": "replay", "reservation_id": str(uuid.UUID(row[0])),
