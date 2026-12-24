@@ -1,0 +1,17 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"AXIS UMP Invocation Request",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["job_id","tenant_id","actor_id","provider_id","operation","idempotency_key","payload","approval_ref"],
+  "properties":{
+    "job_id":{"type":"string","minLength":1,"maxLength":128},
+    "tenant_id":{"type":"string","format":"uuid"},
+    "actor_id":{"type":"string","minLength":1,"maxLength":128},
+    "provider_id":{"type":"string","minLength":1,"maxLength":128},
+    "operation":{"type":"string","minLength":1,"maxLength":128},
+    "idempotency_key":{"type":"string","minLength":1,"maxLength":128},
+    "payload":{"type":"object"},
+    "approval_ref":{"type":"string","minLength":1,"maxLength":256}
+  }
+}
