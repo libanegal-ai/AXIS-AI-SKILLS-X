@@ -7,6 +7,9 @@ on:
       - "services/agent_registry/**"
       - "services/product_surface_gateway/**"
       - "services/infrastructure-http-host/**"
+      - "services/commerce_orchestration/**"
+      - "services/payments/**"
+      - "services/finance/**"
       - "services/identity/**"
       - ".github/workflows/axis-completion-release-conformance.yml"
   pull_request:
@@ -28,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      PYTHONPATH: services/secure-runtime/src:services/identity/src:services/infrastructure-persistence/src:services/asset_registry/src:services/skills_registry/src:services/product_catalog_api/src:services/product_surface_gateway/src:services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src
+      PYTHONPATH: services/commerce_orchestration/src:services/payments/src:services/finance/src:services/secure-runtime/src:services/identity/src:services/infrastructure-persistence/src:services/asset_registry/src:services/skills_registry/src:services/product_catalog_api/src:services/product_surface_gateway/src:services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,5 +47,7 @@ jobs:
         run: python -m unittest discover -s services/agent_registry/tests -p 'test_*.py' -v
       - name: Test twelve surface adapter contracts
         run: python -m unittest discover -s services/product_surface_gateway/tests -p 'test_*.py' -v
+      - name: Test atomic marketplace payment and finance orchestration
+        run: python -m unittest discover -s services/commerce_orchestration/tests -p 'test_*.py' -v
       - name: Test authenticated HTTP composition and surface routes
         run: python -m unittest discover -s services/infrastructure-http-host/tests -p 'test_*.py' -v
