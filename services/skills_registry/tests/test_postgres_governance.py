@@ -144,6 +144,35 @@ class GovernanceTests(unittest.TestCase):
         self.assertIn("axis_gcti_policy_decisions", self.tx.cursors[-1].sql)
         self.assertEqual(self.tx.cursors[-1].params[6], "deny")
 
+    def test_connection_pool_exhaustion_fails_closed_and_recovers(self):
+        attempts = {"count": 0}
+        delegate = self.tx.transaction
+
+        @contextmanager
+        def fail_once(tenant, actor):
+            attempts["count"] += 1
+            if attempts["count"] == 1:
+                raise TimeoutError("simulated database connection pool exhaustion")
+            with delegate(tenant, actor) as conn:
+                yield conn
+
+        store = PostgresSkillsGovernanceStore(
+            transaction_for_identity=fail_once,
+            policy_transaction_for_identity=fail_once,
+        )
+        kwargs = dict(
+            tenant_id=TENANT, actor_id=ACTOR, skill_id="axis.demo.skill",
+            skill_version="1.0.0", idempotency_key="pool-recovery-0001",
+            input_sha256="a"*64, estimated_cost_minor=10, currency="GBP",
+            policy_decision={"decision": "allow", "decision_id": DECISION},
+        )
+        with self.assertRaisesRegex(TimeoutError, "connection pool exhaustion"):
+            store.quota_reserve(**kwargs)
+        # A later transaction can recover; the failed acquisition issued no SQL.
+        result = store.quota_reserve(**kwargs)
+        self.assertEqual(result, {"status": "reserved", "reservation_id": RESERVATION})
+        self.assertEqual(attempts["count"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
