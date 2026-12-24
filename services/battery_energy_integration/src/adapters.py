@@ -30,6 +30,10 @@ def build_skill_adapters(repository_root: str | Path) -> dict[str, Callable]:
     root = Path(repository_root).resolve()
     skills_root = (root / "skills" / "battery-energy").resolve()
     adapters = {}
+    try:
+        import jsonschema
+    except ImportError as exc:
+        raise RuntimeError("jsonschema is required for fail-closed Skill input validation") from exc
     for skill_id, (relative_file, function_name) in ADAPTER_SPECS.items():
         source = (skills_root / relative_file).resolve()
         if skills_root not in source.parents or not source.is_file():
@@ -40,10 +44,17 @@ def build_skill_adapters(repository_root: str | Path) -> dict[str, Callable]:
             raise ImportError(f"cannot load allowlisted Skill: {skill_id}")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        schema_path = (skills_root / relative_file).parent.parent / "schemas" / "input.schema.json"
+        if not schema_path.is_file():
+            raise FileNotFoundError(f"Skill input schema unavailable: {skill_id}")
+        import json
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(schema)
+        validator = jsonschema.Draft202012Validator(schema)
         function = getattr(module, function_name, None)
         if not callable(function):
             raise AttributeError(f"public adapter function unavailable: {skill_id}")
-        def adapter(envelope, *, _fn=function, _skill=skill_id):
+        def adapter(envelope, *, _fn=function, _skill=skill_id, _validator=validator):
             payload = envelope.get("input", {}).get("skill_payload")
             if not isinstance(payload, dict):
                 raise ValueError("input.skill_payload must be an object")
@@ -54,6 +65,11 @@ def build_skill_adapters(repository_root: str | Path) -> dict[str, Callable]:
             for key in ("asset_ref", "asset_reference"):
                 if key in payload and payload[key] != envelope["asset_ref"]:
                     raise ValueError("skill payload asset reference differs from trusted envelope")
+            errors = sorted(_validator.iter_errors(payload), key=lambda error: list(error.absolute_path))
+            if errors:
+                first = errors[0]
+                location = ".".join(str(part) for part in first.absolute_path) or "$"
+                raise ValueError(f"Skill input schema rejected payload at {location}: {first.message}")
             result = _fn(payload)
             if not isinstance(result, dict):
                 raise TypeError("Skill reference function must return an object")
