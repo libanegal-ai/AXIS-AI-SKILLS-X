@@ -18,7 +18,7 @@ The AXIS strategic architecture targets are:
 - 15 logical architecture layers.
 - GCTI (Global Compliance & Trust Infrastructure).
 
-The targets are not all verified as implemented software at this snapshot.
+The 30 engine baseline routines, 16 governed workflow definitions and 12 surface adapter contracts now have source code and CI coverage. They remain constrained baseline implementations, not fully validated domain AI models, autonomous agents or twelve live production backends.
 
 ## 2. Current implementation inventory
 
@@ -47,38 +47,38 @@ Presence of these components does not establish that all are deployed, fully int
 
 | Product surface | Current state | Remaining completion evidence |
 |---|---|---|
-| Universal Mobility Workspace | Interactive static prototype | Production frontend, accessibility, authenticated host and complete live API wiring |
-| Asset Registry | Tenant-scoped PostgreSQL model and read API | Registration/write HTTP flow, full audit/query lifecycle, operational ownership |
-| Skills Registry & Catalogue | Immutable version store and read API | Full discovery/search, publisher workflows, lifecycle approvals, rights and moderation |
-| Evidence Vault | Append-only execution evidence plus read API | File/object storage, upload scanning, signed attestations, retention/export/deletion controls |
-| Skills Runtime | Runtime/sandbox components and conformance workflows | Hardened deployed isolation, real resource limits, runtime receipt signing/verification, operations |
-| Agent Orchestration | Orchestrator and recovery components | Durable workflow engine, scheduling, cancellation, compensation, production queues and SLOs |
-| GCTI Trust Console | Policy, quota, identity and audit foundations | Complete policy authoring/review UI, jurisdiction/data rules, monitoring and governance operations |
-| Mobility Intelligence | Domain Skills and specialist service groups | Domain-specific coverage, model validation, data rights, expert review and live authorised connectors |
-| Marketplace | Commerce service foundations | Publisher onboarding, licence checks, catalogue moderation, tax, refunds, fraud and production settlement |
-| Payments & Finance | Payments/finance service groups and reconciliation foundations | Provider/merchant approvals, webhook hardening, bank reconciliation, payouts and accounting acceptance |
-| Developer Platform | API gateway and prototype developer panel | Published versioned API, SDK/CLI, keys/scopes, rate limits, developer portal, support and version policy |
-| Operations & Analytics | Observability and resilience foundations | Production deployment, SLOs, incident response, backup/DR, privacy, cost controls and independent assurance |
+| Universal Mobility Workspace | Interactive prototype and authenticated same-origin API bridge | Full production frontend, accessibility, end-to-end user journeys and deployment |
+| Asset Registry | Tenant-scoped PostgreSQL model and authenticated read API | Complete write lifecycle, UI workflows, operational ownership and staging acceptance |
+| Skills Registry & Catalogue | Immutable version store and authenticated read API | Search/discovery, publisher onboarding, approval UI, rights review and moderation |
+| Evidence Vault | Append-only execution evidence and authenticated read API | Object storage, scanning, signed attestations, retention/export/deletion and legal hold |
+| Skills Runtime | Runtime/sandbox and execution-recovery contracts | Hardened deployed isolation, enforced resource quotas, production receipt signing/verification and operations |
+| Agent Orchestration | 16 read-only approval-gated workflow templates and executor | Multi-step durable workflow engine, scheduler, compensation, production queues and agent evaluations |
+| GCTI Trust Console | Policy, quota, signed tenant context and audit foundations | Policy authoring/review UI, jurisdictional rule packs, monitoring and governance operations |
+| Mobility Intelligence | 30 deterministic evidence-bounded baseline algorithms plus domain Skills | Domain model calibration, validation datasets, expert review, rights clearance and live authorised connectors |
+| Marketplace | Rights-gated listings, usage metering and atomic finance-journal bridge | Publisher onboarding, production tax/fee provider, refunds, disputes, fraud controls and commercial approvals |
+| Payments & Finance | Signed webhook contracts, double-entry journal bridge, payout receipt gate and reconciliation service | Live provider/bank adapters, production settlement, payout execution, accounting acceptance and regulatory approvals |
+| Developer Platform | API gateway and prototype developer panel | Published SDK/CLI, developer keys/scopes, rate limits, portal, support and version policy |
+| Operations & Analytics | Resilience API, bounded-cardinality Prometheus metrics, Kubernetes deployment and alert templates | Actual cluster deployment, complete SLO/alert routing, backup/restore, DR, privacy and independent assurance |
 
 ## 4. Platform engineering workstreams
 
 ### A. 30 AI Engines
-A canonical 30-entry specification catalogue now exists at `services/ai_engine_registry/src/catalog.py`, with unique IDs, purpose, domain applicability, output classes and safe defaults. CI run [51620715374](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51620715374) passed its catalogue contract tests on commit `5131f8f214112af9b6fb151c729883c1ee2b4054`. **This is a specification inventory only:** all entries remain `proposed`, `specification_only` and `read_only`; none of the 30 analytical algorithms is thereby implemented. Each engine still needs its own source implementation, schemas, domain evaluation fixtures, validation metrics, review and CI evidence.
+The catalogue remains at `services/ai_engine_registry/src/catalog.py`. Thirty individually mapped deterministic baseline algorithms are now implemented in `services/ai_engine_registry/src/algorithms.py`, with per-engine fixtures and fail-closed input validation. They calculate evidence-bounded descriptive indicators, ratios, trend estimates, exact-match checks and evidence coverage. All outputs remain `INFORMATIONAL` and require human review. They are not calibrated predictive models, validated risk scores, universal battery thresholds, safety decisions or legal/certification determinations.
 
 ### B. 16 AI Agents
-A canonical 16-role catalogue now exists at `services/agent_registry/src/catalog.py`. CI run [51620715374](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51620715374) passed the catalogue contract tests on commit `5131f8f214112af9b6fb151c729883c1ee2b4054`. All roles remain proposed, have no default tool scopes and have execution disabled. This does not represent 16 deployed autonomous agents. Each role still needs a separately reviewed workflow, model/tool policy, tenant boundary, evaluation suite, approval gates and runtime integration.
+The 16-role catalogue now has one-step read-only workflow definitions in `services/agent_registry/src/workflow.py`. Every invocation requires host tool-scope authorisation, a human approval bound to the exact input digest, tenant/actor-scoped idempotency and durable result/audit persistence. No agent has ambient tool permissions or autonomous safety/operational authority. Production multi-step scheduling, model/tool evaluations and deployment remain open.
 
-### C. 15 architecture layers and 12 product surfaces
-Maintain a traceability matrix linking every layer and surface to services, schemas, routes, UI pages, permissions, tests and operational owner. Resolve legacy documents that still refer to eight surfaces, ten layers, 16 interfaces or 30 generic modules.
+### C. 12 Product Surfaces
+`services/product_surface_gateway/` defines twelve unique surface/backend contracts. The authenticated HTTP host exposes `GET /v1/surfaces/{surface_id}`, enforces tenant/actor and surface permission, requires a configured adapter and successful audit write, and fails closed if an adapter is absent. CI exercises all twelve routes with test adapters. This is a working integration boundary, not proof that twelve production backends are deployed. Asset, Skills, Evidence and Infrastructure services have separate tenant-scoped API implementations; remaining surfaces need their real service adapters and staging acceptance.
 
 ### D. Universal Mobility Protocol
-A first machine-validated transport-independent envelope is implemented at `services/universal-mobility-protocol/` with a JSON Schema, strict metadata/UUID/domain/version/time validation, canonical payload digest verification and a 1 MiB payload bound. CI run [51621768063](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51621768063) passed on commit `89259b50ed08646419d7ff705d9086aff37b753e`. **This is only the envelope validation component**, not a network protocol, external standard adapter or complete UMP. Discovery, capability negotiation, invocation, async jobs, events, result/error schemas, evidence references, cancellation, idempotency, transport security and interoperability remain open. Treat UMP as an AXIS proposal until independent implementations or external adoption are demonstrated.
+UMP now contains a canonical tenant-bound message envelope, JSON Schema, payload digest and 1 MiB bound, capability discovery/negotiation, scope authorisation, approval-bound invocation creation, idempotent asynchronous jobs, state transitions, cancellation approval and atomic event/state persistence contracts. CI run [51623090065](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51623090065) passed 17 tests on commit `605f7f4c89e8dde35e04d9ac0f7edc9c6a9d453b`. It is still transport-independent host-adapter software, not a live message broker, external vendor protocol implementation or independent interoperability certification.
 
 ### E. Marketplace, payments and publisher finance
-Marketplace commerce now requires a server-side authoritative tax/processor-fee assessment adapter; callers can no longer submit tax or processor fees as metering inputs. Negative/malformed assessments and adapter failures block usage charges. CI run [51621573982](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51621573982) passed on commit `43a07a580616b88b49caaecccba054b38eb1253c`. The payment and finance services remain provider-neutral reference foundations with injected host adapters, not live provider integrations or money movement. No live commercial launch until publisher rights, licence scope, tax/invoicing, merchant underwriting, payment provider, refunds/disputes, fraud controls, payout liabilities, reconciliation and legal approvals are implemented and tested.
+Marketplace usage metering now has a bridge to a balanced double-entry finance journal. Signed provider webhook events are mapped to payment subledger entries and finance journals through one required atomic host transaction callback. Provider statement reconciliation is available, and publisher payout settlement requires a host-verified provider receipt bound to exact tenant, destination, amount and currency before an atomic payout/journal commit. Payment and payout tests use injected test adapters. No live merchant/provider/bank integration, real money transfer, production tax service, dispute/refund operation or commercial approval is evidenced.
 
-### F. Production operations and assurance
-Provision staging and production environments, real OIDC, KMS/HSM, PostgreSQL role model, managed secrets, TLS, hardened runtime, observability, alerting, backups, disaster recovery, incident response, privacy assessment, penetration testing and independent security/domain review.
+### F. Production deployment, OIDC, KMS/HSM, monitoring and assurance
+Added strict HTTPS/RS256 OIDC configuration validation, a KMS/HSM key-provider interface, a six-dependency fail-closed readiness probe, `/readyz`, bounded-cardinality Prometheus request metrics at `/metrics`, Kubernetes deployment/secret/alert templates and an evidence-bound production gate evaluator. These are deployment foundations only. No immutable production image, cluster, external secret store, live OIDC tenant, cloud KMS/HSM, production database, backup/restore rehearsal, alert routing, penetration test or independent security review has been supplied or completed.
 
 ## 5. Release gates
 
@@ -96,21 +96,17 @@ A release candidate requires:
 
 ## 6. CI evidence snapshot
 
-The following exact-commit workflow evidence has been collected:
-
-| Workflow | Commit | Result | Interpretation |
+| Workflow | Exact commit | Result | Scope |
 |---|---|---|---|
-| AI Engine & Agent Catalogue Conformance | `5131f8f214112af9b6fb151c729883c1ee2b4054` | Success — run [51620715374](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51620715374) | 30 engine definitions and 16 agent-role catalogue contracts passed |
-| MVP API Client Conformance | `ff61ee1f522de18212af5e1104a734a8a255f5ca` | Success — run [51620928844](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51620928844) | Browser API client tests passed, including evidence catalogue request |
-| Mobility & Safety Skills Conformance | `b6db9717abf8f532ed33b2f0634ee3d1b490a403` | Success — run [51621053513](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51621053513), 23/23 jobs | Includes domain Skill tests, product catalogues, infrastructure host, identity, persistence and orchestration jobs |
-| Live Road & Skills PostgreSQL Integration | `6792a9858e221f8a56d81e56afd0a6026f268c95` | Success — run [51620992751](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51620992751) | Live PostgreSQL Road/Skills integration on that commit |
-| Live Skills Governance PostgreSQL Integration | `a2065f84cacc9504385daa0054f59033370a8e72` | In progress at snapshot — run [51621131742](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51621131742) | Retest after correcting a PostgreSQL DO-block quoting defect; do not mark passed until completed |
-| Prototype Conformance | `663c4ebcbbef9ae6055047a57d9ed2252b7fe099` | Success — run [51619677824](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51619677824) | Static prototype checks passed on that earlier commit |
-| Marketplace Commerce Conformance | `43a07a580616b88b49caaecccba054b38eb1253c` | Success — run [51621573982](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51621573982) | Server-authoritative charge assessment and rights/usage tests passed |
-| Universal Mobility Envelope Conformance | `89259b50ed08646419d7ff705d9086aff37b753e` | Success — run [51621768063](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51621768063) | 9 envelope validation tests passed; not interoperability certification |
-| Live Skills Governance PostgreSQL Integration | `2e6f0e6160ad2559c2850d4c1136472aae95f451` | Queued/in progress at snapshot — run [51621819129](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51621819129) | Retest after fixing DO-block quoting and PL/pgSQL output-column ambiguity; not yet passed |
+| AXIS Completion Release Conformance | `9fdc8e3ef8c5b21b6dacacc5044a69fe21c6b01d` | <badge color="success">Success</badge> [Run 51624047953](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51624047953) | 66 tests across OIDC config, production gates/readiness, 30 engines, 16 agent workflows, 12 surface adapters, commerce/finance and authenticated HTTP host |
+| Mobility & Safety Skills Conformance | `d51a6c306257ee56075b5a2c65ec903934a6960a` | <badge color="success">23/23 jobs</badge> [Run 51623933537](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51623933537) | Domain Skills, signed tenant context, PostgreSQL integration, quota stress, infrastructure and HTTP host |
+| Foundational 10 Conformance | `c88e4176dc6254bbc39b925e57e9dcfb457e5390` | <badge color="success">21/21 jobs</badge> [Run 51624064681](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51624064681) | Foundational Skills, KMS signer, identity security, secure runtime, observability and live PostgreSQL integration |
+| Universal Mobility Protocol Conformance | `605f7f4c89e8dde35e04d9ac0f7edc9c6a9d453b` | <badge color="success">17 tests</badge> [Run 51623090065](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51623090065) | Envelope, capability negotiation, invocation, idempotency and async state machine |
+| MVP API Client Conformance | `9fdc8e3ef8c5b21b6dacacc5044a69fe21c6b01d` | <badge color="success">Success</badge> [Run 51624047970](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51624047970) | Browser API client |
+| Live Skills Governance PostgreSQL Integration | `88abc78ca69c23b9a691831e863d4f4200af1fdd` | <badge color="warning">Queued at snapshot</badge> [Run 51624425358](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51624425358) | Retest after qualifying every recovery-table update to eliminate PL/pgSQL output-column ambiguity |
+| Live Road & Skills PostgreSQL Integration | `88abc78ca69c23b9a691831e863d4f4200af1fdd` | <badge color="warning">Queued at snapshot</badge> [Run 51624425229](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51624425229) | Revalidation on the recovery migration fix |
 
-A success on one commit does not automatically validate later commits. Pending, queued, cancelled or failed workflows are not passes. This table records scope-specific CI only; it does not certify production deployment, security, legal compliance or domain safety.
+A successful run validates only the exact commit and scope shown. Later commits require their own runs. The 66-test completion workflow and other green CI jobs are not proof of production deployment, external provider integration, legal compliance, domain safety or independent security assurance.
 
 ## 7. Release decision
 
