@@ -7,6 +7,9 @@ from postgres_store import PostgresInfrastructureGraphStore
 from pipeline import InfrastructureIntelligencePipeline
 from api import InfrastructureResilienceReadAPI
 from wsgi_app import InfrastructureWSGIApp
+from postgres_asset_store import PostgresAssetStore
+from catalog_reader import PostgresSkillCatalogReader
+from catalog_api import TenantCatalogAPI
 
 def build_infrastructure_wsgi_app(*, principal_resolver:Callable, base_transaction_factory:Callable,
     signer, connector_gateway, tenant_uuid_resolver:Callable,
@@ -34,6 +37,12 @@ def build_infrastructure_wsgi_app(*, principal_resolver:Callable, base_transacti
         principal_resolver=principal_resolver,
         graph_store=graph_store,
     )
+    asset_catalog_api = asset_catalog_api or TenantCatalogAPI(
+        store=PostgresAssetStore(transaction_factory=transaction_factory),
+        permission="assets:read", resource_name="assets")
+    skills_catalog_api = skills_catalog_api or TenantCatalogAPI(
+        store=PostgresSkillCatalogReader(transaction_factory=transaction_factory),
+        permission="skills:catalogue:read", resource_name="skills")
     app=InfrastructureWSGIApp(
         principal_resolver=principal_resolver,
         pipeline=pipeline,
