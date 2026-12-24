@@ -11,6 +11,7 @@ on:
       - 'skills/micromobility/**'
       - 'skills/safety-security/**'
       - 'services/mobility-domain-integration/**'
+      - 'services/infrastructure-digital-twin/**'
       - 'services/skills-orchestrator/**'
       - 'services/developer-api/src/**'
       - 'services/developer-api/tests/**'
@@ -56,7 +57,7 @@ jobs:
           python-version: '3.12'
       - name: Compile safety and security Skills
         run: python -m compileall -q skills/safety-security
-      - name: Run all 18 safety and security Skill test suites
+      - name: Run all 24 safety and security Skill test suites
         run: |
           set -e
           count=0
@@ -65,7 +66,7 @@ jobs:
             python -m unittest discover -s "$test_dir" -v
             count=$((count + 1))
           done
-          test "$count" -eq 18
+          test "$count" -eq 24
 
   catalog-integration:
     runs-on: ubuntu-latest
@@ -76,7 +77,7 @@ jobs:
           python-version: '3.12'
       - name: Compile integration adapter
         run: python -m compileall -q services/mobility-domain-integration
-      - name: Validate manifests, schemas and package integrity across all 36 Skills
+      - name: Validate manifests, schemas and package integrity across all 42 Skills
         run: python -m unittest discover -s services/mobility-domain-integration/tests -v
 
   orchestration-integration:
@@ -96,3 +97,15 @@ jobs:
       - name: Run Developer API delegation tests
         working-directory: services/developer-api/src
         run: python -m unittest discover -s ../tests -v
+
+  infrastructure-digital-twin-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile digital twin core
+        run: python -m compileall -q services/infrastructure-digital-twin
+      - name: Run digital twin core tests
+        run: python -m unittest discover -s services/infrastructure-digital-twin/tests -v
