@@ -29,7 +29,12 @@ class WSGITests(unittest.TestCase):
   gateway=ReadOnlyConnectorGateway(grant_resolver=lambda t,s:grant,signature_verifier=lambda e:e.get("signature")=="valid",persist_once=self.store.persist_once,clock=lambda:datetime(2026,12,24,tzinfo=timezone.utc))
   self.pipeline=InfrastructureIntelligencePipeline(principal_resolver=resolver,connector_gateway=gateway,graph_store=self.store,tenant_uuid_resolver=lambda t:UUID)
   self.api=InfrastructureResilienceReadAPI(principal_resolver=lambda req:{"tenant_id":UUID,"actor_id":"actor","scopes":self.principal["scopes"]},graph_store=self.store)
-  self.app=InfrastructureWSGIApp(principal_resolver=resolver,pipeline=self.pipeline,resilience_api=self.api)
+  class Catalog:
+   def __init__(self,name):self.name=name
+   def handle(self,*,principal,query):
+    return {"status":200,"body":{"items":[{"catalogue":self.name}],"tenant_ref":principal["tenant_id"]}}
+  self.app=InfrastructureWSGIApp(principal_resolver=resolver,pipeline=self.pipeline,resilience_api=self.api,
+   asset_catalog_api=Catalog("assets"),skills_catalog_api=Catalog("skills"))
  def call(self,path,method="GET",body=None,query=""):
   raw=b"" if body is None else json.dumps(body).encode()
   env={"REQUEST_METHOD":method,"PATH_INFO":path,"QUERY_STRING":query,"CONTENT_TYPE":"application/json","CONTENT_LENGTH":str(len(raw)),"wsgi.input":io.BytesIO(raw)}
@@ -49,6 +54,11 @@ class WSGITests(unittest.TestCase):
   self.assertTrue(r["status"].startswith("201"))
   r,b=self.call("/v1/infrastructure/resilience/summary")
   self.assertTrue(r["status"].startswith("200"))
+ def test_authenticated_asset_and_skill_catalogue_routes(self):
+  r,b=self.call("/v1/assets")
+  self.assertTrue(r["status"].startswith("200"));self.assertEqual(b["items"][0]["catalogue"],"assets")
+  r,b=self.call("/v1/skills")
+  self.assertTrue(r["status"].startswith("200"));self.assertEqual(b["items"][0]["catalogue"],"skills")
  def test_rejects_oversize_body(self):
   env={"REQUEST_METHOD":"POST","PATH_INFO":"/v1/infrastructure/events","CONTENT_TYPE":"application/json","CONTENT_LENGTH":str(1048577),"wsgi.input":io.BytesIO(b"")}
   cap={};self.app(env,lambda s,h:cap.update(status=s,headers=dict(h)))
