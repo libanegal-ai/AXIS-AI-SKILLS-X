@@ -1,4 +1,5 @@
 \set ON_ERROR_STOP on
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 -- CI-only trusted-context shim. Production uses signed identity context and KMS keys.
 CREATE ROLE axis_skills_app NOLOGIN NOSUPERUSER NOBYPASSRLS;
 CREATE ROLE axis_skills_owner NOLOGIN NOSUPERUSER NOBYPASSRLS;
@@ -17,6 +18,7 @@ GRANT USAGE ON SCHEMA public TO axis_skills_app;
 GRANT USAGE ON SCHEMA public TO axis_gcti_writer;
 \i services/skills_registry/migrations/004_skill_registry.sql
 \i services/skills_registry/migrations/005_gcti_quota_evidence.sql
+\i services/skills_registry/migrations/006_execution_recovery.sql
 
 GRANT SELECT, INSERT ON axis_skill_registry_versions TO axis_skills_app;
 GRANT SELECT ON axis_gcti_policy_decisions TO axis_skills_app;
@@ -25,6 +27,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON axis_skill_execution_evidence TO axis_sk
 GRANT SELECT ON axis_skill_quota_budgets, axis_skill_quota_reservations TO axis_skills_app;
 GRANT EXECUTE ON FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,character,bigint,character,uuid) TO axis_skills_app;
 GRANT EXECUTE ON FUNCTION axis_skill_quota_settle(uuid,varchar,bigint) TO axis_skills_app;
+GRANT EXECUTE ON FUNCTION axis_skill_recovery_register(uuid,varchar) TO axis_skills_app;
+GRANT EXECUTE ON FUNCTION axis_skill_recovery_claim(uuid,uuid,integer) TO axis_skills_app;
+GRANT EXECUTE ON FUNCTION axis_skill_recovery_finalize(uuid,uuid,varchar,bigint,character,varchar,varchar) TO axis_skills_app;
 
 -- Seed quota as the database administrator; application roles cannot change limits.
 INSERT INTO axis_skill_quota_budgets(tenant_id,actor_id,currency,quota_limit_minor)
