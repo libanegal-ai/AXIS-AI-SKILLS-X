@@ -10,6 +10,9 @@ on:
       - 'skills/public-transport/**'
       - 'skills/micromobility/**'
       - 'services/mobility-domain-integration/**'
+      - 'services/skills-orchestrator/**'
+      - 'services/skills_policy/src/**'
+      - 'services/skills_runtime/src/**'
       - 'services/skills_registry/src/**'
       - 'standards/skill-manifest/**'
       - '.github/workflows/axis-six-mobility-domains-conformance.yml'
@@ -52,3 +55,18 @@ jobs:
         run: python -m compileall -q services/mobility-domain-integration
       - name: Validate manifests, schemas and package integrity across all 18 Skills
         run: python -m unittest discover -s services/mobility-domain-integration/tests -v
+
+  orchestration-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile orchestration adapter
+        run: python -m compileall -q services/skills-orchestrator
+      - name: Run orchestration policy, quota and fail-closed tests
+        working-directory: services/skills-orchestrator/src
+        env:
+          PYTHONPATH: ../src
+        run: python -m unittest discover -s ../tests -v
