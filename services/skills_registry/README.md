@@ -35,6 +35,8 @@ The quota SECURITY DEFINER functions are owned by a separately provisioned `axis
 
 - `src/postgres_governance.py`: host-injected DB-API adapters for durable GCTI decision records, atomic quota reservation/settlement, recovery registration/claim/finalization and append-only evidence. It requires trusted tenant+actor transaction factories; it does not open connections or load secrets.
 - `src/execution_recovery.py`: recovery worker that discovers pending cases, claims expiring leases, inspects the original runtime operation by idempotency key and reconciles only verified receipts. It has no execute/dispatch method; unknown or unverified outcomes go to manual review.
+- `recovery_review_queue(...)`: read-only tenant/actor-scoped listing for cases awaiting human review. Automatic lease recovery is capped at eight attempts.
+- Operational procedure: `docs/operations/AXIS-EXECUTION-RECOVERY-RUNBOOK-v1.0.md`.
 - `tests/test_postgres_governance.py` and `tests/test_execution_recovery.py`: adapter, tenant binding, recovery receipt, no-redispatch and fail-closed unit tests.
 
 ## Concurrent PostgreSQL quota stress test
@@ -92,7 +94,7 @@ re-executes a Skill.
   application credentials must not be granted recovery claim/finalization.
 
 The SQL integration checks cover successful reconciliation, lease contention,
-unknown-outcome fencing, append-only recovery evidence and tenant RLS. These are
+unknown-outcome fencing, append-only recovery evidence, tenant/actor RLS and bounded retry-to-review transitions. These are
 CI tests with a test-only tenant-context shim, not a deployed worker, live runtime
 connector, production KMS/signature-verification integration or production
 recovery SLA.
