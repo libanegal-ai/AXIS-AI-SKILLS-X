@@ -1,0 +1,38 @@
+name: AXIS Battery SBOM Generation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/battery-energy/**"
+      - "services/battery_*/**"
+      - "requirements-battery-ci.txt"
+      - ".github/workflows/axis-battery-sbom.yml"
+  pull_request:
+    paths:
+      - "skills/battery-energy/**"
+      - "services/battery_*/**"
+      - "requirements-battery-ci.txt"
+      - ".github/workflows/axis-battery-sbom.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  generate-sbom:
+    name: Generate SPDX SBOM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Generate repository SBOM with Syft
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: axis-battery-sbom.spdx.json
+          upload-artifact: true
+          artifact-name: axis-battery-sbom-spdx
