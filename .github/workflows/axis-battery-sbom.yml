@@ -36,3 +36,16 @@ jobs:
           output-file: axis-battery-sbom.spdx.json
           upload-artifact: true
           artifact-name: axis-battery-sbom-spdx
+
+      - name: Validate SPDX JSON and inventory battery release rights
+        run: |
+          python -m json.tool axis-battery-sbom.spdx.json > /dev/null
+          python scripts/audit_battery_release_evidence.py > battery-release-rights-inventory.json
+          python -m json.tool battery-release-rights-inventory.json > /dev/null
+
+      - name: Upload release evidence inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: axis-battery-release-rights-inventory
+          path: battery-release-rights-inventory.json
+          if-no-files-found: error
