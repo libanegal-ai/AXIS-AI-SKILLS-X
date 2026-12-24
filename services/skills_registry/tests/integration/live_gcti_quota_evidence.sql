@@ -207,12 +207,13 @@ SELECT recovery_id AS recovery_lease_id
  FROM axis_skill_recovery_claim(:'recovery_reservation_id'::uuid,
       '55555555-5555-4555-8555-555555555555'::uuid,60)
  WHERE recovery_status='leased' \gset
-DO $$
+SELECT set_config('axis.test.recovery_reservation_id', :'recovery_reservation_id', false);
+DO $
 DECLARE v_status text;
 BEGIN
  SELECT recovery_status INTO v_status
  FROM axis_skill_recovery_claim(
-   :'recovery_reservation_id'::uuid,
+   current_setting('axis.test.recovery_reservation_id')::uuid,
    '66666666-6666-4666-8666-666666666666'::uuid,60);
  IF v_status<>'busy' THEN RAISE EXCEPTION 'active recovery lease was not fenced'; END IF;
 END $$;
