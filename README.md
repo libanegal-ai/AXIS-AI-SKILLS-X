@@ -89,6 +89,10 @@ The prototype provides a unified walkthrough of the seven mobility domains, asse
 
 **Status:** Interactive front-end prototype with an optional authenticated infrastructure API bridge. Not a deployed backend, production service, safety system, payment system or compliance certification.
 
+## 4A. Functional MVP Asset and Skills Catalogue APIs
+
+The first tenant-scoped product catalogue APIs are implemented as read-only backend services: `GET /v1/assets` and `GET /v1/skills`. They use the shared authenticated principal, signed PostgreSQL tenant context, forced RLS and bounded pagination. The Asset Registry schema is in `services/asset_registry/migrations/001_universal_assets.sql`; the Skill catalogue reader uses the immutable Skill registry. The prototype Developer page can request both catalogues when a trusted authenticated host is configured. The dedicated Asset and Skills dashboard pages remain synthetic demo views. See the [Functional MVP integration boundary](docs/engineering/AXIS-FUNCTIONAL-MVP-INTEGRATION-BOUNDARY-v0.1.md) and [release gates](docs/operations/AXIS-FUNCTIONAL-MVP-RELEASE-GATES-v1.0.md).
+
 ## 4A. World-Class Infrastructure Blueprint
 
 The engineering north star, capability groups, assurance model, security baseline, delivery roadmap and release gates are maintained in the [AXIS World-Class Universal Skills Infrastructure Blueprint v1.0](docs/engineering/AXIS-WORLD-CLASS-UNIVERSAL-SKILLS-INFRASTRUCTURE-BLUEPRINT-v1.0.md). It is a strategic target; implementation status is tracked separately in the completion register and CI evidence.
