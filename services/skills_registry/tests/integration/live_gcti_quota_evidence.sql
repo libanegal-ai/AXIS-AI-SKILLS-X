@@ -186,16 +186,21 @@ SELECT reservation_id AS recovery_reservation_id
 SELECT axis_skill_recovery_register(:'recovery_reservation_id'::uuid,
        'recovery-success-0001') AS recovery_case_id \gset
 COMMIT;
-DO $$
+DO $
+DECLARE v_reservation_id uuid;
 BEGIN
+ SELECT reservation_id INTO v_reservation_id
+ FROM axis_skill_quota_reservations
+ WHERE idempotency_key='recovery-success-0001';
+ IF v_reservation_id IS NULL THEN RAISE EXCEPTION 'recovery reservation missing'; END IF;
  BEGIN
   PERFORM * FROM axis_skill_recovery_claim(
-    :'recovery_reservation_id'::uuid,
+    v_reservation_id,
     '55555555-5555-4555-8555-555555555555'::uuid,60);
   RAISE EXCEPTION 'application role unexpectedly claimed recovery';
  EXCEPTION WHEN insufficient_privilege THEN NULL;
  END;
-END $$;
+END $;
 RESET ROLE;
 SET ROLE axis_skills_recovery_worker;
 SELECT recovery_id AS recovery_lease_id
