@@ -1,5 +1,5 @@
 import unittest
-from execution_recovery import ExecutionRecoveryCoordinator
+from execution_recovery import ExecutionRecoveryCoordinator, ExecutionRecoveryError
 
 TENANT = "11111111-1111-4111-8111-111111111111"
 ACTOR = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
@@ -116,10 +116,10 @@ class ExecutionRecoveryTests(unittest.TestCase):
     def test_invalid_tenant_actor_and_reservation_ids_are_rejected_before_lookup(self):
         store, runtime = FakeStore(), FakeRuntime(receipt())
         worker = self.coordinator(store, runtime)
-        with self.assertRaisesRegex(ValueError, "tenant_id must be a UUID"):
+        with self.assertRaisesRegex(ExecutionRecoveryError, "tenant_id must be a UUID"):
             worker.recover(tenant_id="bad", actor_id=ACTOR,
                 reservation_id=RESERVATION, idempotency_key=KEY)
-        with self.assertRaisesRegex(ValueError, "reservation_id must be a UUID"):
+        with self.assertRaisesRegex(ExecutionRecoveryError, "reservation_id must be a UUID"):
             worker.recover(tenant_id=TENANT, actor_id=ACTOR,
                 reservation_id="bad", idempotency_key=KEY)
         self.assertEqual(store.claims, [])
