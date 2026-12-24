@@ -1,0 +1,29 @@
+name: AXIS AI Engine and Agent Catalogue Conformance
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/ai_engine_registry/**"
+      - "services/agent_registry/**"
+      - ".github/workflows/axis-ai-engine-agent-catalogue.yml"
+  pull_request:
+    paths:
+      - "services/ai_engine_registry/**"
+      - "services/agent_registry/**"
+      - ".github/workflows/axis-ai-engine-agent-catalogue.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalogue-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate 30-engine and 16-agent catalogues
+        run: |
+          python -m unittest discover -s services/ai_engine_registry/tests -p 'test_*.py' -v
+          python -m unittest discover -s services/agent_registry/tests -p 'test_*.py' -v
