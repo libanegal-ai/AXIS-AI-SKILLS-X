@@ -1,0 +1,24 @@
+# Crowd Safety Density Assessment
+
+- Skill ID: `axis.safety_security.crowd-safety-density-assessment`
+- Domain: Safety & Security Intelligence
+- Status: Proposed first-party baseline; domain review and validation required.
+
+## Purpose
+Review aggregated, non-identifying occupancy and crowd-safety observations.
+
+## Safety boundary
+This Skill only organises authorised evidence and prioritises supplied observations. It never operates physical controls, issues access decisions, dispatches responders, commands evacuation, controls fire suppression, disables alarms, overrides interlocks or autonomously enforces policy. All outputs are informational and require qualified human review.
+
+## Privacy and security
+- Tenant-scoped input; pseudonymous subject references only.
+- No biometrics, face recognition, covert monitoring, direct personal identifiers or continuous worker tracking.
+- No network access; no third-party dependencies.
+- Evidence references are traceability pointers, not proof of authenticity.
+- Critical findings must be routed through the organisation's approved emergency and incident procedures by authorised personnel.
+
+## Inputs and outputs
+Accepts timestamped authorised observations with evidence references and a supplied severity from 1 to 5. Returns a transparent priority band, record digest and mandatory human-review flag. The priority band is not a prediction or professional risk assessment.
+
+## Tests
+`python -m unittest discover -s skills/safety-security/crowd-safety-density-assessment/tests -v`
