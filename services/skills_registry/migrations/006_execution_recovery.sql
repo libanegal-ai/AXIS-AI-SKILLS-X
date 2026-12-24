@@ -1,5 +1,6 @@
 -- AXIS execution recovery ledger and lease-fenced reconciliation.
 -- Apply after 005_gcti_quota_evidence.sql. No worker may re-dispatch work here.
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS axis_skill_execution_recovery (
