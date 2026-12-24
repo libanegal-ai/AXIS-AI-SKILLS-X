@@ -1,0 +1,42 @@
+"""Production-oriented composition root for authenticated infrastructure HTTP."""
+from __future__ import annotations
+from typing import Callable
+from request_actor_context import RequestActorContext
+from transaction_context import SignedContextTransactionFactory
+from postgres_store import PostgresInfrastructureGraphStore
+from pipeline import InfrastructureIntelligencePipeline
+from api import InfrastructureResilienceReadAPI
+from wsgi_app import InfrastructureWSGIApp
+
+def build_infrastructure_wsgi_app(*, principal_resolver:Callable, base_transaction_factory:Callable,
+    signer, connector_gateway, tenant_uuid_resolver:Callable):
+    """Compose shared OIDC principal resolution and signed tenant DB transactions.
+
+    The WSGI request binds the actor only after principal authentication. The
+    transaction wrapper obtains that actor from a ContextVar, avoiding a
+    process-global mutable actor and cross-request identity leakage.
+    """
+    actor_context=RequestActorContext()
+    transaction_factory=SignedContextTransactionFactory(
+        base_transaction_factory=base_transaction_factory,
+        signer=signer,
+        actor_resolver=actor_context.current_actor_id,
+    )
+    graph_store=PostgresInfrastructureGraphStore(transaction_factory=transaction_factory)
+    pipeline=InfrastructureIntelligencePipeline(
+        principal_resolver=principal_resolver,
+        connector_gateway=connector_gateway,
+        graph_store=graph_store,
+        tenant_uuid_resolver=tenant_uuid_resolver,
+    )
+    read_api=InfrastructureResilienceReadAPI(
+        principal_resolver=principal_resolver,
+        graph_store=graph_store,
+    )
+    app=InfrastructureWSGIApp(
+        principal_resolver=principal_resolver,
+        pipeline=pipeline,
+        resilience_api=read_api,
+        actor_context=actor_context,
+    )
+    return app
