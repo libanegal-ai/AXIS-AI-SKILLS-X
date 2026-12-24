@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 from manifest_validator import SkillManifestValidator
 
-DOMAINS=("aviation","maritime","railway","heavy-equipment","public-transport","micromobility")
+DOMAINS=("aviation","maritime","railway","heavy-equipment","public-transport","micromobility","safety-security")
 
 class CatalogError(ValueError): pass
 
