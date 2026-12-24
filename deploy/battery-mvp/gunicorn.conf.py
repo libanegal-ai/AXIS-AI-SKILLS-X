@@ -1,6 +1,7 @@
 """Gunicorn baseline; tune workers after staging load tests."""
 import os
 
+wsgi_app = "services.battery_api.src.runtime_entrypoint:application"
 bind = "0.0.0.0:8000"
 workers = int(os.environ.get("AXIS_BATTERY_WEB_WORKERS", "2"))
 worker_class = "sync"
