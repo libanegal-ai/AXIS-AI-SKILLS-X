@@ -44,7 +44,7 @@ class FakeCursor:
     def fetchone(self):
         return self.row
     def fetchall(self):
-        return [(RESERVATION, 'recovery-key-0001')]
+        return [(RESERVATION, "recovery-key-0001", "recovery-1", "runtime_timeout", 3, "unknown", None, None, "2026-12-24T00:00:00+00:00", "2026-12-24T00:01:00+00:00")]
     def close(self):
         pass
 
@@ -122,6 +122,16 @@ class GovernanceTests(unittest.TestCase):
         self.assertEqual(rows, [{"reservation_id": RESERVATION,
                                  "idempotency_key": "recovery-key-0001"}])
         self.assertEqual(self.tx.calls[-1], (TENANT, ACTOR))
+
+    def test_manual_review_queue_is_read_only_and_actor_bound(self):
+        rows = self.store.recovery_review_queue(
+            tenant_id=TENANT, actor_id=ACTOR, limit=20)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["last_error_code"], "runtime_timeout")
+        self.assertEqual(rows[0]["attempt_count"], 3)
+        self.assertEqual(self.tx.calls[-1], (TENANT, ACTOR))
+        self.assertIn("status='needs_review'", self.tx.cursors[-1].sql)
+        self.assertTrue(self.tx.cursors[-1].sql.lstrip().startswith("SELECT"))
 
     def test_recovery_registration_claim_and_finalization_are_tenant_bound(self):
         recovery_id = self.store.recovery_register(
