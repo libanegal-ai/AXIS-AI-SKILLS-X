@@ -21,13 +21,16 @@ class InfrastructureHTTPError(ValueError):
 
 class InfrastructureWSGIApp:
     def __init__(self, *, principal_resolver, pipeline: InfrastructureIntelligencePipeline,
-                 resilience_api: InfrastructureResilienceReadAPI, actor_context=None):
+                 resilience_api: InfrastructureResilienceReadAPI, actor_context=None,
+                 asset_catalog_api=None, skills_catalog_api=None)
         if not callable(principal_resolver):
             raise InfrastructureHTTPError("trusted principal resolver required")
         self._principal_resolver=principal_resolver
         self._actor_context=actor_context
         self._pipeline=pipeline
         self._api=resilience_api
+        self._asset_catalog_api=asset_catalog_api
+        self._skills_catalog_api=skills_catalog_api
 
     def __call__(self,environ,start_response):
         method=environ.get("REQUEST_METHOD","")
@@ -35,13 +38,20 @@ class InfrastructureWSGIApp:
         query={k:v[-1] for k,v in parse_qs(environ.get("QUERY_STRING",""),keep_blank_values=True).items()}
         request={"method":method,"path":path,"query":query,"environ":environ}
         try:
-            if path in ("/v1/infrastructure/resilience/summary","/v1/infrastructure/resilience/impact"):
+            if path in ("/v1/infrastructure/resilience/summary","/v1/infrastructure/resilience/impact","/v1/assets","/v1/skills"):
                 principal=self._principal_resolver(request)
                 if not isinstance(principal,dict) or not isinstance(principal.get("actor_id"),str):
                     return self._send(start_response,401,{"error":"authentication_required"})
                 scope=self._actor_context.bind(principal["actor_id"]) if self._actor_context is not None else nullcontext()
                 with scope:
-                    result=self._api.handle(request)
+                    if path=="/v1/assets":
+                        if self._asset_catalog_api is None:return self._send(start_response,404,{"error":"not_found"})
+                        result=self._asset_catalog_api.handle(principal=principal,query=query)
+                    elif path=="/v1/skills":
+                        if self._skills_catalog_api is None:return self._send(start_response,404,{"error":"not_found"})
+                        result=self._skills_catalog_api.handle(principal=principal,query=query)
+                    else:
+                        result=self._api.handle(request)
                 return self._send(start_response,result["status"],result["body"],result.get("headers"))
             if method not in ("POST","GET"):
                 return self._send(start_response,405,{"error":"method_not_allowed"})
