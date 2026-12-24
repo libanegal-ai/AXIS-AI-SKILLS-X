@@ -1,0 +1,37 @@
+name: Road Maintenance History Record Linking Conformance
+
+on:
+  push:
+    paths:
+      - 'skills/road/maintenance-history-record-linking/**'
+      - '.github/workflows/road-maintenance-history-record-linking.yml'
+  pull_request:
+    paths:
+      - 'skills/road/maintenance-history-record-linking/**'
+      - '.github/workflows/road-maintenance-history-record-linking.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Parse manifest and schemas
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("skills/road/maintenance-history-record-linking")
+          for name in ("manifest.json", "schemas/input.schema.json", "schemas/output.schema.json"):
+              json.loads((root / name).read_text())
+          print("manifest and schemas: valid JSON")
+          PY
+      - name: Run unit and negative tests
+        working-directory: skills/road/maintenance-history-record-linking
+        run: python -m unittest discover -s tests -v
