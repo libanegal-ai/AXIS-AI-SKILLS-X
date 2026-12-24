@@ -82,12 +82,12 @@ A proposed framework for federation, portability and cross-platform communicatio
 
 **Open the AXIS interactive prototype:** [Universal Mobility Intelligence Workspace](apps/axis-universal-mobility-prototype/index.html)
 
-The prototype provides a unified, browser-only walkthrough of the seven mobility domains, asset registry, representative Skills catalogue, evidence metadata, governed execution simulation, GCTI/trust controls, marketplace preview, finance concepts and developer API model. It uses synthetic sample data, makes no network requests and does not connect to live systems or execute AI Skills.
+The prototype provides a unified walkthrough of the seven mobility domains, asset registry, representative Skills catalogue, evidence metadata, governed execution simulation, GCTI/trust controls, marketplace preview, finance concepts and developer API model. Its product screens use synthetic sample data. An optional authenticated API panel can call the existing same-origin infrastructure endpoints when a trusted host injects short-lived OIDC access-token and active-tenant providers. The other demo screens remain synthetic; no AI Skills are executed.
 
 - [Prototype guide and demonstration journeys](docs/product/AXIS-INTERACTIVE-PROTOTYPE-GUIDE-v0.1.0.md)
 - [Prototype conformance workflow](.github/workflows/axis-prototype-conformance.yml)
 
-**Status:** Interactive front-end prototype. Not a deployed backend, production service, safety system, payment system or compliance certification.
+**Status:** Interactive front-end prototype with an optional authenticated infrastructure API bridge. Not a deployed backend, production service, safety system, payment system or compliance certification.
 
 ## 4A. World-Class Infrastructure Blueprint
 
