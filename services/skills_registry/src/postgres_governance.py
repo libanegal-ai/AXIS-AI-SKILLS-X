@@ -150,6 +150,82 @@ class PostgresSkillsGovernanceStore:
             finally:
                 cur.close()
 
+    def recovery_register(self, *, reservation_id: str, tenant_id: str,
+                          actor_id: str, idempotency_key: str) -> str:
+        tenant, actor = _identity(tenant_id, actor_id)
+        try:
+            rid = str(uuid.UUID(reservation_id))
+        except (TypeError, ValueError, AttributeError):
+            raise GovernanceStoreError("reservation_id must be a UUID") from None
+        if not isinstance(idempotency_key, str) or not 8 <= len(idempotency_key) <= 128:
+            raise GovernanceStoreError("invalid recovery idempotency key")
+        with self.tx(tenant, actor) as conn:
+            cur = conn.cursor()
+            try:
+                cur.execute("SELECT axis_skill_recovery_register(%s,%s)::text",
+                            (rid, idempotency_key))
+                row = cur.fetchone()
+                if not row or not row[0]:
+                    raise GovernanceStoreError("recovery registration returned no identifier")
+                return str(uuid.UUID(row[0]))
+            finally:
+                cur.close()
+
+    def recovery_claim(self, *, reservation_id: str, tenant_id: str,
+                       actor_id: str, worker_id: str, lease_seconds: int = 60) -> Mapping[str, Any]:
+        tenant, actor = _identity(tenant_id, actor_id)
+        try:
+            rid, worker = str(uuid.UUID(reservation_id)), str(uuid.UUID(worker_id))
+        except (TypeError, ValueError, AttributeError):
+            raise GovernanceStoreError("reservation_id and worker_id must be UUIDs") from None
+        if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or not 5 <= lease_seconds <= 900:
+            raise GovernanceStoreError("lease_seconds must be between 5 and 900")
+        with self.tx(tenant, actor) as conn:
+            cur = conn.cursor()
+            try:
+                cur.execute("SELECT recovery_id::text,recovery_status,attempts "
+                            "FROM axis_skill_recovery_claim(%s,%s,%s)",
+                            (rid, worker, lease_seconds))
+                row = cur.fetchone()
+                if not row:
+                    raise GovernanceStoreError("recovery claim returned no status")
+                return {"recovery_id": str(uuid.UUID(row[0])) if row[0] else None,
+                        "status": row[1], "attempts": row[2]}
+            finally:
+                cur.close()
+
+    def recovery_finalize(self, *, reservation_id: str, tenant_id: str,
+                          actor_id: str, worker_id: str, runtime_status: str,
+                          actual_cost_minor: int, result_sha256: str,
+                          execution_id: str, error_code: str | None = None) -> str:
+        tenant, actor = _identity(tenant_id, actor_id)
+        try:
+            rid, worker = str(uuid.UUID(reservation_id)), str(uuid.UUID(worker_id))
+        except (TypeError, ValueError, AttributeError):
+            raise GovernanceStoreError("reservation_id and worker_id must be UUIDs") from None
+        if runtime_status not in {"succeeded", "failed", "unknown"}:
+            raise GovernanceStoreError("runtime_status must be succeeded, failed or unknown")
+        if isinstance(actual_cost_minor, bool) or not isinstance(actual_cost_minor, int) or actual_cost_minor < 0:
+            raise GovernanceStoreError("actual_cost_minor must be a non-negative integer")
+        if runtime_status != "unknown" and (not isinstance(result_sha256, str) or not _SHA.fullmatch(result_sha256)):
+            raise GovernanceStoreError("verified result SHA-256 is required")
+        if runtime_status != "unknown" and (not isinstance(execution_id, str) or not execution_id or len(execution_id) > 256):
+            raise GovernanceStoreError("verified execution_id is required")
+        with self.tx(tenant, actor) as conn:
+            cur = conn.cursor()
+            try:
+                cur.execute("SELECT axis_skill_recovery_finalize(%s,%s,%s,%s,%s,%s,%s)",
+                    (rid, worker, runtime_status, actual_cost_minor,
+                     result_sha256 if runtime_status != "unknown" else None,
+                     execution_id if runtime_status != "unknown" else None,
+                     error_code))
+                row = cur.fetchone()
+                if not row or row[0] not in {"settled", "needs_review", "lease_lost"}:
+                    raise GovernanceStoreError("recovery finalization returned an invalid status")
+                return row[0]
+            finally:
+                cur.close()
+
     def evidence_append(self, event: Mapping[str, Any]) -> bool:
         if not isinstance(event, Mapping):
             raise GovernanceStoreError("evidence event must be an object")
