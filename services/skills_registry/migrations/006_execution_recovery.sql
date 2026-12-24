@@ -1,5 +1,7 @@
 -- AXIS execution recovery ledger and lease-fenced reconciliation.
--- Apply after 005_gcti_quota_evidence.sql. No worker may re-dispatch work here.
+-- Apply after 005_gcti_quota_evidence.sql. Pre-provision axis_skills_owner and
+-- axis_skills_recovery_worker as NOLOGIN, NOSUPERUSER, NOBYPASSRLS roles.
+-- The worker role alone may claim/finalize cases; no recovery path re-dispatches work.
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 BEGIN;
 
