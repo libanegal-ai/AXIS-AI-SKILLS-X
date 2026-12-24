@@ -6,7 +6,7 @@
     "version": "0.1.0",
     "summary": "Provides tenant-scoped, evidence-linked heavy equipment site utilisation intelligence from authorised records.",
     "description": "Domain-specific read-only intelligence for heavy-equipment. It does not remotely operate equipment or replace OEM protections, operator procedures or statutory inspections.",
-    "domain": "heavy-equipment",
+    "domain": "heavy_equipment",
     "category": "site-intelligence",
     "tags": [
       "axis",
