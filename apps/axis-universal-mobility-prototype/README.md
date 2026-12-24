@@ -27,6 +27,8 @@ This is an integration contract example, not an OIDC implementation. The host mu
 
 The browser sends `Authorization: Bearer` and `X-Axis-Tenant-ID`. This matches the identity gateway's `HTTP_X_AXIS_TENANT_ID` contract. The client calls only:
 - `GET /healthz`
+- `GET /v1/assets?limit=50&offset=0` — requires `assets:read`
+- `GET /v1/skills?limit=50&offset=0` — requires `skills:catalogue:read`
 - `GET /v1/infrastructure/resilience/summary`
 - `GET /v1/infrastructure/resilience/impact?asset_ref=...`
 - `POST /v1/infrastructure/events`
@@ -34,7 +36,7 @@ The browser sends `Authorization: Bearer` and `X-Axis-Tenant-ID`. This matches t
 
 ## Important boundaries
 
-- The visible dashboard's asset, Skills, evidence, marketplace, finance and Skill execution data remain synthetic/demo-only until corresponding authenticated backend services are implemented and connected.
+- The Developer page can load the live tenant Asset Registry and Skills Catalogue when the host, API and database are configured. The dedicated asset and Skills pages remain synthetic demo screens until their data views are connected. Evidence, marketplace, finance and Skill execution remain demo-only.
 - The execution studio is a simulation. It must not be represented as executing an actual Skill.
 - Do not connect live actuation or safety-critical control systems.
 - Never put client secrets, signing keys, database credentials or long-lived tokens in this static application.
