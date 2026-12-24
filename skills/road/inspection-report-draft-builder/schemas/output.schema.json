@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Road Inspection Report Draft Builder Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "skill_id",
+    "skill_version",
+    "report_status",
+    "asset_ref",
+    "inspection_ref",
+    "inspection_date",
+    "inspector_ref",
+    "source_ref",
+    "findings",
+    "finding_count",
+    "missing_context",
+    "human_review_required",
+    "safety_or_roadworthiness_determined",
+    "evidence_authenticity_verified",
+    "limitations"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "skill_id": {
+      "const": "axis.road.inspection-report-draft-builder"
+    },
+    "skill_version": {
+      "const": "0.1.0"
+    },
+    "report_status": {
+      "const": "draft_for_human_review"
+    },
+    "asset_ref": {
+      "type": "string"
+    },
+    "inspection_ref": {
+      "type": "string"
+    },
+    "inspection_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "inspector_ref": {
+      "type": "string"
+    },
+    "source_ref": {
+      "type": "string"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sequence",
+          "finding_ref",
+          "category",
+          "description",
+          "evidence_refs",
+          "evidence_count",
+          "source_ref"
+        ]
+      }
+    },
+    "finding_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 250
+    },
+    "missing_context": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "safety_or_roadworthiness_determined": {
+      "const": false
+    },
+    "evidence_authenticity_verified": {
+      "const": false
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
