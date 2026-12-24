@@ -2,6 +2,7 @@
 -- CI-only trusted-context shim. Production uses identity/003 signed context and KMS keys.
 CREATE ROLE axis_skills_app NOLOGIN NOSUPERUSER NOBYPASSRLS;
 CREATE ROLE axis_skills_owner NOLOGIN NOSUPERUSER NOBYPASSRLS;
+CREATE ROLE axis_gcti_writer NOLOGIN NOSUPERUSER NOBYPASSRLS;
 CREATE OR REPLACE FUNCTION axis_current_tenant_id()
 RETURNS uuid LANGUAGE sql STABLE AS $$
  SELECT nullif(current_setting('axis.tenant_id', true), '')::uuid
@@ -14,7 +15,9 @@ GRANT USAGE ON SCHEMA public TO axis_skills_app;
 \i services/skills_registry/migrations/004_skill_registry.sql
 \i services/skills_registry/migrations/005_gcti_quota_evidence.sql
 GRANT SELECT, INSERT ON axis_skill_registry_versions TO axis_skills_app;
-GRANT SELECT, INSERT ON axis_gcti_policy_decisions TO axis_skills_app;
+GRANT SELECT ON axis_gcti_policy_decisions TO axis_skills_app;
+GRANT USAGE ON SCHEMA public TO axis_gcti_writer;
+GRANT SELECT, INSERT ON axis_gcti_policy_decisions TO axis_gcti_writer;
 GRANT SELECT, INSERT ON axis_skill_execution_evidence TO axis_skills_app;
 GRANT SELECT ON axis_skill_quota_budgets, axis_skill_quota_reservations TO axis_skills_app;
 GRANT EXECUTE ON FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,char(64),bigint,char(3),uuid) TO axis_skills_app;
@@ -26,6 +29,23 @@ VALUES ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa
 SET ROLE axis_skills_app;
 SELECT set_config('axis.tenant_id','11111111-1111-4111-8111-111111111111',false);
 SELECT set_config('axis.actor_id','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
+INSERT INTO axis_skill_registry_versions
+ (tenant_id,skill_id,skill_version,manifest_version,manifest_json,manifest_sha256,
+  package_sha256,source_commit,lifecycle_status,created_by)
+VALUES
+ ('11111111-1111-4111-8111-111111111111','axis.live.test','1.0.0','1.0.0',
+  '{"skill":{"id":"axis.live.test","version":"1.0.0"}}'::jsonb,
+  repeat('1',64),repeat('2',64),repeat('3',40),'draft',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+DO $
+BEGIN
+ IF (SELECT count(*) FROM axis_skill_registry_versions)<>1 THEN
+   RAISE EXCEPTION 'tenant A registry read failed';
+ END IF;
+END $;
+
+RESET ROLE;
+SET ROLE axis_gcti_writer;
 INSERT INTO axis_gcti_policy_decisions
  (tenant_id,actor_id,skill_id,skill_version,input_sha256,policy_version,decision,reason_codes)
 VALUES
@@ -99,10 +119,13 @@ BEGIN
  END;
 END $$;
 -- Tenant B sees none of tenant A records and cannot insert into tenant A scope.
+RESET ROLE;
+SET ROLE axis_skills_app;
 SELECT set_config('axis.tenant_id','22222222-2222-4222-8222-222222222222',false);
 SELECT set_config('axis.actor_id','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false);
 DO $$
 BEGIN
+ IF (SELECT count(*) FROM axis_skill_registry_versions)<>0 THEN RAISE EXCEPTION 'registry RLS isolation failed'; END IF;
  IF (SELECT count(*) FROM axis_skill_quota_budgets)<>0 THEN RAISE EXCEPTION 'budget RLS isolation failed'; END IF;
  IF (SELECT count(*) FROM axis_skill_quota_reservations)<>0 THEN RAISE EXCEPTION 'reservation RLS isolation failed'; END IF;
  IF (SELECT count(*) FROM axis_gcti_policy_decisions)<>0 THEN RAISE EXCEPTION 'policy RLS isolation failed'; END IF;
@@ -131,6 +154,12 @@ BEGIN
  END LOOP;
  IF (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname='axis_skills_app') THEN
   RAISE EXCEPTION 'application role must not bypass RLS';
+ END IF;
+ IF (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname='axis_skills_owner') THEN
+  RAISE EXCEPTION 'quota function owner must not bypass RLS';
+ END IF;
+ IF (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname='axis_gcti_writer') THEN
+  RAISE EXCEPTION 'GCTI writer must not bypass RLS';
  END IF;
 END $$;
 \echo 'LIVE SKILLS REGISTRY, GCTI, QUOTA, EVIDENCE, IDEMPOTENCY AND TENANT-RLS TESTS PASSED'
