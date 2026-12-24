@@ -13,9 +13,9 @@ class MobilityDomainIntegrationTests(unittest.TestCase):
   cls.records=load_catalog(ROOT,SCHEMA)
   cls.verifier=SkillPackageVerifier()
  def test_catalog_contains_all_30_domain_and_safety_skills(self):
-  self.assertEqual(len(self.records),30)
+  self.assertEqual(len(self.records),36)
   expected={d:3 for d in DOMAINS if d!="safety-security"}
-  expected["safety-security"]=12
+  expected["safety-security"]=18
   self.assertEqual({d:sum(1 for x in self.records if x["domain"]==d) for d in DOMAINS},expected)
  def test_all_manifests_and_schema_refs_resolve(self):
   for item in self.records:
