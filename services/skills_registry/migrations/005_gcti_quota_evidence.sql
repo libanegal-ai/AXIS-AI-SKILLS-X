@@ -116,8 +116,11 @@ DECLARE
 BEGIN
   IF v_tenant IS NULL OR v_actor IS NULL THEN RAISE EXCEPTION 'trusted tenant and actor context required'; END IF;
   IF p_skill_id IS NULL OR p_skill_version IS NULL OR p_idempotency_key IS NULL
-     OR length(p_idempotency_key) < 8 OR p_estimated_cost_minor IS NULL OR p_estimated_cost_minor < 0
-     OR p_input_sha256 IS NULL OR p_input_sha256 !~ '^[a-f0-9]{64} 'invalid quota reservation input';
+     OR length(p_idempotency_key) < 8
+     OR p_estimated_cost_minor IS NULL OR p_estimated_cost_minor < 0
+     OR p_input_sha256 IS NULL OR p_input_sha256 !~ '^[a-f0-9]{64}$'
+     OR p_currency IS NULL OR p_currency !~ '^[A-Z]{3}$' THEN
+    RAISE EXCEPTION 'invalid quota reservation input';
   END IF;
 
   SELECT * INTO v_budget FROM axis_skill_quota_budgets
