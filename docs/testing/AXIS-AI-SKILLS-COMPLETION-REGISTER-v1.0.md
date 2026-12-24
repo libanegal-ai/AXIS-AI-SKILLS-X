@@ -6,6 +6,10 @@
 - Purpose: current repository inventory and evidence-aware implementation status.
 - Status: partial implementation inventory; not a declaration that all AXIS Skills or domains are complete.
 
+## Current detailed audit
+
+See [AXIS AI Skills Repository-Wide Inventory Audit v1.1](AXIS-AI-SKILLS-INVENTORY-AUDIT-v1.1.md) for the current package-by-package manifest inventory, source/test presence, ten quarantined packages, rights gaps and audit limitations. The corrected Road-only inventory is linked from that report.
+
 ## 1. Current repository inventory
 
 The repository tree contains **94 Skill package directories** across the groups below. A package directory is not automatically an approved, executable, tested, licensed or production-ready Skill.
