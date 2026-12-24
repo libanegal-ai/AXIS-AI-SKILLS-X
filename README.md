@@ -74,6 +74,10 @@ Domain-specific adapters and integration interfaces for the seven mobility secto
 ### Global Interoperability
 A proposed framework for federation, portability and cross-platform communication.
 
+## 4A. World-Class Infrastructure Blueprint
+
+The engineering north star, capability groups, assurance model, security baseline, delivery roadmap and release gates are maintained in the [AXIS World-Class Universal Skills Infrastructure Blueprint v1.0](docs/engineering/AXIS-WORLD-CLASS-UNIVERSAL-SKILLS-INFRASTRUCTURE-BLUEPRINT-v1.0.md). It is a strategic target; implementation status is tracked separately in the completion register and CI evidence.
+
 ## 5. Architecture Overview
 
 The engineering architecture is designed around 15 logical layers:
