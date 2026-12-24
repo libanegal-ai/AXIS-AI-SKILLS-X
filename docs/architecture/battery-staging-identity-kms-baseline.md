@@ -1,6 +1,6 @@
 # AXIS Battery Staging — Identity, Tenant Security and Key Management Baseline
 
-**Status:** Proposed implementation baseline; provider-neutral; not a production approval.  
+**Status:** Proposed implementation baseline; AWS Cognito + AWS KMS direction selected; not a production approval.  
 **Scope:** Separate AXIS Battery staging environment only. Existing LIVE service must remain unchanged.
 
 ## 1. Decisions and non-goals
@@ -95,4 +95,4 @@ This document alone does not implement the adapters or prove production readines
 
 ## 9. Provider selection record
 
-No vendor has been selected. Record the chosen OIDC provider, KMS provider, region, tenant model, key ownership, retention, recovery contacts and service accounts in a reviewed deployment decision before adding credentials.
+The engineering direction is recorded in [ADR-AXIS-BATTERY-AWS-001](adr-axis-battery-aws-cognito-kms-staging.md): Amazon Cognito for OIDC, AWS Secrets Manager encrypted with AWS KMS for the tenant-context HMAC secret, and a separate AWS KMS asymmetric key for evidence/envelope signatures. This selection does not mean AWS resources or credentials exist. Record the actual AWS account/region, Cognito User Pool and app client, workload identity path, secret ARN, KMS key ARNs, tenant model, key ownership, retention, recovery contacts and service identities in the deployment record before adding credentials.
