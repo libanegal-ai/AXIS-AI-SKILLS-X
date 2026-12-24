@@ -2,7 +2,9 @@ name: Battery API and dashboard conformance
 on:
   push:
     paths:
-      - 'services/battery_api/**'\n      - 'deploy/battery-mvp/gunicorn.conf.py'\n      - 'deploy/battery-mvp/nginx.conf'
+      - 'services/battery_api/**'
+      - 'deploy/battery-mvp/gunicorn.conf.py'
+      - 'deploy/battery-mvp/nginx.conf'
       - 'services/battery_energy_integration/**'
       - 'services/battery_energy_repository/**'
       - 'services/identity/src/transaction_context.py'
