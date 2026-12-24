@@ -1,0 +1,25 @@
+name: Roadside Assistance Intake Conformance
+on:
+  push:
+    paths:
+      - 'skills/road/roadside-assistance-breakdown-coordination/**'
+      - '.github/workflows/road-roadside-assistance-breakdown-coordination.yml'
+  pull_request:
+    paths:
+      - 'skills/road/roadside-assistance-breakdown-coordination/**'
+      - '.github/workflows/road-roadside-assistance-breakdown-coordination.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSON
+        run: python -c "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('skills/road/roadside-assistance-breakdown-coordination').rglob('*.json')]"
+      - name: Unit tests
+        run: python -m unittest discover -s skills/road/roadside-assistance-breakdown-coordination/tests -v
