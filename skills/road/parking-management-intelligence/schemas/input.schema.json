@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Parking Facility Intelligence Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record", "purpose", "tenant_ref"],
+  "properties": {
+    "tenant_ref": {"type": "string", "minLength": 1},
+    "purpose": {"enum": ["inventory", "capacity_planning", "occupancy_review"]},
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["facility_ref", "operator_ref", "jurisdiction_ref", "source_ref", "observed_at", "status", "total_spaces", "occupied_spaces"],
+      "properties": {
+        "facility_ref": {"type": "string", "minLength": 1},
+        "operator_ref": {"type": "string", "minLength": 1},
+        "jurisdiction_ref": {"type": "string", "minLength": 1},
+        "source_ref": {"type": "string", "minLength": 1},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "status": {"enum": ["open", "closed", "restricted", "unknown"]},
+        "total_spaces": {"type": "integer", "minimum": 0},
+        "occupied_spaces": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}
