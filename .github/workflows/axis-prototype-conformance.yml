@@ -5,7 +5,10 @@ on:
     branches: [main]
     paths:
       - "apps/axis-universal-mobility-prototype/**"
-      - "tests/prototype/**"\n      - "prototype/**"\n      - "requirements-battery-ci.txt"\n      - "skills/battery-energy/**"
+      - "tests/prototype/**"
+      - "prototype/**"
+      - "requirements-battery-ci.txt"
+      - "skills/battery-energy/**"
       - ".github/workflows/axis-prototype-conformance.yml"
   pull_request:
     paths:
