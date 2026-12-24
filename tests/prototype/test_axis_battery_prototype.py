@@ -30,6 +30,14 @@ class PrototypeRegistryTests(unittest.TestCase):
                 schema = json.loads(path.read_text(encoding="utf-8"))
                 jsonschema.Draft202012Validator.check_schema(schema)
 
+    def test_all_synthetic_examples_execute(self):
+        for slug in RUNTIME.REGISTRY:
+            with self.subTest(skill=slug):
+                example = RUNTIME.load_example(slug)
+                result = RUNTIME.run_skill(slug, example)
+                self.assertEqual(result["skill"], slug)
+                self.assertIn("result", result)
+
     def test_unknown_skill_rejected(self):
         with self.assertRaises(KeyError):
             RUNTIME.run_skill("not-a-skill", {})
