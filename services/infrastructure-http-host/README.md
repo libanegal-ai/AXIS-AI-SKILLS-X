@@ -16,3 +16,13 @@ Deploy only behind a hardened WSGI server and TLS reverse proxy. Configure reque
 
 ## Explicit limitations
 This is a WSGI application adapter, not a deployed service. It does not implement OIDC/JWT verification, TLS termination, DB connection pools, production source connectors, KMS, signed tenant context, rate limiting or audit infrastructure. No operational control/actuation is exposed. Source events are accepted for human review only.
+
+
+## Tenant product catalogues
+
+The composition root now constructs two read-only catalogue services using the same signed tenant transaction factory as the infrastructure graph store:
+
+- `GET /v1/assets` — `PostgresAssetStore`, forced-RLS `axis_universal_assets`, requires `assets:read`.
+- `GET /v1/skills` — `PostgresSkillCatalogReader`, immutable `axis_skill_registry_versions`, requires `skills:catalogue:read`.
+
+The host resolves the active tenant and actor from the authenticated principal. The catalogue adapters never accept a tenant identifier from query parameters or request bodies. The Asset Registry migration requires identity migrations 001-003. The Skills catalogue reads registry migration 004; migration 007 adds its discovery index. The API is read-only; registration and lifecycle changes remain separate governed workflows.
