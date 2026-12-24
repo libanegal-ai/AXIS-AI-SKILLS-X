@@ -93,3 +93,12 @@ A dedicated workflow has been added at `.github/workflows/axis-battery-security.
 - **CodeQL:** runs GitHub CodeQL Python static analysis in no-build mode. Findings require triage and remediation; a clean scan is not a penetration test or security certification.
 
 The workflow has been committed, but its execution result has not yet been verified. Security approval remains blocked pending completed scans, full dependency/SBOM inventory, threat modelling, tenant-isolation testing, secrets review and independent penetration testing.
+
+
+## 10. SBOM automation added
+
+A repository workflow has been added at `.github/workflows/axis-battery-sbom.yml`. It invokes Syft through the Anchore SBOM Action to generate an SPDX JSON inventory and upload it as a workflow artifact when relevant Battery & Energy source or dependency files change, or when manually dispatched.
+
+**Evidence status:** workflow committed in `6c2e3fc68a9f583a134f12dc9da83ca37a11975b`. An SBOM artifact has not yet been generated and inspected at the time of this update. The workflow's successful execution, completeness of detected packages, licence interpretation and provenance still require review. This automation is not a legal licence opinion or proof of chain of title.
+
+Security workflow evidence: the earlier run [51629097778](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629097778) completed successfully for both the declared CI dependency audit and CodeQL Python analysis. A later run [51629203338](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51629203338) was still in progress at the last check; do not treat that later commit as security-cleared until its run completes and is reviewed.
