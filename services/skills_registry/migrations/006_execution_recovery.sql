@@ -59,7 +59,22 @@ BEGIN
       t || '_tenant_policy', t
     );
   END LOOP;
-END $$;
+END $;
+
+-- Recovery data is narrower than tenant-wide: workers can see only the
+-- authenticated actor's cases and events within the active tenant.
+DROP POLICY IF EXISTS axis_skill_execution_recovery_tenant_policy
+  ON axis_skill_execution_recovery;
+CREATE POLICY axis_skill_execution_recovery_tenant_policy
+  ON axis_skill_execution_recovery
+  USING (tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id())
+  WITH CHECK (tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id());
+DROP POLICY IF EXISTS axis_skill_execution_recovery_events_tenant_policy
+  ON axis_skill_execution_recovery_events;
+CREATE POLICY axis_skill_execution_recovery_events_tenant_policy
+  ON axis_skill_execution_recovery_events
+  USING (tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id())
+  WITH CHECK (tenant_id=axis_current_tenant_id() AND actor_id=axis_current_actor_id());
 
 CREATE OR REPLACE FUNCTION axis_skill_recovery_event_immutable()
 RETURNS trigger LANGUAGE plpgsql AS $$
