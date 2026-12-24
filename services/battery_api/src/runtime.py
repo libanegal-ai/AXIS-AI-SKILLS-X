@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Callable, Mapping
 
 from psycopg_pool import ConnectionPool
+from runtime_health import RuntimeHealth
 
 
 @dataclass(frozen=True)
@@ -49,10 +50,8 @@ class RuntimeSettings:
         # Reject conninfo that disables TLS verification. A private CA may be
         # supplied with sslrootcert in the connection string/environment.
         lowered = database_url.lower().replace(" ", "")
-        if "sslmode=disable" in lowered or "sslmode=allow" in lowered or "sslmode=prefer" in lowered:
-            raise RuntimeError("PostgreSQL TLS verification cannot be disabled or downgraded")
-        if "sslmode=" not in lowered and not lowered.startswith("postgresql://") and not lowered.startswith("postgres://"):
-            raise RuntimeError("database URL must use PostgreSQL URI or conninfo format")
+        if "sslmode=verify-full" not in lowered:
+            raise RuntimeError("PostgreSQL connection must explicitly require sslmode=verify-full")
         return cls(database_url, host_factory, environment, minimum, maximum, timeout, connect_timeout)
 
 
@@ -92,7 +91,7 @@ def create_application(env: Mapping[str, str] | None = None):
         application = factory(pool=pool, settings=settings)
         if not callable(application):
             raise RuntimeError("host factory must return a WSGI callable")
-        return application
+        return RuntimeHealth(application, pool=pool)
     except Exception:
         pool.close()
         raise
