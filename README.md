@@ -82,6 +82,10 @@ A proposed framework for federation, portability and cross-platform communicatio
 
 The engineering north star, capability groups, assurance model, security baseline, delivery roadmap and release gates are maintained in the [AXIS World-Class Universal Skills Infrastructure Blueprint v1.0](docs/engineering/AXIS-WORLD-CLASS-UNIVERSAL-SKILLS-INFRASTRUCTURE-BLUEPRINT-v1.0.md). It is a strategic target; implementation status is tracked separately in the completion register and CI evidence.
 
+## 4B. Universal Infrastructure, Human & Asset Safety-Security
+
+The cross-domain Safety & Security Intelligence vertical is governed by the [AXIS Universal Infrastructure, Human & Asset Safety-Security Architecture v1.0](docs/engineering/AXIS-UNIVERSAL-INFRASTRUCTURE-HUMAN-ASSET-SAFETY-SECURITY-v1.0.md). The initial catalogue contains 12 draft, read-only, evidence-based Skills. They require qualified human review and do not operate physical security, alarms, suppression systems, machinery or emergency dispatch.
+
 ## 5. Architecture Overview
 
 The engineering architecture is designed around 15 logical layers:
