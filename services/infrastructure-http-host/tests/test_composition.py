@@ -21,4 +21,7 @@ class CompositionTests(unittest.TestCase):
   self.assertIs(app._pipeline._principal_resolver,resolver)
   self.assertIs(app._api._principal_resolver,resolver)
   self.assertIsNotNone(app._actor_context)
+  self.assertIsNotNone(app._asset_catalog_api)
+  self.assertIsNotNone(app._skills_catalog_api)
+  self.assertIsNotNone(app._evidence_catalog_api)
 if __name__=="__main__":unittest.main()
