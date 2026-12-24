@@ -89,6 +89,7 @@ class RuntimeReceiptTests(unittest.TestCase):
         for changes in (
             {"iat": 700, "exp": 999},
             {"iat": 1200, "exp": 1400},
+            {"iat": 1000, "nbf": 1200, "exp": 1400},
             {"iat": 1000, "exp": 3000},
         ):
             with self.subTest(changes=changes):
