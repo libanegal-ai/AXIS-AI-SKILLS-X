@@ -63,10 +63,10 @@ Presence of these components does not establish that all are deployed, fully int
 ## 4. Platform engineering workstreams
 
 ### A. 30 AI Engines
-Create a canonical engine catalogue with unique IDs, input/output contracts, data dependencies, deterministic test fixtures, evaluation metrics, risk classification, versioning and owners. Each engine must have its own implementation and evaluation evidence. Do not count generic wrappers or placeholder names as engines.
+A canonical 30-entry specification catalogue now exists at `services/ai_engine_registry/src/catalog.py`, with unique IDs, purpose, domain applicability, output classes and safe defaults. CI run [51620715374](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51620715374) passed its catalogue contract tests on commit `5131f8f214112af9b6fb151c729883c1ee2b4054`. **This is a specification inventory only:** all entries remain `proposed`, `specification_only` and `read_only`; none of the 30 analytical algorithms is thereby implemented. Each engine still needs its own source implementation, schemas, domain evaluation fixtures, validation metrics, review and CI evidence.
 
 ### B. 16 AI Agents
-Define each agent's role, allowed tools, scopes, memory/data boundary, workflow graph, human approval points, failure behaviour, audit events and evaluation suite. Agent execution must be policy-gated and tenant-bound.
+A canonical 16-role catalogue now exists at `services/agent_registry/src/catalog.py`. CI run [51620715374](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51620715374) passed the catalogue contract tests on commit `5131f8f214112af9b6fb151c729883c1ee2b4054`. All roles remain proposed, have no default tool scopes and have execution disabled. This does not represent 16 deployed autonomous agents. Each role still needs a separately reviewed workflow, model/tool policy, tenant boundary, evaluation suite, approval gates and runtime integration.
 
 ### C. 15 architecture layers and 12 product surfaces
 Maintain a traceability matrix linking every layer and surface to services, schemas, routes, UI pages, permissions, tests and operational owner. Resolve legacy documents that still refer to eight surfaces, ten layers, 16 interfaces or 30 generic modules.

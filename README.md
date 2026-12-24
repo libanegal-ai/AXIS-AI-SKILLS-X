@@ -96,7 +96,7 @@ The first tenant-scoped product catalogue APIs are implemented as read-only back
 
 ## 4A. World-Class Infrastructure Blueprint
 
-The engineering north star, capability groups, assurance model, security baseline, delivery roadmap and release gates are maintained in the [AXIS World-Class Universal Skills Infrastructure Blueprint v1.0](docs/engineering/AXIS-WORLD-CLASS-UNIVERSAL-SKILLS-INFRASTRUCTURE-BLUEPRINT-v1.0.md). It is a strategic target; implementation status is tracked separately in the completion register and CI evidence.
+The 30-engine and 16-agent specification catalogues are in [AI Engine Registry](services/ai_engine_registry/README.md) and [Agent Registry](services/agent_registry/README.md). They are tested catalogue definitions, not deployed engines or autonomous agents. The engineering north star, capability groups, assurance model, security baseline, delivery roadmap and release gates are maintained in the [AXIS World-Class Universal Skills Infrastructure Blueprint v1.0](docs/engineering/AXIS-WORLD-CLASS-UNIVERSAL-SKILLS-INFRASTRUCTURE-BLUEPRINT-v1.0.md). It is a strategic target; implementation status is tracked separately in the completion register and CI evidence.
 
 ## 4B. Universal Infrastructure, Human & Asset Safety-Security
 
