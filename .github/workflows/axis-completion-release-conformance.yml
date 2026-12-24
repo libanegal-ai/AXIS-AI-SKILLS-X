@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      PYTHONPATH: services/production_readiness/src:services/commerce_orchestration/src:services/payments/src:services/finance/src:services/secure-runtime/src:services/identity/src:services/infrastructure-persistence/src:services/asset_registry/src:services/skills_registry/src:services/product_catalog_api/src:services/product_surface_gateway/src:services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src
+      PYTHONPATH: services/production_readiness/src:services/commerce_orchestration/src:services/marketplace/src:services/payments/src:services/finance/src:services/secure-runtime/src:services/identity/src:services/infrastructure-persistence/src:services/asset_registry/src:services/skills_registry/src:services/product_catalog_api/src:services/product_surface_gateway/src:services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
