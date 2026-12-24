@@ -321,3 +321,8 @@ This is an offline reference gateway only. It contains no vendor-specific adapte
 ## Infrastructure Resilience API & Dashboard
 
 A read-only, tenant-scoped reference API and static dashboard are available under `services/infrastructure-resilience-api/` and `services/infrastructure-resilience-dashboard/`. The API requires an injected trusted principal resolver, tenant-bound graph store and `infrastructure:read` scope. The dashboard expects authenticated same-origin GET endpoints. Neither component is a production deployment or resilience certification.
+
+
+## Infrastructure PostgreSQL Persistence
+
+Tenant-scoped PostgreSQL migration and injected persistence adapters are available under `services/infrastructure-persistence/`. They cover immutable-by-application graph snapshot history and authorised source-event idempotency with forced RLS. Production tenant context, role grants, database credentials and live PostgreSQL integration remain deployment gates.
