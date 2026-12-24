@@ -1,4 +1,6 @@
-# Runtime package contracts for the Battery & Energy MVP.
-# Database driver, OIDC provider, KMS and object storage clients are deployment-injected.
+# Exact direct runtime pins; review full transitive licences from generated SBOM.
+psycopg==3.2.9
+psycopg-pool==3.2.9
+gunicorn==23.0.0
 jsonschema==4.23.0
-cryptography>=42,<47
+cryptography==44.0.2
