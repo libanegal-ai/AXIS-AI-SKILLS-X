@@ -1,0 +1,11 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"AXIS Aggregate Traffic Data Quality Output","type":"object","additionalProperties":false,
+ "required":["purpose","records_received","records_accepted_for_quality_review","quality_issue_count","issues","source_records_sha256","review_status","limitations"],
+ "properties":{
+  "purpose":{"const":"data_quality_review"},"records_received":{"type":"integer","minimum":1},"records_accepted_for_quality_review":{"type":"integer","minimum":1},
+  "quality_issue_count":{"type":"integer","minimum":0},
+  "issues":{"type":"array","items":{"type":"object","required":["index","code"],"properties":{"index":{"type":"integer","minimum":0},"code":{"enum":["DUPLICATE_OBSERVATION_KEY","OVERLAPPING_TIME_WINDOW","ZERO_COUNT_REVIEW"]}}}},
+  "source_records_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"review_status":{"const":"human_review_required"},"limitations":{"type":"array","items":{"type":"string"}}
+ }
+}
