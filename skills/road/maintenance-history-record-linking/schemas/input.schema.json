@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIS Maintenance History Record Linking Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "target_asset_ref",
+    "records"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "target_asset_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "records": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record_ref",
+          "asset_ref",
+          "service_date",
+          "event_type",
+          "summary",
+          "source_ref",
+          "odometer_value",
+          "odometer_unit"
+        ],
+        "properties": {
+          "record_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "asset_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "service_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "event_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "odometer_value": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "odometer_unit": {
+            "enum": [
+              "km",
+              "mi",
+              "hours",
+              null
+            ]
+          }
+        }
+      }
+    }
+  }
+}
