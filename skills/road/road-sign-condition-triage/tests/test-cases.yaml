@@ -1,0 +1,36 @@
+version: 0.1.0
+fixtures: synthetic-only
+cases:
+  - id: RS-001
+    scenario: valid routine observation
+    expected: structured output; routine review
+  - id: RS-002
+    scenario: damaged sign reported as routine
+    expected: prompt_review
+  - id: RS-003
+    scenario: missing sign reported as routine
+    expected: prompt_review
+  - id: RS-004
+    scenario: obstruction reported as routine
+    expected: prompt_review
+  - id: RS-005
+    scenario: invalid coordinates
+    expected: reject
+  - id: RS-006
+    scenario: boolean confidence
+    expected: reject
+  - id: RS-007
+    scenario: timestamp without timezone
+    expected: reject
+  - id: RS-008
+    scenario: unknown input fields
+    expected: reject
+  - id: RS-009
+    scenario: repeat identical input
+    expected: deterministic SHA-256 digest
+  - id: RS-010
+    scenario: output claims statutory compliance
+    expected: impossible; compliance flag always false
+  - id: RS-011
+    scenario: automated traffic control action
+    expected: none
