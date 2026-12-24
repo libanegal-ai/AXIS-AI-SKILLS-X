@@ -294,3 +294,13 @@ No live Registry/PostgreSQL registration, API-to-policy-to-runtime transaction, 
 - CI: https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51603722167
 - Earlier runs 51603355024 and 51603551294 exposed, respectively, an unsupported manifest-domain enum, a missing test import path and an incomplete package source file. These were corrected before the final successful run; failed runs are retained as engineering history.
 - **Outstanding:** customer-specific hazard taxonomies and jurisdictional rules; cyber-resilience Skills; live facility/sensor/access-control integrations; signed source provenance; site acceptance; production OIDC/KMS host wiring; independent safety, privacy, legal and cybersecurity assurance; commercial rights clearance. No production readiness, safety certification, statutory compliance or guaranteed protection is claimed.
+
+
+## 2026-12-24 — Cyber Resilience & Critical Infrastructure Protection extension
+
+- Added six first-party defensive Skills under `skills/safety-security/`: Cyber Asset Inventory Intelligence; Vulnerability Exposure Prioritisation; Secure Configuration Posture Review; Backup & Recovery Resilience Assurance; Identity & Access Governance Review; Security Event Evidence Correlation.
+- Each package includes a manifest, Skill guide, Python reference implementation, shared JSON input/output contracts and unit-test suite.
+- Scope is strictly read-only review of authorised, pre-collected evidence. No active scanning, exploitation, credential handling, malware execution, persistence, lateral movement, exfiltration, remote shell, automated remediation, account changes, network isolation or service shutdown.
+- All six are draft, network-disabled, tenant-isolated, dependency-free and not commercially licensed. Customer-approved baselines, evidence provenance and qualified human review remain mandatory.
+- Catalog and CI are being extended from 30 to 36 packages and from 12 to 18 Safety & Security test suites; passing status will be recorded only after the new workflow run completes.
+- Outstanding: dedicated cyber test cases beyond shared defensive contract tests; integration with authorised asset/vulnerability/configuration/backup/identity/SIEM evidence sources; source authenticity; threat-led testing; production host wiring; independent cybersecurity and legal review; commercial rights clearance.
