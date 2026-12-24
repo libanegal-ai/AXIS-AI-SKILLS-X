@@ -16,7 +16,7 @@ GRANT EXECUTE ON FUNCTION axis_skill_quota_reserve(varchar,varchar,varchar,chara
 GRANT EXECUTE ON FUNCTION axis_skill_quota_settle(uuid,varchar,bigint) TO axis_skills_app;
 INSERT INTO axis_skill_quota_budgets(tenant_id,actor_id,currency,quota_limit_minor)
 VALUES
- ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','GBP',500),
+ ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','GBP',600),
  ('22222222-2222-4222-8222-222222222222','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','GBP',500);
 INSERT INTO axis_gcti_policy_decisions
  (decision_id,tenant_id,actor_id,skill_id,skill_version,input_sha256,policy_version,decision,reason_codes)
