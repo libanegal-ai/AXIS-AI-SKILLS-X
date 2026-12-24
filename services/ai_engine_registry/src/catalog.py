@@ -1,7 +1,7 @@
-"""Canonical AXIS AI Engine inventory.
+"""Canonical AXIS AI Engine inventory linked to 30 tested baseline routines.
 
-This is a governed specification catalogue, not 30 implemented algorithms.
-Every entry remains proposed until a separately tested implementation is linked.
+The routines are deterministic, evidence-bounded and informational only.
+They remain proposed pending domain validation and production approval.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -18,7 +18,7 @@ class EngineDefinition:
     output_classes:tuple[str,...]
     execution_mode:str="read_only"
     lifecycle_status:str="proposed"
-    implementation_status:str="specification_only"
+    implementation_status:str="baseline_implemented"
     human_review_required:bool=True
 
 _ROWS=(
@@ -62,8 +62,8 @@ def validate_catalogue():
     for e in ENGINES:
         if not e.domains or not set(e.domains)<=DOMAINS:raise ValueError("invalid engine domain: "+e.engine_id)
         if not e.output_classes or not set(e.output_classes)<=OUTPUT_CLASSES:raise ValueError("invalid output class: "+e.engine_id)
-        if e.execution_mode!="read_only" or e.lifecycle_status!="proposed" or e.implementation_status!="specification_only":
-            raise ValueError("unreviewed engine cannot be executable or active")
+        if e.execution_mode!="read_only" or e.lifecycle_status!="proposed" or e.implementation_status!="baseline_implemented":
+            raise ValueError("baseline engine must remain read-only and proposed pending domain validation")
     return True
 
 def list_engines(*,domain=None):
