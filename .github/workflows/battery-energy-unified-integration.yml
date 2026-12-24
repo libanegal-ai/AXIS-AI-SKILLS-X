@@ -2,7 +2,8 @@ name: Battery energy unified integration conformance
 on:
   push:
     paths:
-      - 'services/battery_energy_integration/**'\n      - 'requirements-battery-ci.txt'
+      - 'services/battery_energy_integration/**'
+      - 'requirements-battery-ci.txt'
       - 'standards/battery-energy/skill-execution-*.json'
       - '.github/workflows/battery-energy-unified-integration.yml'
   pull_request:
