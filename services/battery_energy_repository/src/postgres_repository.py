@@ -131,7 +131,7 @@ class PostgresBatteryRepository:
 
     def regulatory_obligations_list(self,tenant_id,jurisdiction=None,actor_id=None):
         tenant=_tenant(tenant_id)
-        with self.tx(tenant_id=tenant) as conn:
+        with self.tx(tenant_id=tenant,actor_id=actor_id) as conn:
             cur=conn.cursor()
             try:
                 if jurisdiction is None:
