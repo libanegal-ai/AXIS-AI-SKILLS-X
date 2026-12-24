@@ -12,6 +12,7 @@ on:
       - "services/asset_registry/**"
       - "services/product_catalog_api/**"
       - "services/skills_registry/src/catalog_reader.py"
+      - "services/skills_registry/src/evidence_reader.py"
       - "services/identity/tests/test_request_gateway.py"
       - "tests/mvp-api/**"
       - ".github/workflows/axis-mvp-api-conformance.yml"
