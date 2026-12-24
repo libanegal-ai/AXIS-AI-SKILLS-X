@@ -1,10 +1,14 @@
 """Mandatory GCTI policy -> atomic quota -> verified Skills Runtime orchestration."""
 from __future__ import annotations
-import hashlib, json, uuid
+import hashlib, json, re, uuid
 from typing import Any, Callable, Mapping
 
 class SkillOrchestrationError(RuntimeError):
     """A request was denied or a required trusted integration failed."""
+
+_SKILL_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{2,127}$")
+_VERSION = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$")
+_IDEMPOTENCY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$")
 
 class SkillOrchestrator:
     def __init__(self, *, registry_get: Callable, policy_engine: Any,
@@ -50,6 +54,12 @@ class SkillOrchestrator:
                 input_payload: Mapping[str, Any], idempotency_key: str,
                 approval_reference: str | None = None):
         tenant, actor = self._identity(principal)
+        if not isinstance(skill_id, str) or not _SKILL_ID.fullmatch(skill_id):
+            raise SkillOrchestrationError("invalid skill_id")
+        if not isinstance(skill_version, str) or not _VERSION.fullmatch(skill_version):
+            raise SkillOrchestrationError("invalid skill_version")
+        if not isinstance(idempotency_key, str) or not _IDEMPOTENCY.fullmatch(idempotency_key):
+            raise SkillOrchestrationError("invalid idempotency_key")
         digest = self._digest(input_payload)
         now = self.clock()
         if isinstance(now, bool) or not isinstance(now, int) or now < 0:
