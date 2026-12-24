@@ -17,6 +17,12 @@
     },
     "records": {
       "type": "array"
+    },
+    "configuration_refs": {
+      "type": "array"
+    },
+    "notice": {
+      "type": "object"
     }
   }
 }
