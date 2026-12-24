@@ -73,7 +73,7 @@ psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
 SET ROLE axis_skills_app;
 SET axis.tenant_id='11111111-1111-4111-8111-111111111111';
 SET axis.actor_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
-DO $
+DO $axis$
 DECLARE v_status text;
 BEGIN
   BEGIN
@@ -108,7 +108,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'AXIS_TEST_RESERVATION_ROW_SURVIVED_ROLLBACK';
   END IF;
-END $;
+END $axis$;
 SQL
 
 # Verify final accounting and tenant-scoped visibility through the non-owner app role.
