@@ -8,7 +8,7 @@ transitive dependency graph in each release SBOM before distribution.
 | Distribution | Pinned version | Declared upstream licence | Use |
 |---|---:|---|---|
 | psycopg | 3.2.9 | LGPL-3.0-only | PostgreSQL DB-API driver |
-| psycopg-pool | 3.2.9 | LGPL-3.0-only | PostgreSQL connection pool |
+| psycopg-pool | 3.2.8 | LGPL-3.0-only | PostgreSQL connection pool |
 | gunicorn | 23.0.0 | MIT | WSGI HTTP server |
 | jsonschema | 4.23.0 | MIT | Skill input schema validation |
 | cryptography | 44.0.2 | Apache-2.0 OR BSD-3-Clause | Cryptographic primitives used by existing identity/security components |
