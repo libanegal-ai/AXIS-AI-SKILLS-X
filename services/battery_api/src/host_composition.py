@@ -8,20 +8,19 @@ from __future__ import annotations
 
 from pathlib import Path
 
-# Support both package imports (services.battery_api.src.host_composition)
-# and the legacy src-on-PYTHONPATH layout used by existing deployment hosts.
+# Battery API and WSGI modules live in this package. The service, orchestrator,
+# Skill adapters and persistence adapters are separate source packages added to
+# PYTHONPATH by the deployment host, so those imports intentionally stay top-level.
 if __package__:
     from .battery_api import BatteryAPI
     from .wsgi import BatteryWSGI
-    from .service import BatteryEnergyService
-    from .orchestrator import BatteryEnergyOrchestrator
-    from .adapters import build_skill_adapters
-else:  # pragma: no cover - exercised by legacy deployment import layout
+else:  # pragma: no cover - legacy src-on-PYTHONPATH import layout
     from battery_api import BatteryAPI
     from wsgi import BatteryWSGI
-    from service import BatteryEnergyService
-    from orchestrator import BatteryEnergyOrchestrator
-    from adapters import build_skill_adapters
+
+from service import BatteryEnergyService
+from orchestrator import BatteryEnergyOrchestrator
+from adapters import build_skill_adapters
 
 
 def build_battery_wsgi_app(
@@ -49,24 +48,15 @@ def build_battery_wsgi_app(
             raise TypeError(
                 "PostgreSQL pool, KMS-backed signer and actor resolver required"
             )
-        if __package__:
-            from .transaction_context import SignedContextTransactionFactory
-            from .postgres_repository import PostgresBatteryRepository
-            from .host_adapters import (
-                PooledPostgresTransactionFactory,
-                PostgresBatteryAuditWriter,
-                PostgresExecutionAuditAppender,
-                PostgresEvidenceAuthorizer,
-            )
-        else:  # pragma: no cover - legacy deployment import layout
-            from transaction_context import SignedContextTransactionFactory
-            from postgres_repository import PostgresBatteryRepository
-            from host_adapters import (
-                PooledPostgresTransactionFactory,
-                PostgresBatteryAuditWriter,
-                PostgresExecutionAuditAppender,
-                PostgresEvidenceAuthorizer,
-            )
+        # These adapters live in sibling source packages exposed on PYTHONPATH.
+        from transaction_context import SignedContextTransactionFactory
+        from postgres_repository import PostgresBatteryRepository
+        from host_adapters import (
+            PooledPostgresTransactionFactory,
+            PostgresBatteryAuditWriter,
+            PostgresExecutionAuditAppender,
+            PostgresEvidenceAuthorizer,
+        )
 
         transaction_factory = SignedContextTransactionFactory(
             base_transaction_factory=PooledPostgresTransactionFactory(pool),
