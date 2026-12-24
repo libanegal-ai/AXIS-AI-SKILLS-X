@@ -19,7 +19,7 @@ class Tx:
 class Tests(unittest.TestCase):
  def setUp(self):
   self.conn=Conn(); self.events=[]
-  self.repo=PostgresBatteryRepository(transaction_for_tenant=lambda *,tenant_id:Tx(self.conn),audit_append=lambda c,t,a,e:self.events.append((c,t,a,e)))
+  self.repo=PostgresBatteryRepository(transaction_for_tenant=lambda *,tenant_id,actor_id=None:Tx(self.conn),audit_append=lambda c,t,a,e:self.events.append((c,t,a,e)))
  def test_passport_write_is_tenant_scoped_and_audited(self):
   self.assertEqual(self.repo.passport_put(TENANT,"actor-1","asset-1",{"identity_state":"provisional"}),"ev-1")
   sql,args=self.conn.calls[0]; self.assertIn("tenant_id",sql); self.assertEqual(args[0],TENANT); self.assertEqual(len(self.events),1)
