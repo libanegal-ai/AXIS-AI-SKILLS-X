@@ -7,6 +7,8 @@ Defines the first frontend-to-backend integration boundary for AXIS. It is limit
 | Method | Route | Purpose | Required authorisation |
 |---|---|---|---|
 | GET | /healthz | Process liveness only | Public liveness only |
+| GET | /v1/assets?limit=50&offset=0 | Tenant-scoped cross-domain asset identity catalogue | assets:read |
+| GET | /v1/skills?limit=50&offset=0 | Tenant-scoped registered Skill metadata catalogue | skills:catalogue:read |
 | GET | /v1/infrastructure/resilience/summary | Tenant-scoped resilience summary | infrastructure:read |
 | GET | /v1/infrastructure/resilience/impact?asset_ref=... | Tenant-scoped impact view | infrastructure:read |
 | POST | /v1/infrastructure/events | Ingest authorised infrastructure event | infrastructure:ingest |
@@ -15,10 +17,12 @@ Defines the first frontend-to-backend integration boundary for AXIS. It is limit
 Authoritative host implementation: services/infrastructure-http-host/src/wsgi_app.py, composed by services/infrastructure-http-host/src/composition.py.
 
 ## Browser API client
-apps/axis-universal-mobility-prototype/axis-api.js is a same-origin client. It receives short-lived bearer tokens and active tenant context from an authenticated host; sends Authorization Bearer and X-Axis-Tenant-ID (mapped to HTTP_X_AXIS_TENANT_ID by the WSGI server); uses same-origin credentials, no-store caching and redirect rejection; does not persist credentials or allow arbitrary URL execution. It exposes only the five routes above.
+apps/axis-universal-mobility-prototype/axis-api.js is a same-origin client. It receives short-lived bearer tokens and active tenant context from an authenticated host; sends Authorization Bearer and X-Axis-Tenant-ID (mapped to HTTP_X_AXIS_TENANT_ID by the WSGI server); uses same-origin credentials, no-store caching and redirect rejection; does not persist credentials or allow arbitrary URL execution. It exposes the two catalogue routes and the five infrastructure/liveness routes above.
 
 ## Integration status
-This is a reusable API adapter, not a completed login experience. The current prototype UI still uses synthetic browser-session records and its demo execution simulation. The prototype Developer page exposes optional API health and resilience-summary controls. The remaining asset, Skills, evidence, marketplace, finance and execution screens continue to use synthetic demo records. Live Skill execution must remain disabled.
+This is a reusable API adapter, not a completed login experience. The current prototype UI still uses synthetic browser-session records and its demo execution simulation. The prototype Developer page exposes optional API health, resilience-summary, Asset Registry and Skills Catalogue controls. The dedicated Asset and Skills screens still use synthetic demo records; evidence, marketplace, finance and Skill execution remain demo-only. Live Skill execution must remain disabled.
+
+The host composition root creates the asset and Skills catalogue adapters using the same signed tenant transaction factory as infrastructure persistence. Asset identities are append-only in `axis_universal_assets` with forced RLS. Skill catalogue reads use the immutable `axis_skill_registry_versions` table. The Asset Registry migration requires identity migrations 001-003; the Skills catalogue uses migration 004 and index migration 007. The APIs are read-only and do not claim ownership, technical condition, certification or permission to execute a listed Skill.
 
 ## Required next implementation gates
 1. Deploy the WSGI application behind a supported production server and TLS ingress.
