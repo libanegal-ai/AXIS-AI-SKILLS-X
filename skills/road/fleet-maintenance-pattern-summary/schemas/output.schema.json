@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fleet Maintenance Pattern Summary Output",
+  "type": "object",
+  "required": [
+    "request_id",
+    "skill_id",
+    "skill_version",
+    "asset_summaries",
+    "human_review_required",
+    "limitations"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "skill_id": {
+      "const": "axis.road.fleet-maintenance-pattern-summary"
+    },
+    "skill_version": {
+      "const": "0.1.0"
+    },
+    "asset_summaries": {
+      "type": "array"
+    },
+    "human_review_required": {
+      "const": true
+    },
+    "limitations": {
+      "type": "array"
+    }
+  }
+}
