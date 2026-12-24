@@ -19,7 +19,8 @@ on:
       - 'services/infrastructure-persistence/**'
       - 'services/infrastructure-intelligence/**'
       - 'services/infrastructure-http-host/**'
-      - 'services/infrastructure-intelligence/**'
+      - 'services/identity/**'
+      - 'services/secure-runtime/src/security.py'
       - 'services/skills-orchestrator/**'
       - 'services/developer-api/src/**'
       - 'services/developer-api/tests/**'
@@ -220,3 +221,45 @@ jobs:
         env:
           PYTHONPATH: services/infrastructure-http-host/src:services/infrastructure-intelligence/src:services/infrastructure-connectors/src:services/infrastructure-dependency-graph/src:services/infrastructure-resilience-api/src
         run: python -m unittest discover -s services/infrastructure-http-host/tests -v
+
+  identity-gateway-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile identity gateway and security modules
+        run: python -m compileall -q services/identity services/secure-runtime/src/security.py
+      - name: Run identity, OIDC, RBAC/ABAC, session and signed-context tests
+        env:
+          PYTHONPATH: services/identity/src:services/secure-runtime/src
+        run: python -m unittest discover -s services/identity/tests -v
+
+  identity-live-signed-context:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: axis_identity_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d axis_identity_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Verify real PostgreSQL HMAC context validation and tamper rejection
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d axis_identity_test -f services/identity/tests/integration/live_signed_tenant_context.sql
