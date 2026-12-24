@@ -159,31 +159,60 @@ class SkillOrchestrator:
                 input_payload=input_payload,idempotency_key=idempotency_key,
                 approval_reference=approval_reference)
         except Exception as exc:
+            # A transport/runtime exception does not prove that dispatch did not
+            # happen. Keep the reservation open for receipt-based reconciliation.
             try:
-                self.settle(reservation_id=rid,tenant_id=tenant,actor_id=actor,status="failed",
-                    actual_cost_minor=0,currency=currency,outcome="runtime_failed")
-                self.audit({"event_type":"skills.orchestration.execution_failed",
+                self.audit({"event_type":"skills.orchestration.execution_outcome_unknown",
                     "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
-                    "skill_version":skill_version,"reservation_id":rid,"recovery_case_id":recovery_case_id,
-                    "input_sha256":digest})
-            except Exception as settle_exc:
-                raise SkillOrchestrationError("runtime failed and quota settlement/audit also failed") from settle_exc
-            raise SkillOrchestrationError("verified Skills Runtime failed") from exc
-        actual = outcome.get("actual_cost_minor", cost) if isinstance(outcome, Mapping) else cost
-        if isinstance(actual, bool) or not isinstance(actual, int) or actual < 0:
-            actual = cost
-        status = "settled" if isinstance(outcome, Mapping) and outcome.get("sandbox_status") == "succeeded" else "failed"
+                    "skill_version":skill_version,"reservation_id":rid,
+                    "recovery_case_id":recovery_case_id,"input_sha256":digest})
+            except Exception:
+                pass
+            raise SkillOrchestrationError(
+                "runtime outcome is unknown; reservation remains fenced for recovery") from exc
+        if not isinstance(outcome, Mapping) or outcome.get("sandbox_status") not in {"succeeded", "failed"}:
+            try:
+                self.audit({"event_type":"skills.orchestration.execution_outcome_unknown",
+                    "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
+                    "skill_version":skill_version,"reservation_id":rid,
+                    "recovery_case_id":recovery_case_id,"input_sha256":digest,
+                    "reason":"runtime_outcome_invalid"})
+            except Exception:
+                pass
+            raise SkillOrchestrationError(
+                "runtime returned an unverified outcome; reservation remains fenced for recovery")
+        actual = outcome.get("actual_cost_minor", cost)
+        if isinstance(actual, bool) or not isinstance(actual, int) or actual < 0 or actual > cost:
+            try:
+                self.audit({"event_type":"skills.orchestration.execution_outcome_unknown",
+                    "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
+                    "skill_version":skill_version,"reservation_id":rid,
+                    "recovery_case_id":recovery_case_id,"input_sha256":digest,
+                    "reason":"actual_cost_outside_reserved_estimate"})
+            except Exception:
+                pass
+            raise SkillOrchestrationError(
+                "runtime cost is outside the reserved estimate; recovery/manual review required")
+        status = "settled" if outcome.get("sandbox_status") == "succeeded" else "failed"
+        try:
+            # Persist the observed runtime outcome before settlement. If settlement
+            # fails, the recovery worker can verify the original runtime receipt.
+            self.audit({"event_type":"skills.orchestration.execution_settlement_requested",
+                "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
+                "skill_version":skill_version,"reservation_id":rid,
+                "recovery_case_id":recovery_case_id,"input_sha256":digest,
+                "settlement_status":status,"actual_cost_minor":actual,
+                "currency":currency,"execution_id":outcome.get("execution_id")})
+        except Exception as exc:
+            raise SkillOrchestrationError(
+                "runtime outcome observed but evidence persistence failed; reservation remains fenced for recovery") from exc
         try:
             self.settle(reservation_id=rid,tenant_id=tenant,actor_id=actor,status=status,
                 actual_cost_minor=actual,currency=currency,
-                outcome=outcome.get("sandbox_status","invalid_outcome"))
-            self.audit({"event_type":"skills.orchestration.execution_settled",
-                "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
-                "skill_version":skill_version,"reservation_id":rid,"recovery_case_id":recovery_case_id,
-                "input_sha256":digest,"settlement_status":status,
-                "actual_cost_minor":actual,"currency":currency})
+                outcome=outcome.get("sandbox_status"))
         except Exception as exc:
-            raise SkillOrchestrationError("execution occurred but durable settlement/evidence failed; reconcile reservation") from exc
+            raise SkillOrchestrationError(
+                "execution occurred but durable settlement failed; reconcile reservation") from exc
         return {"reservation_id":rid,"recovery_case_id":recovery_case_id,"policy_decision":"allow",
                 "execution":outcome,"quota_status":status}
 
