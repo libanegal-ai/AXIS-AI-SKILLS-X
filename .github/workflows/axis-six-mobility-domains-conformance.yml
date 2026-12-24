@@ -208,6 +208,35 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d axis_test -f services/infrastructure-persistence/tests/integration/live_infrastructure_persistence.sql
 
+
+  infrastructure-live-signed-two-tenant-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: axis_signed_rls_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d axis_signed_rls_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Verify signed tenant context, two-tenant RLS and cross-tenant write denial
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d axis_signed_rls_test -f services/infrastructure-persistence/tests/integration/live_signed_two_tenant_rls.sql
+
   infrastructure-http-host-tests:
     runs-on: ubuntu-latest
     steps:
