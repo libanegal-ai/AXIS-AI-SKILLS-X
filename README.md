@@ -40,12 +40,12 @@ AXIS also includes a separate cross-domain Safety & Security Intelligence vertic
 The proposed platform is organised into:
 
 - **15 Architecture Layers** — the structural foundation of the platform.
-- **30 AI Engines** — domain and cross-domain intelligence capabilities.
-- **16 AI Agents** — governed specialist orchestration roles.
-- **12 Product Surfaces** — access points for developers, organisations and ecosystem participants.
-- **Universal Mobility Protocol (UMP)** — a proposed interoperability specification for exchanging Skill definitions, execution requests, results and evidence.
+- **30 AI Engines** — 30 deterministic, evidence-bounded baseline algorithms are implemented and tested; they are not calibrated domain prediction or safety models.
+- **16 AI Agents** — 16 read-only workflow templates are implemented with per-call tool authorisation, exact-input human approval, idempotency and audit; no autonomous agent deployment is claimed.
+- **12 Product Surfaces** — twelve tenant/actor/permission-gated backend adapter contracts and authenticated HTTP routes are implemented; test adapters pass CI, but all twelve production backends are not yet deployed.
+- **Universal Mobility Protocol (UMP)** — canonical envelopes, capability negotiation, approved invocation, async job state, cancellation and event persistence contracts are implemented; no live broker or external interoperability certification is claimed.
 
-These are architectural targets, not claims of completed implementation or external standards adoption. The current package inventory and evidence status are tracked in the [Skills Completion Register](docs/testing/AXIS-AI-SKILLS-COMPLETION-REGISTER-v1.0.md) and [Master Project Completion Register](docs/operations/AXIS-MASTER-PROJECT-COMPLETION-REGISTER-v1.0.md).
+The implementation status is bounded by the exact CI evidence and remaining external release gates in the [Master Project Completion Register](docs/operations/AXIS-MASTER-PROJECT-COMPLETION-REGISTER-v1.0.md). UMP remains an AXIS protocol proposal until independently interoperable implementations are demonstrated.
 
 ## 4. Core Capabilities
 
@@ -101,6 +101,21 @@ The 30-engine and 16-agent specification catalogues are in [AI Engine Registry](
 ## 4B. Universal Infrastructure, Human & Asset Safety-Security
 
 The cross-domain Safety & Security Intelligence vertical is governed by the [AXIS Universal Infrastructure, Human & Asset Safety-Security Architecture v1.0](docs/engineering/AXIS-UNIVERSAL-INFRASTRUCTURE-HUMAN-ASSET-SAFETY-SECURITY-v1.0.md). The initial catalogue contains 12 draft, read-only, evidence-based Skills. They require qualified human review and do not operate physical security, alarms, suppression systems, machinery or emergency dispatch. Its defensive threat scenarios and verification requirements are defined in the [AXIS Safety & Security Threat Model v1.0](docs/security/AXIS-SAFETY-SECURITY-THREAT-MODEL-v1.0.md).
+
+
+## 4C. Completion Release Engineering
+
+The repository now includes:
+- Thirty baseline AI-engine algorithms with per-engine test fixtures.
+- Sixteen read-only agent workflow templates with mandatory tool-scope checks, exact-input human approval and idempotent audit-backed execution.
+- Twelve tenant-aware product-surface adapter contracts and authenticated HTTP routes.
+- Marketplace usage-to-finance journal bridge, signed provider webhook processing, payout receipt verification boundary and provider-statement reconciliation contracts.
+- UMP capability negotiation, asynchronous invocation/job state and cancellation contracts.
+- Strict HTTPS/RS256 OIDC configuration validation, KMS/HSM adapter interfaces, fail-closed readiness checks, Prometheus HTTP metrics, Kubernetes deployment templates and evidence-bound production release gates.
+
+The consolidated [Completion Release Conformance run](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51624047953) passed on its recorded commit. The [Mobility & Safety conformance run](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51623933537) passed all 23 jobs, and the [Foundational 10 conformance run](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51624064681) passed all 21 jobs. These are exact-commit test results, not production deployment or independent assurance.
+
+**Release status: not production-approved.** The Kubernetes files are templates with deliberate image/domain/secret-store placeholders. No live cluster, immutable production image, real OIDC tenant, cloud KMS/HSM, payment provider/bank account, backup/restore rehearsal, full monitoring/alert routing or independent security review is evidenced. See the [Production Deployment Runbook](docs/operations/AXIS-PRODUCTION-DEPLOYMENT-RUNBOOK-v1.0.md) and [Master Completion Register](docs/operations/AXIS-MASTER-PROJECT-COMPLETION-REGISTER-v1.0.md).
 
 ## 5. Architecture Overview
 
