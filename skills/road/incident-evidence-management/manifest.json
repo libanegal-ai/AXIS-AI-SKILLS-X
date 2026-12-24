@@ -1,0 +1,18 @@
+{
+  "skill_id": "axis.road.incident_evidence_management",
+  "name": "AXIS Road Incident & Evidence Management",
+  "version": "0.1.0",
+  "status": "draft",
+  "description": "Structures incident intake metadata and opaque evidence references for human review.",
+  "entrypoint": "src/skill.py:build_incident_record",
+  "input_schema": "schemas/input.schema.json",
+  "output_schema": "schemas/output.schema.json",
+  "permissions": ["road.incidents.evidence.index"],
+  "data_classes": ["internal", "confidential", "personal"],
+  "tenant_isolation_required": true,
+  "network_access": false,
+  "human_approval_required": true,
+  "risk_level": "high",
+  "dependencies": [],
+  "rights": {"origin": "first_party_clean_room", "external_commercial_use_allowed": false, "written_approval_required_for_external_distribution": true}
+}
