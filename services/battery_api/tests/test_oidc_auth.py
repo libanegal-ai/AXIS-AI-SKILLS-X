@@ -2,6 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT/"services"/"secure-runtime"/"src"))
 sys.path.insert(0,str(ROOT/"services"/"identity"/"src"))
 sys.path.insert(0,str(ROOT/"services"/"battery_api"/"src"))
 from oidc_context import OIDCConfig
