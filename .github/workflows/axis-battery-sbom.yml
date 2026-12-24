@@ -6,7 +6,7 @@ on:
     paths:
       - "skills/battery-energy/**"
       - "services/battery_*/**"
-      - "requirements-battery-ci.txt"
+      - "requirements-battery-ci.txt"\n      - "scripts/audit_battery_release_evidence.py"
       - ".github/workflows/axis-battery-sbom.yml"
   pull_request:
     paths:
