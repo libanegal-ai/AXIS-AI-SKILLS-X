@@ -134,7 +134,7 @@ class SkillOrchestrator:
                 "manifest_sha256":record.get("manifest_sha256")})
         except Exception as exc:
             try:
-                self.settle(reservation_id=rid,tenant_id=tenant,
+                self.settle(reservation_id=rid,tenant_id=tenant,actor_id=actor,
                     status="cancelled_before_dispatch",actual_cost_minor=0,
                     currency=currency,outcome="audit_unavailable")
             finally:
@@ -146,7 +146,7 @@ class SkillOrchestrator:
                 approval_reference=approval_reference)
         except Exception as exc:
             try:
-                self.settle(reservation_id=rid,tenant_id=tenant,status="failed",
+                self.settle(reservation_id=rid,tenant_id=tenant,actor_id=actor,status="failed",
                     actual_cost_minor=0,currency=currency,outcome="runtime_failed")
                 self.audit({"event_type":"skills.orchestration.execution_failed",
                     "tenant_id":tenant,"actor_id":actor,"skill_id":skill_id,
@@ -160,7 +160,7 @@ class SkillOrchestrator:
             actual = cost
         status = "settled" if isinstance(outcome, Mapping) and outcome.get("sandbox_status") == "succeeded" else "failed"
         try:
-            self.settle(reservation_id=rid,tenant_id=tenant,status=status,
+            self.settle(reservation_id=rid,tenant_id=tenant,actor_id=actor,status=status,
                 actual_cost_minor=actual,currency=currency,
                 outcome=outcome.get("sandbox_status","invalid_outcome"))
             self.audit({"event_type":"skills.orchestration.execution_settled",
