@@ -1,0 +1,31 @@
+{
+  "request_id": "SYN-REQ-001",
+  "identifiers": [
+    {
+      "type": "operator_asset_ref",
+      "value": "SYN-V001",
+      "source_ref": "SYN-SRC-A"
+    },
+    {
+      "type": "vin_token",
+      "value": "SYN-VIN-TOKEN",
+      "source_ref": "SYN-SRC-B"
+    }
+  ],
+  "records": [
+    {
+      "record_ref": "SYN-REC-1",
+      "identifier_type": "operator_asset_ref",
+      "identifier_value": "SYN-V001",
+      "configuration_ref": "SYN-CONFIG-A",
+      "source_ref": "SYN-SRC-A"
+    },
+    {
+      "record_ref": "SYN-REC-2",
+      "identifier_type": "vin_token",
+      "identifier_value": "SYN-VIN-TOKEN",
+      "configuration_ref": "SYN-CONFIG-A",
+      "source_ref": "SYN-SRC-B"
+    }
+  ]
+}
