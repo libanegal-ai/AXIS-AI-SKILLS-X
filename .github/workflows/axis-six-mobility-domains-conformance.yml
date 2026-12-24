@@ -20,6 +20,8 @@ on:
       - 'services/infrastructure-intelligence/**'
       - 'services/infrastructure-http-host/**'
       - 'services/identity/**'
+      - 'services/asset_registry/**'
+      - 'services/product_catalog_api/**'
       - 'services/secure-runtime/src/security.py'
       - 'services/skills-orchestrator/**'
       - 'services/developer-api/src/**'
@@ -29,6 +31,7 @@ on:
       - 'services/skills_registry/src/**'
       - 'services/skills_registry/tests/**'
       - 'services/skills_registry/migrations/**'
+      - 'services/skills_registry/src/catalog_reader.py'
       - 'standards/skill-manifest/**'
       - '.github/workflows/axis-six-mobility-domains-conformance.yml'
   workflow_dispatch:
@@ -105,6 +108,25 @@ jobs:
       - name: Run Developer API delegation tests
         working-directory: services/developer-api/src
         run: python -m unittest discover -s ../tests -v
+  tenant-product-catalogues:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile asset, Skills and catalogue API services
+        run: python -m compileall -q services/asset_registry services/skills_registry services/product_catalog_api
+      - name: Test tenant-scoped asset and Skills catalogues
+        run: |
+          python -m unittest discover -s services/asset_registry/tests -v
+          python -m unittest discover -s services/skills_registry/tests -p 'test_catalog_reader.py' -v
+          python -m unittest discover -s services/product_catalog_api/tests -v
+      - name: Test authenticated HTTP host routes and composition
+        env:
+          PYTHONPATH: services/asset_registry/src:services/skills_registry/src:services/product_catalog_api/src
+        run: python -m unittest discover -s services/infrastructure-http-host/tests -v
+
   infrastructure-digital-twin-tests:
     runs-on: ubuntu-latest
     steps:
