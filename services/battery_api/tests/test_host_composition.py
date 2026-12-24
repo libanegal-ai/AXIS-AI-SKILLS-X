@@ -1,3 +1,4 @@
+import importlib
 import sys
 import unittest
 from pathlib import Path
@@ -27,6 +28,19 @@ class HostCompositionTests(unittest.TestCase):
             execution_audit_append=lambda event:None,
             evidence_authorise=lambda *args:True,
             authenticator=lambda *args:None,
+            repository_root=ROOT,
+        )
+        self.assertTrue(callable(app))
+
+    def test_package_import_layout_builds_application(self):
+        module = importlib.import_module(
+            "services.battery_api.src.host_composition"
+        )
+        app = module.build_battery_wsgi_app(
+            repository=object(),
+            execution_audit_append=lambda event: None,
+            evidence_authorise=lambda *args: True,
+            authenticator=lambda *args: None,
             repository_root=ROOT,
         )
         self.assertTrue(callable(app))
