@@ -20,6 +20,7 @@ GRANT USAGE ON SCHEMA public TO axis_gcti_writer,axis_skills_recovery_worker;
 \i services/skills_registry/migrations/004_skill_registry.sql
 \i services/skills_registry/migrations/005_gcti_quota_evidence.sql
 \i services/skills_registry/migrations/006_execution_recovery.sql
+\i services/skills_registry/migrations/007_skill_catalogue_index.sql
 
 GRANT SELECT, INSERT ON axis_skill_registry_versions TO axis_skills_app;
 GRANT SELECT ON axis_gcti_policy_decisions TO axis_skills_app;
