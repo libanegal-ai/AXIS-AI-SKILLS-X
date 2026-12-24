@@ -143,7 +143,7 @@ SELECT recovery_id AS recovery_lease_id
  FROM axis_skill_recovery_claim(:'recovery_reservation_id'::uuid,
       '55555555-5555-4555-8555-555555555555'::uuid,60)
  WHERE recovery_status='leased' \gset
-DO $
+DO $$
 DECLARE v_status text;
 BEGIN
  SELECT recovery_status INTO v_status
@@ -156,7 +156,7 @@ END $;
 SELECT axis_skill_recovery_finalize(:'recovery_reservation_id'::uuid,
   '55555555-5555-4555-8555-555555555555'::uuid,'succeeded',80,
   repeat('e',64),'runtime-op-001',NULL);
-DO $
+DO $$
 DECLARE v_recovery text; v_reservation text; v_reserved bigint; v_spent bigint;
 BEGIN
  SELECT status INTO v_recovery FROM axis_skill_execution_recovery
@@ -187,7 +187,7 @@ SELECT recovery_id AS recovery_unknown_lease_id
 SELECT axis_skill_recovery_finalize(:'recovery_unknown_reservation_id'::uuid,
   '55555555-5555-4555-8555-555555555555'::uuid,'unknown',0,
   NULL,NULL,'runtime_lookup_timeout');
-DO $
+DO $$
 DECLARE v_recovery text; v_reservation text; v_reserved bigint;
 BEGIN
  SELECT status INTO v_recovery FROM axis_skill_execution_recovery
@@ -202,7 +202,8 @@ BEGIN
 END $;
 
 -- Recovery event ledger is append-only.
-DO $
+RESET ROLE;
+DO $$
 BEGIN
  BEGIN
   UPDATE axis_skill_execution_recovery_events SET event_type='tampered'
