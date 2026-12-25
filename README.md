@@ -9,6 +9,15 @@ It is designed to connect developers, AI agents, technology providers and organi
 
 ---
 
+## Company Ownership — AXIS Battery & Energy Skills
+
+**Declared IP owner:** AXIS Ledger Lab Ltd, United Kingdom. The company is identified as the owner of the AXIS Battery & Energy Skills project and its company-created intellectual property. This ownership statement does not automatically transfer or clear third-party code, datasets, dependencies, trademarks or other externally licensed materials.
+
+- [AXIS Battery & Energy Skills Rights and Licence Register](skills/battery-energy/RIGHTS-AND-LICENCE-REGISTER-2026-12-25.md)
+- [Commercial Release Gate Tracker](skills/battery-energy/RELEASE-GATE-TRACKER-2026-12-25.md)
+
+**Release status:** 16 Skills remain draft; commercial distribution and production release remain on HOLD until the applicable rights, technical, safety, privacy, security and operational gates are evidenced and approved.
+
 ## 1. Vision
 
 To establish a universal infrastructure layer through which mobility intelligence, AI capabilities and specialised Skills can be accessed, composed and governed across different industries, platforms and operational environments.
