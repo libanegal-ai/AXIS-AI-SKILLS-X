@@ -1,0 +1,46 @@
+name: AXIS 16-Skill Battery Measurement Suite
+on:
+  push:
+    branches: ["production-readiness/axis-battery-skills-2026-12-25"]
+    paths:
+      - "scripts/qa_nmc_dataset.py"
+      - "scripts/qa_p45b_dataset.py"
+      - "scripts/measure_p45b_skill_evidence.py"
+      - "data/open-battery-datasets/**"
+      - ".github/workflows/axis-16-skill-measurement-suite.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: axis-16-skill-measurement-suite-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  measured-data-suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install 7z
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full || sudo apt-get install -y 7zip
+      - name: Re-download and verify selected NMC source files
+        run: python scripts/qa_nmc_dataset.py
+      - name: Re-download and verify P45B source measurements
+        run: python scripts/qa_p45b_dataset.py
+      - name: Calculate descriptive measurements and per-sensor thermal evidence
+        run: python scripts/measure_p45b_skill_evidence.py
+      - name: Run all-16 evidence register contract checks
+        run: python -m unittest scripts/test_16_skill_evidence_contract.py
+      - name: Upload reproducible measurement report
+        uses: actions/upload-artifact@v4
+        with:
+          name: axis-16-skill-measured-evidence
+          path: |
+            build/axis-nmc-staging/
+            build/axis-p45b-staging/
+          retention-days: 14
+          if-no-files-found: error
