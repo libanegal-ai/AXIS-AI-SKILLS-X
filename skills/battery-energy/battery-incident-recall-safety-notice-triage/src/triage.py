@@ -2,7 +2,7 @@
 from datetime import datetime
 
 NOTICE_TYPES={"recall","safety_notice","service_bulletin","incident_report","other"}
-NOTICE_FIELDS={"notice_ref","notice_type","issuer_name","source_ref","published_at","effective_at","status_label","urgency_label","summary","affected_identifiers","evidence_refs"}
+NOTICE_FIELDS={"notice_ref","notice_type","issuer_name","source_ref","published_at","effective_at","status_label","urgency_label","summary","affected_identifiers","evidence_refs","jurisdiction","retrieved_at","coverage_note","authority_ref"}
 
 def _dt(value):
     try: result=datetime.fromisoformat(value.replace("Z","+00:00"))
