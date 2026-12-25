@@ -29,14 +29,20 @@ def assess(payload):
             raise ValueError("invalid operating voltage range")
     results=[]; flags=[]
     for i,r in enumerate(req):
-        if not isinstance(r,dict) or set(r)!={"attribute","operator","expected_value","unit","source_ref"}:
+        required={"attribute","operator","expected_value","unit","source_ref"}
+        optional={"authority_ref"}
+        if not isinstance(r,dict) or not required.issubset(r) or set(r)-required-optional:
             raise ValueError("invalid requirement record")
+        if "authority_ref" in r and (not isinstance(r["authority_ref"],str) or not r["authority_ref"]):
+            raise ValueError("invalid authority reference")
         attr,op,expected=r["attribute"],r["operator"],r["expected_value"]
         if attr not in BATTERY_FIELDS|APP_FIELDS or op not in {"equals","min","max","one_of"} or not isinstance(r["source_ref"],str) or not r["source_ref"] or not isinstance(r["unit"],str):
             raise ValueError("invalid requirement definition or missing source")
         actual=b.get(attr) if attr in BATTERY_FIELDS else a.get(attr)
+        provenance={"source_ref":r["source_ref"]}
+        if "authority_ref" in r: provenance["authority_ref"]=r["authority_ref"]
         if actual is None or actual=="":
-            results.append({"index":i,"attribute":attr,"result":"missing_evidence","source_ref":r["source_ref"]}); continue
+            results.append({"index":i,"attribute":attr,"result":"missing_evidence",**provenance}); continue
         if op in {"min","max"}:
             if attr not in NUMERIC or not _valid_number(actual) or not _valid_number(expected):
                 raise ValueError("min/max require numeric attributes and finite expected value")
@@ -46,7 +52,7 @@ def assess(payload):
             matched=actual in expected
         else:
             matched=actual==expected
-        results.append({"index":i,"attribute":attr,"result":"match" if matched else "mismatch","actual":actual,"expected":expected,"unit":r["unit"],"source_ref":r["source_ref"]})
+        results.append({"index":i,"attribute":attr,"result":"match" if matched else "mismatch","actual":actual,"expected":expected,"unit":r["unit"],**provenance})
     counts={k:sum(x["result"]==k for x in results) for k in ("match","mismatch","missing_evidence")}
     if counts["mismatch"]: flags.append("one_or_more_supplied_requirements_not_matched")
     if counts["missing_evidence"]: flags.append("required_configuration_evidence_missing")
