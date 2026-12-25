@@ -1,4 +1,4 @@
-name: AXIS 16-Skill Battery Measurement Suite
+name: AXIS 16-Skill Battery Measurement Suite v2
 on:
   push:
     branches: ["production-readiness/axis-battery-skills-2026-12-25"]
