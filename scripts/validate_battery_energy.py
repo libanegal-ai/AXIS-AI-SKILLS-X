@@ -96,7 +96,7 @@ def validate_manifest(package: Path, manifest: dict) -> None:
 
 
 def main() -> int:
-    packages = sorted(path for path in SKILLS_ROOT.iterdir() if path.is_dir())
+    packages = sorted(path for path in SKILLS_ROOT.iterdir() if path.is_dir() and (path / "manifest.json").is_file())
     errors = 0
     if not RIGHTS_REGISTER.is_file():
         fail(f"missing package rights register: {RIGHTS_REGISTER.relative_to(ROOT)}")
