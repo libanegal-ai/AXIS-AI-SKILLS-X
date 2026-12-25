@@ -111,12 +111,16 @@ CREATE TABLE IF NOT EXISTS axis_tenant_audit_events (
  actor_id UUID REFERENCES axis_accounts(id) ON DELETE SET NULL,
  request_id TEXT NOT NULL CHECK (length(request_id) BETWEEN 1 AND 128),
  correlation_id TEXT NOT NULL CHECK (length(correlation_id) BETWEEN 1 AND 128),
- event_type TEXT NOT NULL CHECK (event_type ~ '^[a-z][a-z0-9._:-]{1,127}
+ event_type TEXT NOT NULL CHECK (length(event_type) BETWEEN 2 AND 128),
+ event_key TEXT NOT NULL CHECK (length(event_key) BETWEEN 1 AND 160),
+ event_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+ sequence BIGINT NOT NULL,
  previous_hash TEXT NOT NULL CHECK (previous_hash ~ '^[0-9a-f]{64}$'),
  event_hash TEXT NOT NULL CHECK (event_hash ~ '^[0-9a-f]{64}$'),
  occurred_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
  UNIQUE (tenant_id, sequence),
  UNIQUE (tenant_id, event_key)
+
 );
 CREATE INDEX IF NOT EXISTS axis_tenant_audit_events_time_idx ON axis_tenant_audit_events (tenant_id, occurred_at DESC);
 ALTER TABLE axis_tenant_audit_events ENABLE ROW LEVEL SECURITY;
