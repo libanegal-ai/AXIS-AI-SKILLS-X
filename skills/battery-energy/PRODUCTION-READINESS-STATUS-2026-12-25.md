@@ -171,3 +171,24 @@ This supersedes the earlier note that the follow-on runtime workflow and API/das
 Commit `5acb48b323b56dcb766823577ac6a6c3cb689bae` adds `skills/battery-energy/rights/RIGHTS-AND-LICENSING-REGISTER.md`, recording the observed manifest and package-notice status for all 16 Skills. Commit `5cf73c12a6834fe34573b275bca7b90d7eb76123` links that register from the 16-Skill overview README.
 
 The audit found all 16 current package manifests set `commercialUseAllowed: false`, and all 16 package-level notices withhold licence permission. This is a fail-closed rights status, not proof of ownership or a substitute for a complete third-party provenance review. No licence flags were changed and no public/commercial release was authorised.
+
+
+## 11. Latest branch-head verification — 2026-12-25
+
+**Inspected commit:** `24064167997df3c515e3f67b67cd761a07b6c520`
+
+All seven pull-request workflows completed successfully on this exact commit:
+
+| Check | Run | Result |
+|---|---:|---|
+| AXIS Battery & Energy Conformance | 51691162922 | SUCCESS |
+| Battery API and dashboard conformance | 51691162787 | SUCCESS |
+| AXIS Battery SBOM Generation | 51691162747 | SUCCESS |
+| AXIS Battery Skills Production Matrix | 51691162925 | SUCCESS |
+| AXIS Battery 16-Skill Prototype | 51691162823 | SUCCESS |
+| AXIS Battery Runtime Unit Tests | 51691162745 | SUCCESS |
+| AXIS Battery Security and Dependency Audit (including CodeQL) | 51691162738 | SUCCESS |
+
+The Production Matrix completed repository-wide manifest/schema validation and all 16 individual Skill package jobs successfully. This supersedes earlier pending-status notes for this commit. These are repository CI results only; they do not establish production hosting, real provider integration, independent security certification, battery-domain approval, or legal rights clearance.
+
+**Current decision remains:** NOT APPROVED FOR PRODUCTION OR PUBLIC COMMERCIAL RELEASE. All 16 Skills remain blocked from external/commercial release pending documented rights clearance. Real OIDC, KMS, durable database/RLS, evidence storage, independent review and battery-domain validation remain open gates. PR #9 remains open and Draft; it has not been merged.
