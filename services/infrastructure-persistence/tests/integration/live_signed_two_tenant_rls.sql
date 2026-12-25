@@ -5,7 +5,9 @@ DO $$ BEGIN
   CREATE ROLE axis_infra_signed_app NOLOGIN NOSUPERUSER NOBYPASSRLS;
  END IF;
 END $$;
+
 \i services/identity/migrations/003_signed_tenant_context.sql
+\i services/battery_energy_integration/migrations/001_battery_energy_shared_evidence.sql
 \i services/battery_energy_repository/migrations/002_battery_energy_production.sql
 \i services/battery_energy_repository/migrations/003_signed_tenant_rls.sql
 INSERT INTO axis_context_signing_keys(key_id,secret,active)
@@ -187,3 +189,5 @@ DO $battery$ DECLARE t TEXT; BEGIN
 END $battery$;
 
 \echo 'LIVE SIGNED-CONTEXT POSTGRESQL TWO-TENANT RLS AND CROSS-TENANT WRITE-ISOLATION TESTS PASSED'
+
+
