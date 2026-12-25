@@ -63,10 +63,11 @@ No verified production database DSN, OIDC issuer/audience, KMS provider/key, obj
 ## 4. Skills rights and lifecycle audit
 
 - All 16 manifests remain at lifecycle `draft`.
-- 14 manifests explicitly set `commercialUseAllowed: false`.
-- 2 manifests omit that field; omission is not permission.
+- A package-by-package inspection on this branch found all 16 manifests explicitly set `commercialUseAllowed: false`.
+- All 16 package-level `LICENSE` files are rights-status notices, not licence grants.
+- A new [16-package rights and licensing register](rights/RIGHTS-AND-LICENSING-REGISTER.md) records every package as blocked for external distribution and commercial use pending documented clearance.
 - The package set does not have evidence of completed independent security review.
-- Each Skill's LICENSE and every bundled dependency, dataset, example and asset require a documented rights/provenance review for the intended distribution and commercial use.
+- Every bundled dependency, dataset, example, diagnostic mapping and asset still requires documented provenance and permission review for the intended use.
 
 Do not alter licence flags or relicense packages merely to pass a release gate. Public commercial distribution must remain disabled until rights and licence conditions are documented and cleared. The owner's assertion of project ownership is not, by itself, a rights audit of third-party components.
 
@@ -163,3 +164,10 @@ The latest branch head `1a3ae9a0053e531371e2af9de1ab31a3f4172c3c` was checked di
 | AXIS Battery Security and Dependency Audit | 51690565504 | SUCCESS |
 
 This supersedes the earlier note that the follow-on runtime workflow and API/dashboard workflow results still needed checking. The seven results above are tied specifically to the branch-head commit listed here. They validate the repository workflows only and do not close the external production gates in sections 5–6.
+
+
+## 10. Package rights register follow-up
+
+Commit `5acb48b323b56dcb766823577ac6a6c3cb689bae` adds `skills/battery-energy/rights/RIGHTS-AND-LICENSING-REGISTER.md`, recording the observed manifest and package-notice status for all 16 Skills. Commit `5cf73c12a6834fe34573b275bca7b90d7eb76123` links that register from the 16-Skill overview README.
+
+The audit found all 16 current package manifests set `commercialUseAllowed: false`, and all 16 package-level notices withhold licence permission. This is a fail-closed rights status, not proof of ownership or a substitute for a complete third-party provenance review. No licence flags were changed and no public/commercial release was authorised.
