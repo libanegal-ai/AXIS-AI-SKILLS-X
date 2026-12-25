@@ -47,13 +47,15 @@ class RuntimeSettingsTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "pool size"):
             RuntimeSettings.from_env(env)
 
+    def test_rejects_invalid_timeout(self):
+        env = self.base()
+        env["AXIS_BATTERY_CONNECT_TIMEOUT"] = "90"
+        with self.assertRaisesRegex(RuntimeError, "timeouts"):
+            RuntimeSettings.from_env(env)
+
 
 class RuntimeHealthTests(unittest.TestCase):
     class Pool:
-        class Cursor:
-            def fetchone(self):
-                return (1,)
-
         class Connection:
             def __enter__(self):
                 return self
@@ -64,7 +66,10 @@ class RuntimeHealthTests(unittest.TestCase):
             def execute(self, sql):
                 if sql != "SELECT 1":
                     raise AssertionError(sql)
-                return RuntimeHealthTests.Pool.Cursor()
+                return self
+
+            def fetchone(self):
+                return (1,)
 
         def __init__(self, fail=False):
             self.fail = fail
@@ -101,6 +106,18 @@ class RuntimeHealthTests(unittest.TestCase):
         response, body = self.call(app, "/readyz")
         self.assertEqual(response["status"], "503 Service Unavailable")
         self.assertIn(b"not_ready", body)
+
+    def test_unknown_path_reaches_application(self):
+        captured = {}
+
+        def application(environ, start_response):
+            captured["path"] = environ["PATH_INFO"]
+            start_response("204 No Content", [])
+            return []
+
+        app = RuntimeHealth(application, pool=self.Pool())
+        self.call(app, "/v1/battery/status")
+        self.assertEqual(captured["path"], "/v1/battery/status")
 
 
 if __name__ == "__main__":
