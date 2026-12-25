@@ -3,6 +3,8 @@
 **Date:** 25 December 2026  
 **Repository:** `libanegal-ai/AXIS-AI-SKILLS-X`  
 **Branch:** `production-readiness/axis-battery-skills-2026-12-25`  
+**IP owner:** **AXIS Ledger Lab Ltd (United Kingdom)**  
+**Ownership basis:** Company ownership as expressly confirmed by the company representative; documentary chain-of-title review remains a separate release gate.  
 **Decision:** **NO EXTERNAL DISTRIBUTION OR COMMERCIAL RELEASE AUTHORISED**
 
 ## 1. Executive result
@@ -15,7 +17,7 @@ The repository's existing package-by-package rights audit and addendum were revi
 - The runtime dependency inventory is explicitly preliminary and direct-dependency focused; it is not a complete transitive SBOM licence clearance.
 - Two battery datasets are declared CC BY 4.0 and have staging ingestion QA evidence. Dataset rights do not grant rights to AXIS code or other assets.
 
-The owner's statement that Axis Ledger Lab Ltd owns the Skills IP is recorded as an owner assertion, not independently verified chain-of-title evidence. Signed assignments, contributor permissions and third-party rights evidence remain necessary before external licensing.
+**Declared IP owner:** AXIS Ledger Lab Ltd, United Kingdom. The project ownership position is that the company owns the AXIS Battery & Energy Skills and the associated company-created intellectual property. This register records that ownership declaration; it does not purport to be a legal opinion or independently establish the chain of title. Signed contributor assignments/agreements and permissions for any third-party contributions must still be assembled and reviewed before external licensing or distribution.
 
 ## 2. Package-by-package rights position
 
@@ -78,7 +80,7 @@ Do not assume an SBOM-generation workflow is equivalent to licence approval. Do 
 
 | Action | Evidence needed to close | Reviewer |
 |---|---|---|
-| Verify chain of title for all Skills | Signed assignments/contracts or documented licences covering every contributor and intended commercial distribution | IP owner / qualified legal reviewer |
+| Verify documentary chain of title for all Skills | Company ownership declaration recorded; signed assignments/contracts or documented licences covering every contributor and intended commercial distribution must be assembled and reviewed | AXIS Ledger Lab Ltd / qualified legal reviewer |
 | Review third-party code and assets | Complete release SBOM, exact licence texts, notices, compatibility decision and exception log | Software compliance reviewer |
 | Approve dataset reuse in shipped product | Source-version record, attribution, CC BY 4.0 link and change disclosure | Data steward |
 | Approve customer-facing legal documents | Product licence, terms, privacy notice, acceptable-use, refunds and liability terms | Qualified legal/privacy reviewer |
@@ -106,4 +108,4 @@ Until the evidence above is reviewed and an authorised release owner records a g
 **Dataset staging ingestion QA: passed for 2 identified CC BY 4.0 datasets.**  
 **Production approval: NO.**
 
-The repository-side documentation and status controls are prepared. External legal/rights verification, qualified battery-domain review, privacy approval, production-operator acceptance and authorised release sign-off cannot be truthfully completed or signed on behalf of those reviewers. Update statuses only when the actual evidence is supplied and reviewed.
+The repository-side documentation records AXIS Ledger Lab Ltd (United Kingdom) as the declared company IP owner; documentary chain-of-title verification and the other release controls remain open. External legal/rights verification, qualified battery-domain review, privacy approval, production-operator acceptance and authorised release sign-off cannot be truthfully completed or signed on behalf of those reviewers. Update statuses only when the actual evidence is supplied and reviewed.
