@@ -1,0 +1,21 @@
+name: AXIS 16-Skill Evidence Contract
+on:
+  push:
+    branches:
+      - production-readiness/axis-battery-skills-2026-12-25
+  pull_request:
+    branches:
+      - main
+      - master
+permissions:
+  contents: read
+jobs:
+  evidence-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate all 16 skill evidence records
+        run: python -m unittest scripts/test_16_skill_evidence_contract.py
