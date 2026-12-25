@@ -137,3 +137,12 @@ The following changes were committed after the inspected CI baseline above:
 - The dedicated runtime workflow has been added to the branch; its execution has not yet been verified in this record.
 
 These follow-on commits do not close the production gates in sections 5–6. The new tests are test code, not evidence of live OIDC, KMS, PostgreSQL RLS, object storage or production deployment.
+
+
+### Runtime hardening CI result
+
+The dedicated workflow `AXIS Battery Runtime Unit Tests` completed successfully on commit `6bc515116b26e8bffe462b88ba4e21de819297de` (run `51690490252`). Its steps passed: Python setup, pinned runtime dependency installation and runtime unit tests.
+
+The existing `Battery API and dashboard conformance` workflow also completed successfully on runtime test commit `6ab09a2a855a81367c0c42f3b22df607ea141659` (run `51690485473`), including API tests, PostgreSQL repository adapter tests, signed tenant transaction context tests and dashboard artifact validation.
+
+These are CI results for the listed commits only; they do not change the production decision or prove live provider integration.
