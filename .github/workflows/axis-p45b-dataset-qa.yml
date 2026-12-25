@@ -1,0 +1,37 @@
+name: AXIS licensed P45B dataset ingestion QA
+
+on:
+  pull_request:
+    paths:
+      - "data/open-battery-datasets/**"
+      - "scripts/qa_p45b_dataset.py"
+      - ".github/workflows/axis-p45b-dataset-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: axis-p45b-dataset-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  p45b-ingestion-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download licensed dataset and verify provenance, checksums and archive schema
+        run: python scripts/qa_p45b_dataset.py
+      - name: Upload staging-only dataset and QA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: axis-p45b-staging-qa
+          path: build/axis-p45b-staging/
+          retention-days: 14
+          if-no-files-found: error
