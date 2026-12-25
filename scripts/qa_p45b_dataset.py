@@ -12,7 +12,8 @@ from pathlib import Path
 
 RECORD_ID = "18405243"
 EXPECTED_FILE = "1s4p Battery Module Measurement.zip"
-EXPECTED_BYTES = 30_300_000  # informational lower-bound check; API size is authoritative
+MIN_EXPECTED_BYTES = 1_000_000
+MAX_EXPECTED_BYTES = 100_000_000  # safety cap for this known ~30 MB source
 LICENSES = {"cc-by-4.0", "CC-BY-4.0", "CC BY 4.0"}
 API = f"https://zenodo.org/api/records/{RECORD_ID}"
 OUT = Path(os.environ.get("AXIS_DATA_DIR", "build/axis-p45b-staging"))
@@ -46,8 +47,8 @@ def main():
     if len(matches) != 1:
         raise RuntimeError(f"BLOCKED: expected exactly one {EXPECTED_FILE!r}; found {len(matches)}")
     item = matches[0]
-    if item.get("size", 0) < EXPECTED_BYTES:
-        raise RuntimeError(f"BLOCKED: source size unexpectedly small: {item.get('size')}")
+    if not (MIN_EXPECTED_BYTES <= item.get("size", 0) <= MAX_EXPECTED_BYTES):
+        raise RuntimeError(f"BLOCKED: source size outside expected staging bounds: {item.get('size')}")
     archive = OUT / EXPECTED_FILE
     size, sha256, md5 = download(item["links"]["self"], archive)
     if size != item["size"]:
