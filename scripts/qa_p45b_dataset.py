@@ -39,7 +39,12 @@ def main():
     meta = request_json(API)
     md = meta.get("metadata", {})
     lic = md.get("license") or {}
-    lic_id = lic.get("id") if isinstance(lic, dict) else str(lic)
+    if isinstance(lic, list):
+        lic_id = next((x.get("id") for x in lic if isinstance(x, dict) and x.get("id")), None)
+    elif isinstance(lic, dict):
+        lic_id = lic.get("id")
+    else:
+        lic_id = str(lic)
     if lic_id not in LICENSES:
         raise RuntimeError(f"BLOCKED: unexpected licence {lic_id!r}")
     entries = meta.get("files", {}).get("entries", [])
