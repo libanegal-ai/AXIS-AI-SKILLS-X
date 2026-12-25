@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "status": "approved_for_staging_ingestion_only",
+  "production_approved": false,
+  "datasets": [
+    {
+      "id": "zenodo-22301764-nmc-58ah",
+      "title": "Characterization, ageing and post-mortem dataset of commercial 58Ah prismatic NMC cells",
+      "record_id": "22301764",
+      "doi": "10.5281/zenodo.22301764",
+      "record_url": "https://zenodo.org/records/22301764",
+      "license_spdx": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Medina et al., NEXTBMS, Characterization, ageing and post-mortem dataset of commercial 58Ah prismatic NMC cells, Zenodo, DOI: 10.5281/zenodo.22301764",
+      "reported_size_bytes": 5046586572,
+      "scope": ["cell_characterisation", "calendar_ageing", "cyclic_ageing", "eis", "capacity", "resistance", "post_mortem"],
+      "ingestion_policy": "selective_download_required",
+      "production_approved": false
+    },
+    {
+      "id": "zenodo-18405243-p45b-1s4p",
+      "title": "P45B 1s4p Battery Module Measurement",
+      "record_id": "18405243",
+      "doi": "10.5281/zenodo.18405243",
+      "record_url": "https://zenodo.org/records/18405243",
+      "license_spdx": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Plzák, M., Berta, Š., Ürge, A., & Baťa, M. (2026). P45B 1s4p Battery Module Measurement. Zenodo. DOI: 10.5281/zenodo.18405243",
+      "reported_size_bytes": 31719424,
+      "scope": ["module_electro_thermal_measurements", "thermal_model_validation", "module_digital_twin"],
+      "ingestion_policy": "download_after_metadata_license_verification",
+      "production_approved": false
+    }
+  ]
+}
