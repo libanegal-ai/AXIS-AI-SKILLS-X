@@ -59,11 +59,16 @@ def main() -> None:
             cur.execute("ALTER ROLE axis_runtime_test NOSUPERUSER NOBYPASSRLS")
             cur.execute("GRANT USAGE ON SCHEMA public TO axis_runtime_test")
             cur.execute("GRANT SELECT, INSERT ON axis_battery_assets TO axis_runtime_test")
+            cur.execute("GRANT SELECT, INSERT ON axis_tenant_audit_events TO axis_runtime_test")
             cur.execute("GRANT EXECUTE ON FUNCTION axis_current_tenant_id() TO axis_runtime_test")
             cur.execute("GRANT EXECUTE ON FUNCTION axis_current_actor_id() TO axis_runtime_test")
             cur.execute(
                 "INSERT INTO axis_context_signing_keys(key_id,secret,active) VALUES (%s,%s,TRUE)",
                 (KEY_ID, SECRET),
+            )
+            cur.execute(
+                "INSERT INTO axis_accounts(id,email,display_name,password_hash) VALUES (%s,'ci-actor@example.invalid','CI Actor','ci-only-placeholder-hash-not-authentication')",
+                (ACTOR,),
             )
             cur.execute(
                 "INSERT INTO axis_tenants(id,tenant_key,name) VALUES (%s,'axis-ci-tenant-a','CI Tenant A'),(%s,'axis-ci-tenant-b','CI Tenant B')",
@@ -93,6 +98,21 @@ def main() -> None:
                 cur.execute("SELECT asset_ref FROM axis_battery_assets ORDER BY asset_ref")
                 visible = [row[0] for row in cur.fetchall()]
                 assert visible == ["asset-a"], f"tenant A isolation failed: {visible}"
+                cur.execute(
+                    """INSERT INTO axis_tenant_audit_events
+                       (tenant_id,actor_id,request_id,correlation_id,event_type,event_key,event_payload)
+                       VALUES (%s,%s,'ci-request','ci-correlation','battery.skill.executed','ci-event-a','{}'::jsonb)""",
+                    (TENANT_A, ACTOR),
+                )
+                cur.execute(
+                    """INSERT INTO axis_tenant_audit_events
+                       (tenant_id,actor_id,request_id,correlation_id,event_type,event_key,event_payload)
+                       VALUES (%s,%s,'ci-request','ci-correlation','battery.skill.executed','ci-event-a','{}'::jsonb)""",
+                    (TENANT_A, ACTOR),
+                )
+                cur.execute("SELECT count(*), max(sequence) FROM axis_tenant_audit_events WHERE tenant_id=%s AND event_key='ci-event-a'", (TENANT_A,))
+                audit_state = cur.fetchone()
+                assert audit_state == (1, 1), f"audit idempotency/hash chain failed: {audit_state}"
 
         with app.transaction():
             with app.cursor() as cur:
