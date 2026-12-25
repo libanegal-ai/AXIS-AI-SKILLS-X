@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "status": "research_staging_only",
+  "production_approved": false,
+  "dataset_license_does_not_grant_skill_package_rights": true,
+  "skills": [
+    [
+      "battery-charging-energy-performance",
+      "supporting",
+      [
+        "zenodo-22301764-nmc-58ah",
+        "zenodo-18405243-p45b-1s4p"
+      ],
+      "Measured charge/discharge profiles only; no universal charging limits."
+    ],
+    [
+      "battery-compatibility-configuration-assessment",
+      "not_applicable",
+      [],
+      "No cross-product or pack-level compatibility evidence."
+    ],
+    [
+      "battery-compliance-carbon-sustainability-evidence",
+      "supporting",
+      [
+        "zenodo-22301764-nmc-58ah",
+        "zenodo-18405243-p45b-1s4p"
+      ],
+      "Attribution and provenance only; not compliance or carbon evidence."
+    ],
+    [
+      "battery-condition-intelligence",
+      "direct",
+      [
+        "zenodo-22301764-nmc-58ah",
+        "zenodo-18405243-p45b-1s4p"
+      ],
+      "Research on cell/module condition indicators; no fleet/pack claims."
+    ],
+    [
+      "battery-data-ingestion-normalisation",
+      "direct",
+      [
+        "zenodo-22301764-nmc-58ah",
+        "zenodo-18405243-p45b-1s4p"
+      ],
+      "Source-specific parsing and normalisation; preserve raw files."
+    ],
+    [
+      "battery-data-quality-evidence-assessment",
+      "direct",
+      [
+        "zenodo-22301764-nmc-58ah",
+        "zenodo-18405243-p45b-1s4p"
+      ],
+      "Provenance, completeness, timestamp, range and anomaly checks."
+    ],
+    [
+      "battery-degradation-remaining-life",
+      "direct",
+      [
+        "zenodo-22301764-nmc-58ah"
+      ],
+      "NMC ageing research only; no customer RUL without external validation."
+    ],
+    [
+      "battery-diagnostic-fault-triage",
+      "supporting",
+      [
+        "zenodo-22301764-nmc-58ah",
+        "zenodo-18405243-p45b-1s4p"
+      ],
+      "Exploratory signal triage; no validated fault ground truth."
+    ],
+    [
+      "battery-identity-digital-passport",
+      "supporting",
+      [
+        "zenodo-22301764-nmc-58ah",
+        "zenodo-18405243-p45b-1s4p"
+      ],
+      "Dataset/sample provenance only, not real-world battery identity."
+    ],
+    [
+      "battery-incident-recall-safety-notice-triage",
+      "not_applicable",
+      [],
+      "No recall, incident or field-event evidence."
+    ],
+    [
+      "battery-second-life-recycling-pathway-assessment",
+      "supporting",
+      [
+        "zenodo-22301764-nmc-58ah"
+      ],
+      "Post-mortem research context only, not second-life suitability."
+    ],
+    [
+      "battery-service-lifecycle-record-intelligence",
+      "not_applicable",
+      [],
+      "No service, repair, ownership or operational lifecycle records."
+    ],
+    [
+      "battery-testing-workflow-evidence-management",
+      "direct",
+      [
+        "zenodo-22301764-nmc-58ah",
+        "zenodo-18405243-p45b-1s4p"
+      ],
+      "Laboratory evidence traceability; not accredited testing."
+    ],
+    [
+      "battery-thermal-context-risk-escalation",
+      "direct",
+      [
+        "zenodo-18405243-p45b-1s4p"
+      ],
+      "Module-level electro-thermal research; no universal safety thresholds."
+    ],
+    [
+      "battery-valuation-residual-value-analysis",
+      "supporting",
+      [
+        "zenodo-22301764-nmc-58ah"
+      ],
+      "Capacity/resistance research features only; no market valuation."
+    ],
+    [
+      "battery-warranty-insurance-evidence-preparation",
+      "supporting",
+      [
+        "zenodo-22301764-nmc-58ah"
+      ],
+      "Contextual lab evidence only; not customer warranty or insurance decisions."
+    ]
+  ],
+  "execution_status": {
+    "files_downloaded": false,
+    "checksums_recorded": false,
+    "parsers_tested": false,
+    "models_trained": false,
+    "production_approved": false
+  }
+}
