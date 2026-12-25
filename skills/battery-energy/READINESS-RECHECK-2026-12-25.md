@@ -2,75 +2,74 @@
 
 **Checked:** 2026-12-25  
 **Branch:** `production-readiness/axis-battery-skills-2026-12-25`  
-**Commit under review:** `e971fc124c5a6cf27fcc0223dcda6fa4f32d141a`  
-**Purpose:** Record the final status of the outstanding CI and licensed-dataset QA runs. This is not commercial release approval.
+**Commit:** `ada32e82dc301b3577f5375657e5bacb9fef07da`  
+**Purpose:** Record the latest verified software CI and selected dataset-ingestion QA results. This is not commercial release approval.
 
-## Verified CI and data-QA outcomes
+## Latest workflow results
 
-All of the following GitHub Actions runs are now completed with conclusion **success**:
+All 13 pull-request workflow runs associated with the checked commit completed with conclusion **success**.
 
 | Workflow | Run ID | Result |
 |---|---:|---|
-| AXIS Battery & Energy Conformance | 51698860761 | PASS |
-| AXIS Battery 16-Skill Prototype | 51698860711 | PASS |
-| AXIS Battery Runtime Unit Tests | 51698860980 | PASS |
-| AXIS Battery SBOM Generation | 51698860762 | PASS |
-| AXIS Completion Release Conformance | 51698860879 | PASS |
-| AXIS 16-Skill Evidence Contract | 51698860833 | PASS |
-| AXIS Battery Skills Production Matrix | 51698860800 | PASS |
-| Licensed NMC subset ingestion QA | 51698860778 | PASS |
-| Licensed P45B dataset ingestion QA | 51698860668 | PASS |
-| Security and Dependency Audit | 51698860763 | PASS |
-| Battery API and dashboard conformance | 51698860781 | PASS |
-| Live Skills Governance PostgreSQL Integration | 51698860770 | PASS |
-| Foundational 10 Conformance | 51698860793 | PASS |
+| AXIS Battery Runtime Unit Tests | 51700587671 | PASS |
+| AXIS Battery SBOM Generation | 51700587643 | PASS |
+| AXIS 16-Skill Evidence Contract | 51700587623 | PASS |
+| AXIS Battery & Energy Conformance | 51700587617 | PASS |
+| Battery API and dashboard conformance | 51700587598 | PASS |
+| AXIS Completion Release Conformance | 51700587599 | PASS |
+| AXIS Battery Skills Production Matrix | 51700587729 | PASS |
+| AXIS licensed P45B dataset ingestion QA | 51700587721 | PASS |
+| AXIS Live Skills Governance PostgreSQL Integration | 51700587717 | PASS |
+| AXIS Battery Security and Dependency Audit | 51700587655 | PASS |
+| AXIS Foundational 10 Conformance | 51700587626 | PASS |
+| AXIS Battery 16-Skill Prototype | 51700587728 | PASS |
+| AXIS licensed NMC subset ingestion QA | 51700587621 | PASS |
 
-The six workflows first reported as successful in the prior readiness check remain successful. The previously pending production matrix, NMC dataset QA, P45B dataset QA, security audit, API/dashboard, governance PostgreSQL and foundational conformance workflows have since completed successfully.
+## What is established
 
-## What this establishes
+- All 13 listed workflow runs passed on the checked commit.
+- The 16-Skill software/package conformance matrix passed.
+- Runtime tests, API/dashboard conformance, PostgreSQL governance integration, security/dependency workflow and SBOM generation passed.
+- Both selected licensed-dataset ingestion QA workflows (NMC and P45B) passed.
+- The evidence register has 16 Skill entries: 2 `PASS_DATA_PIPELINE`, 10 `PARTIAL_EVIDENCE`, 3 `BLOCKED_MISSING_DATA`, and 1 `DOMAIN_REVIEW_REQUIRED`.
 
-- All 16 Skill package jobs and repository-wide manifest/schema validation passed in the production-readiness matrix.
-- The selected NMC and P45B licensed-dataset ingestion QA workflows completed successfully.
-- The listed API, dashboard, PostgreSQL governance, security/dependency and conformance workflows completed successfully.
-- These results support software and selected data-pipeline readiness for the checked revision.
+## Domain evidence still incomplete
 
-## What this does not establish
+The three blocked Skills remain:
+- `battery-compatibility-configuration-assessment`: manufacturer battery/charger/BMS specifications and compatibility matrices.
+- `battery-incident-recall-safety-notice-triage`: authoritative recall, incident and lot-level notice corpus.
+- `battery-service-lifecycle-record-intelligence`: authorised asset-linked service, repair, ownership and usage events.
 
-- No independent battery-domain validation, model accuracy, safety certification, accredited testing or manufacturer/BMS compatibility approval.
-- No production deployment, operational SLA, disaster-recovery/restore proof, customer support readiness or payment/billing readiness.
-- No complete legal opinion or independently verified chain of title for all code, content, brand and contributor rights.
-- No independent privacy review or approval to ingest customer telemetry/personal data.
-- No approval to sell, publicly distribute, or publish the Skills in a marketplace.
+The thermal Skill still requires qualified review of the retained P45B source-protocol exception. The two passing data-pipeline states are not model validation or battery-domain approval. The other ten Skills have partial evidence, not blanket domain validation.
 
-## Required actions before commercial release
+## Mandatory commercial gates still open
 
-| Remaining gate | Required action | Can be completed solely by repository CI? |
+| Gate | Closure evidence required | Status |
 |---|---|---|
-| IP and contributor rights | Verify assignments, contributor permissions, brand rights and authority to license each package | No — documentary owner/legal review |
-| Third-party licence audit | Generate and review per-file/dependency SBOM and licence inventory; confirm commercial redistribution compatibility and notices | Partly — automation plus human/legal review |
-| Product terms | Approve customer licence, acceptable-use terms, privacy notice, refunds, support and liability language | No — authorised business/legal approval |
-| Privacy and data governance | Data map, lawful basis, retention/deletion, processor terms, incident process and customer-data restrictions | No — accountable privacy review |
-| Domain validation | Qualified review and independent held-out evidence for every predictive/safety/compatibility claim | No — qualified external/domain review |
-| Production operations | Deploy staging, run integration/restore/monitoring/rollback exercises, assign on-call/support owners | No — authorised environment and operators |
-| Commercial operations | Configure payment, tax, invoices, refunds, metering and customer onboarding | No — business/payment account owner |
-| Release approval | Record named approvers and explicit signed release decision | No — authorised signatories |
+| Company IP / chain of title | Signed assignments, contributor agreements/licences and rights coverage for all packages, docs, prompts, schemas and assets | BLOCKED |
+| Third-party licences | Full direct/transitive SBOM, licence texts, notices and commercial redistribution compatibility review | BLOCKED |
+| Dataset attribution | Verified source/version, attribution, licence links, change notices and shipped-file audit | IN PROGRESS |
+| Customer legal terms | Approved product licence, terms, acceptable-use, privacy, refund and liability terms | BLOCKED |
+| Privacy/data governance | Data map, lawful basis, retention/deletion, processor terms, access and incident procedures | BLOCKED |
+| Domain validation and claims | Qualified review and independent representative held-out validation for each relevant claim | BLOCKED |
+| Independent security assurance | Independent assessment, threat model, vulnerability disposition and remediation evidence | BLOCKED |
+| Production operations | Staging/production deployment, backup/restore, monitoring, incident response, rollback and named operators | BLOCKED |
+| Commercial operations | Payment provider, metering, billing, tax, refunds, onboarding and support tested | BLOCKED |
+| Final authorisation | Applicable gates passed, named approvers, release artifact hashes and signed go/no-go | BLOCKED |
 
-## Release controls remain unchanged
+## Release controls
 
-- All 16 packages remain `draft`.
-- `commercialUseAllowed` remains `false`.
-- Pull Request #9 remains Draft and unmerged.
-- No public sale, marketplace publication, or production release is authorised by this report.
+- All 16 package lifecycle values remain `draft`.
+- All commercial-use permissions remain `false`.
+- No public sale, marketplace publication, external source distribution or production release is authorised.
+- PR #9 remains Draft and unmerged.
+- Passing CI does not certify battery safety, model accuracy, legal compliance, production operations or commercial rights.
 
 ## Evidence links
 
-- [Production matrix](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51698860800)
-- [NMC licensed dataset QA](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51698860778)
-- [P45B licensed dataset QA](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51698860668)
-- [Security and dependency audit](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51698860763)
-- [API and dashboard conformance](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51698860781)
-- [PostgreSQL governance integration](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51698860770)
-- [Foundational conformance](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51698860793)
-- [Draft PR #9](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/pull/9)
+- [PR #9](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/pull/9)
+- [GitHub Actions](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions)
+- [Release Gate Tracker](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/blob/production-readiness/axis-battery-skills-2026-12-25/skills/battery-energy/RELEASE-GATE-TRACKER-2026-12-25.md)
+- [Authoritative 16-Skill evidence register](https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/blob/production-readiness/axis-battery-skills-2026-12-25/data/open-battery-datasets/16-skill-evidence-status.json)
 
-**Final status:** Software CI and selected licensed-dataset ingestion QA are green for the checked revision. Commercial release remains **NOT APPROVED** until the external/documentary gates above are completed and signed by authorised reviewers.
+**Decision: HOLD — NOT APPROVED FOR EXTERNAL DISTRIBUTION, PAID SALE OR PRODUCTION.** Software CI and the selected dataset-ingestion QA workflows are green; the external, documentary, domain, operational and approval gates above remain open.
