@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0",
+  "status": "skill_test_specifications_defined_execution_partial",
+  "production_approved": false,
+  "evidence_policy": {
+    "measured_source_data_separate_from_synthetic_fixtures": true,
+    "synthetic_fixtures_count_as_empirical_battery_evidence": false,
+    "parser_qa_is_not_model_or_safety_validation": true,
+    "permitted_statuses": [
+      "PASS_DATA_PIPELINE",
+      "PASS_CONTRACT_ONLY",
+      "PARTIAL_EVIDENCE",
+      "BLOCKED_MISSING_DATA",
+      "DOMAIN_REVIEW_REQUIRED",
+      "NOT_VALIDATED"
+    ]
+  },
+  "dataset_execution": {
+    "nmc": {
+      "doi": "10.5281/zenodo.22301764",
+      "workflow_run_id": 51696019172,
+      "status": "PASS_DATA_PIPELINE",
+      "archives": 3,
+      "csv_files": 45,
+      "structural_malformed_rows": 0,
+      "numeric_parse_flags": 4,
+      "voltage_outliers_flagged": 602963,
+      "models_trained": false
+    },
+    "p45b": {
+      "doi": "10.5281/zenodo.18405243",
+      "workflow_run_id": 51695751770,
+      "status": "PASS_DATA_PIPELINE",
+      "runs": 14,
+      "rows": 22247,
+      "columns": 30,
+      "protocol_temperature_exception_c": 73.042087,
+      "models_trained": false
+    }
+  },
+  "skills": [
+    [
+      "battery-charging-energy-performance",
+      "PARTIAL_EVIDENCE",
+      "NMC/P45B voltage-current-time-temperature traces; energy integration and source-summary reconciliation; no independent benchmark."
+    ],
+    [
+      "battery-compatibility-configuration-assessment",
+      "BLOCKED_MISSING_DATA",
+      "Requires manufacturer battery/charger/BMS specifications and compatibility matrices."
+    ],
+    [
+      "battery-compliance-carbon-sustainability-evidence",
+      "PARTIAL_EVIDENCE",
+      "Dataset provenance and licence only; requires BOM, supplier and lifecycle emissions evidence."
+    ],
+    [
+      "battery-condition-intelligence",
+      "PARTIAL_EVIDENCE",
+      "NMC capacity/resistance/EIS and P45B measurements; no labelled health ground truth."
+    ],
+    [
+      "battery-data-ingestion-normalisation",
+      "PASS_DATA_PIPELINE",
+      "NMC and P45B selected staging parsers and normalisation passed."
+    ],
+    [
+      "battery-data-quality-evidence-assessment",
+      "PASS_DATA_PIPELINE",
+      "NMC/P45B structural and quality checks passed with exceptions retained and flagged."
+    ],
+    [
+      "battery-degradation-remaining-life",
+      "PARTIAL_EVIDENCE",
+      "NMC ageing traces; no trained or validated RUL model and no independent EOL labels."
+    ],
+    [
+      "battery-diagnostic-fault-triage",
+      "PARTIAL_EVIDENCE",
+      "Measured trace anomaly checks only; no confirmed fault labels."
+    ],
+    [
+      "battery-identity-digital-passport",
+      "PARTIAL_EVIDENCE",
+      "Dataset/sample provenance only; no real-world serial identity or custody evidence."
+    ],
+    [
+      "battery-incident-recall-safety-notice-triage",
+      "BLOCKED_MISSING_DATA",
+      "Requires authoritative recall, incident and lot-level notice corpus."
+    ],
+    [
+      "battery-second-life-recycling-pathway-assessment",
+      "PARTIAL_EVIDENCE",
+      "NMC post-mortem research context only; no second-life eligibility validation."
+    ],
+    [
+      "battery-service-lifecycle-record-intelligence",
+      "BLOCKED_MISSING_DATA",
+      "Requires asset-linked service, repair, ownership and usage events."
+    ],
+    [
+      "battery-testing-workflow-evidence-management",
+      "PARTIAL_EVIDENCE",
+      "Lab run/file traceability available; instrument calibration/accreditation evidence absent."
+    ],
+    [
+      "battery-thermal-context-risk-escalation",
+      "DOMAIN_REVIEW_REQUIRED",
+      "P45B module thermal traces; one 73.042087 C protocol exception flagged; no universal threshold."
+    ],
+    [
+      "battery-valuation-residual-value-analysis",
+      "PARTIAL_EVIDENCE",
+      "NMC technical features only; no market transactions or residual value labels."
+    ],
+    [
+      "battery-warranty-insurance-evidence-preparation",
+      "PARTIAL_EVIDENCE",
+      "Lab data as context only; no customer warranty, policy or claims records."
+    ]
+  ]
+}
