@@ -116,7 +116,7 @@ Before setting final prices or claiming product-market fit:
 
 **Commercial status: NOT READY FOR PUBLIC SALE.**
 
-The checked revision has passed the 16-package software CI matrix and the reported API, PostgreSQL integration, CodeQL/dependency and P45B dataset QA checks. These results establish software-test evidence only. The NMC dataset QA was still in progress at the last recorded check. No production deployment, independent battery-domain validation, full IP/third-party rights clearance, customer-data approval, payment readiness or commercial release approval is established here.
+The checked revision `ada32e82dc301b3577f5375657e5bacb9fef07da` has passed all 13 associated pull-request GitHub Actions workflows, including the 16-package software matrix, runtime tests, API/dashboard conformance, PostgreSQL governance integration, security/dependency audit, SBOM generation, and both NMC and P45B dataset-ingestion QA workflows. These results establish software-test and selected data-pipeline evidence only; they do not establish battery-domain validation. No production deployment, independent battery-domain validation, full IP/third-party rights clearance, customer-data approval, payment readiness or commercial release approval is established here.
 
 Keep package lifecycle values at `draft` and `commercialUseAllowed: false`. Keep the pull request unmerged until the mandatory gates are evidenced and the authorised release owner explicitly approves the release.
 
