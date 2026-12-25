@@ -15,6 +15,7 @@ OUTPUT=ROOT/"axis-skill-measurement-report.json"
 REQUIRED={
  "timestamp_s","module_current_A","module_voltage_V","soc_pct",
  "ambient_temp_K","coolant_inlet_temp_K","coolant_outlet_temp_K",
+ *[f"coldplate_TH{i}_K" for i in range(1,11)],
  "cell1_TH20_K","cell1_TH21_K","cell1_TH22_K",
  "cell2_TH17_K","cell2_TH18_K","cell2_TH19_K",
  "cell3_TH14_K","cell3_TH15_K","cell3_TH16_K",
