@@ -47,7 +47,13 @@ def main():
         lic_id = str(lic)
     if lic_id not in LICENSES:
         raise RuntimeError(f"BLOCKED: unexpected licence {lic_id!r}")
-    entries = meta.get("files", {}).get("entries", [])
+    files_field = meta.get("files", [])
+    if isinstance(files_field, dict):
+        entries = files_field.get("entries", [])
+    elif isinstance(files_field, list):
+        entries = files_field
+    else:
+        entries = []
     matches = [x for x in entries if x.get("key") == EXPECTED_FILE]
     if len(matches) != 1:
         raise RuntimeError(f"BLOCKED: expected exactly one {EXPECTED_FILE!r}; found {len(matches)}")
@@ -111,5 +117,7 @@ def main():
 if __name__ == "__main__":
     try: main()
     except Exception as exc:
-        print(f"FAILED CLOSED: {exc}", file=sys.stderr)
+        import traceback
+        print(f"FAILED CLOSED: {type(exc).__name__}: {exc}", file=sys.stderr)
+        traceback.print_exc()
         raise SystemExit(1)
