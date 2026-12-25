@@ -36,6 +36,10 @@ python scripts/validate_battery_energy.py
 
 The GitHub Actions workflow `.github/workflows/axis-battery-skills-production-matrix.yml` runs package-level tests for all 16 Skills and repository-wide manifest/schema conformance.
 
+## Rights and licensing register
+
+The package-by-package rights decision is recorded in [`rights/RIGHTS-AND-LICENSING-REGISTER.md`](rights/RIGHTS-AND-LICENSING-REGISTER.md). All 16 manifests currently set `commercialUseAllowed: false`, and all 16 package notices withhold licence permission. External distribution and commercial use remain blocked until documented rights clearance is completed for each package and every bundled component.
+
 ## Release boundaries
 
 - Manifests remain in draft lifecycle status. A green CI run establishes only that the tested code and package contracts passed on that commit.
