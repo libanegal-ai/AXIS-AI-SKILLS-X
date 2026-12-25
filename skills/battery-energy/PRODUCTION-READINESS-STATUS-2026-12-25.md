@@ -241,3 +241,29 @@ This section supersedes earlier pending/in-progress statements in this historica
 **Production/public commercial release status remains NOT APPROVED.** The following are external acceptance gates and cannot truthfully be marked complete by repository CI: real OIDC/JWKS and authoritative membership/permission providers; production KMS/HSM and key lifecycle; durable production PostgreSQL and operational backup/restore; controlled evidence object storage; deployed trusted host factory and staging end-to-end verification; independent security review; qualified battery-domain validation; documented rights and third-party licence clearance for all 16 Skills; legal/commercial operating controls; and written product-owner/reviewer release approval.
 
 PR #9 remains open and Draft, and is not merged. No paid infrastructure, billing activation, secret provisioning or production deployment was performed.
+
+
+## 14. Final current branch-head CI verification — 2026-12-25
+
+**Exact inspected branch-head commit:** `52226cf64ee7984cabdd6d7d4228ae5233e40631`
+
+All 10 GitHub Actions workflows associated with this exact commit completed successfully:
+
+| Check | Run | Result |
+|---|---:|---|
+| AXIS Live Skills Governance PostgreSQL Integration | 51692698598 | SUCCESS |
+| AXIS Foundational 10 Conformance | 51692698562 | SUCCESS |
+| AXIS Battery & Energy Conformance | 51692698560 | SUCCESS |
+| AXIS Completion Release Conformance | 51692698556 | SUCCESS |
+| AXIS Battery SBOM Generation | 51692698547 | SUCCESS |
+| AXIS Battery 16-Skill Prototype | 51692698537 | SUCCESS |
+| AXIS Battery Security and Dependency Audit | 51692698500 | SUCCESS |
+| Battery API and dashboard conformance | 51692698496 | SUCCESS |
+| AXIS Battery Skills Production Matrix | 51692698446 | SUCCESS |
+| AXIS Battery Runtime Unit Tests | 51692698435 | SUCCESS |
+
+The Production Matrix completed all 17 jobs successfully, including repository-wide manifest/schema checks and all 16 Skill package jobs. PostgreSQL governance integration and the configured security/dependency audit also passed on this exact branch-head commit. This supersedes the earlier pending/queued statements in the PR description and historical sections for this commit.
+
+**Engineering CI status: 10/10 branch-head workflows passed.** These results validate only the checks implemented in the repository workflows. They do not prove live OIDC/JWKS, production KMS/HSM, durable production hosting/database, evidence object storage, independent security review, battery-domain validation, or legal rights clearance.
+
+**Release decision remains NOT APPROVED for production or public commercial release.** All 16 Skills remain blocked from external/commercial distribution until documented rights and third-party licence clearance is complete. The real provider integrations, staging end-to-end deployment, independent review, qualified battery-domain sign-off, operational/legal controls and written release approval remain open. No paid infrastructure, billing activation, secrets provisioning, production deployment or PR merge was performed. PR #9 remains open and Draft.
