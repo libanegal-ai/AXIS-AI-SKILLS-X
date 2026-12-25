@@ -28,6 +28,10 @@ Status: research/staging ingestion only. These records are not production-approv
 
 When redistributing or adapting either dataset, include the authors, dataset title, DOI/source link, CC BY 4.0 link (https://creativecommons.org/licenses/by/4.0/), and a clear statement of changes. Do not imply that the authors, Zenodo, NEXTBMS, FreeTwinEV, or their institutions endorse AXIS.
 
+## Skill integration map
+
+See [SKILL-INTEGRATION-MAP.md](./SKILL-INTEGRATION-MAP.md) and [skill-map.json](./skill-map.json) for the dataset-to-16-Skill applicability matrix. The map distinguishes direct, supporting and not-applicable use; it does not claim runtime integration or production validation.
+
 ## AXIS ingestion controls
 
 1. Fetch source metadata and verify the declared licence before downloading.
