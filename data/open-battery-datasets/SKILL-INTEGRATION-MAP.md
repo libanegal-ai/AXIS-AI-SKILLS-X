@@ -5,7 +5,7 @@
 
 ## Purpose
 
-This map defines where the two reviewed public datasets may support AXIS Battery Skills. The P45B record has been downloaded and normalised in a staging CI artifact, with source integrity and dataset-specific quality checks passed. It has not been connected to a production runtime or used to train or validate models. The NMC record remains undownloaded. Dataset permission is separate from the licence and distribution status of each AXIS Skill package.
+This map defines where the two reviewed public datasets may support AXIS Battery Skills. Both selected NMC and P45B records have been downloaded and normalised in staging CI artifacts, with source integrity and dataset-specific quality checks passed. They have not been connected to a production runtime or used to train or validate models. Dataset permission is separate from the licence and distribution status of each AXIS Skill package.
 
 ## Dataset IDs
 
@@ -53,7 +53,7 @@ This map defines where the two reviewed public datasets may support AXIS Battery
 - P45B CSV/XLSX mirror comparison: **14/14 matched** in a separate verification pass.
 - Data-quality review: timestamps monotonic; numeric values finite; no missing numeric values; one temperature observation above the protocol's 70 °C stop condition is flagged for domain review.
 - Raw and normalised P45B files: temporary GitHub Actions artifact; not committed as binary files.
-- NMC dataset files downloaded or parsed: **No**.
+- NMC selected archives downloaded and parsed in staging: **Yes** (3 selected archives, 45 CSV files; 4 numeric parse flags and 602,963 voltage outliers flagged and retained).
 - Models trained or validated: **No**.
 - Runtime production integration or production approval: **No**.
 
