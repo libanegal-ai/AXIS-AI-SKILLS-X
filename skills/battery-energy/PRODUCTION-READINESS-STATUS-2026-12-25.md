@@ -124,3 +124,16 @@ A production release may be considered only when every item has reviewable evide
 **Current state: CI-validated engineering foundation and reference dashboard; not a production SaaS deployment.**
 
 The next safe technical milestone is a fully wired staging deployment with real provider adapters and a durable non-production database. No live customer data, payments, safety-critical workflow or public commercial Skill listing should be enabled until all gates above are closed.
+
+
+## 8. Follow-on engineering work (branch updates)
+
+The following changes were committed after the inspected CI baseline above:
+
+- Commit `6ab09a2a855a81367c0c42f3b22df607ea141659`: added runtime configuration, TLS enforcement, pool-bound and health/readiness unit tests.
+- Commit `6bc515116b26e8bffe462b88ba4e21de819297de`: added a dedicated GitHub Actions workflow for the runtime unit test file.
+- Commit `7e56412a30d5773b7debbc9fb9ac4c72f11ca92c`: recorded the explicit zero-cost engineering decision; no paid cloud provisioning is authorised for this phase.
+- The existing Battery API and dashboard conformance workflow was observed running against the runtime-test commit. Its result must be checked before treating that commit's CI as passed.
+- The dedicated runtime workflow has been added to the branch; its execution has not yet been verified in this record.
+
+These follow-on commits do not close the production gates in sections 5–6. The new tests are test code, not evidence of live OIDC, KMS, PostgreSQL RLS, object storage or production deployment.
