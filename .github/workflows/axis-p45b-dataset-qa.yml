@@ -1,6 +1,12 @@
 name: AXIS licensed P45B dataset ingestion QA
 
 on:
+  push:
+    branches: ["production-readiness/**"]
+    paths:
+      - "data/open-battery-datasets/**"
+      - "scripts/qa_p45b_dataset.py"
+      - ".github/workflows/axis-p45b-dataset-qa.yml"
   pull_request:
     paths:
       - "data/open-battery-datasets/**"
