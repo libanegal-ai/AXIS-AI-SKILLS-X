@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "status": "p45b_staging_ingested_nmc_pending",
+  "status": "nmc_and_p45b_staging_ingestion_passed",
   "production_approved": false,
   "dataset_license_does_not_grant_skill_package_rights": true,
   "skills": [
@@ -136,14 +136,25 @@
     ]
   ],
   "execution_status": {
-    "files_downloaded": false,
-    "checksums_recorded": false,
-    "parsers_tested": false,
+    "files_downloaded": true,
+    "checksums_recorded": true,
+    "parsers_tested": true,
     "models_trained": false,
     "production_approved": false
   },
   "p45b_staging_ingestion_passed": true,
-  "nmc_downloaded": false,
+  "nmc_downloaded": true,
   "p45b_scope_boundary": "One laboratory 1S4P module; module-level current/voltage; sensor-specific temperatures; no pack or fleet inference.",
-  "p45b_quality_flag": "Run ID_13 cell-1 TH20 reached 346.192087 K (73.042087 C), above the protocol's 70 C stop condition; retained and flagged for qualified review."
+  "p45b_quality_flag": "Run ID_13 cell-1 TH20 reached 346.192087 K (73.042087 C), above the protocol's 70 C stop condition; retained and flagged for qualified review.",
+  "nmc_staging_qa": {
+    "workflow_run_id": 51696019172,
+    "workflow_conclusion": "success",
+    "selected_archives": 3,
+    "csv_files": 45,
+    "structural_malformed_rows": 0,
+    "numeric_parse_flags": 4,
+    "voltage_outliers_flagged": 602963,
+    "model_training": false,
+    "production_approved": false
+  }
 }
