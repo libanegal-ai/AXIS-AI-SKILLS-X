@@ -3,7 +3,7 @@
 **Assessment date:** 2026-12-25  
 **Repository:** `libanegal-ai/AXIS-AI-SKILLS-X`  
 **Branch:** `production-readiness/axis-battery-skills-2026-12-25`  
-**Latest inspected commit:** `d060a0ce22f73dcd06dd1c612ec61044b463c461`  
+**Latest inspected commit:** `1a3ae9a0053e531371e2af9de1ab31a3f4172c3c`  
 **Decision:** **NOT APPROVED FOR PRODUCTION OR PUBLIC COMMERCIAL RELEASE**
 
 This is an evidence-based engineering readiness record. It is not a security certification, legal opinion, battery safety case or release approval.
@@ -146,3 +146,20 @@ The dedicated workflow `AXIS Battery Runtime Unit Tests` completed successfully 
 The existing `Battery API and dashboard conformance` workflow also completed successfully on runtime test commit `6ab09a2a855a81367c0c42f3b22df607ea141659` (run `51690485473`), including API tests, PostgreSQL repository adapter tests, signed tenant transaction context tests and dashboard artifact validation.
 
 These are CI results for the listed commits only; they do not change the production decision or prove live provider integration.
+
+
+## 9. Latest branch-head CI verification
+
+The latest branch head `1a3ae9a0053e531371e2af9de1ab31a3f4172c3c` was checked directly through GitHub Actions. All seven associated pull-request workflow runs completed with conclusion `success`:
+
+| Check | Run | Result |
+|---|---:|---|
+| AXIS Battery & Energy Conformance | 51690565537 | SUCCESS |
+| AXIS Battery SBOM Generation | 51690565494 | SUCCESS |
+| AXIS Battery 16-Skill Prototype | 51690565527 | SUCCESS |
+| AXIS Battery Runtime Unit Tests | 51690565605 | SUCCESS |
+| Battery API and dashboard conformance | 51690565538 | SUCCESS |
+| AXIS Battery Skills Production Matrix | 51690565589 | SUCCESS |
+| AXIS Battery Security and Dependency Audit | 51690565504 | SUCCESS |
+
+This supersedes the earlier note that the follow-on runtime workflow and API/dashboard workflow results still needed checking. The seven results above are tied specifically to the branch-head commit listed here. They validate the repository workflows only and do not close the external production gates in sections 5–6.
