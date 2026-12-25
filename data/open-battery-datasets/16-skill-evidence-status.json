@@ -18,25 +18,30 @@
   "dataset_execution": {
     "nmc": {
       "doi": "10.5281/zenodo.22301764",
-      "workflow_run_id": 51696019172,
+      "workflow_run_id": 51697749581,
       "status": "PASS_DATA_PIPELINE",
       "archives": 3,
       "csv_files": 45,
       "structural_malformed_rows": 0,
       "numeric_parse_flags": 4,
       "voltage_outliers_flagged": 602963,
-      "models_trained": false
+      "models_trained": false,
+      "artifact_id": 17813522685,
+      "artifact_sha256": "275b3ddd9a0a22e8837ee40cddcbb81d8d9e204e497ddcddafea123a6f4977ae",
+      "last_verified_commit": "604e0966bb3bb517c0127b2a0b15ed90f5bd5935"
     },
     "p45b": {
       "doi": "10.5281/zenodo.18405243",
-      "workflow_run_id": 51695751770,
+      "workflow_run_id": 51697749720,
       "status": "PASS_DATA_PIPELINE",
       "runs": 14,
       "rows": 22247,
       "columns": 30,
       "protocol_temperature_exception_c": 73.042087,
-      "models_trained": false
-    }
+      "models_trained": false,
+      "last_verified_commit": "604e0966bb3bb517c0127b2a0b15ed90f5bd5935"
+    },
+    "measurement_report": "data/open-battery-datasets/MEASURED-DATASET-QA-COMPLETION-REPORT-2026-12-25.md"
   },
   "skills": [
     [
