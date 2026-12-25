@@ -192,3 +192,21 @@ All seven pull-request workflows completed successfully on this exact commit:
 The Production Matrix completed repository-wide manifest/schema validation and all 16 individual Skill package jobs successfully. This supersedes earlier pending-status notes for this commit. These are repository CI results only; they do not establish production hosting, real provider integration, independent security certification, battery-domain approval, or legal rights clearance.
 
 **Current decision remains:** NOT APPROVED FOR PRODUCTION OR PUBLIC COMMERCIAL RELEASE. All 16 Skills remain blocked from external/commercial release pending documented rights clearance. Real OIDC, KMS, durable database/RLS, evidence storage, independent review and battery-domain validation remain open gates. PR #9 remains open and Draft; it has not been merged.
+
+
+## 12. PostgreSQL migration and staging-test hardening
+
+A code review of the identity audit migration found that the tenant audit-chain trigger referenced `event_key`, but the `axis_tenant_audit_events` table did not define that column. The migration has been corrected to add a bounded, non-empty `event_key` and a tenant-scoped unique constraint `UNIQUE (tenant_id, event_key)`, matching the trigger's idempotency check.
+
+A disposable PostgreSQL 16 CI integration test has been added at `scripts/test_battery_postgres_rls.py`. It applies all six migrations in the documented order, creates an ephemeral non-owner runtime role with `NOSUPERUSER NOBYPASSRLS`, inserts a CI-only ephemeral HMAC key, and checks:
+- tenant A can read only tenant A's battery asset;
+- tenant B can read only tenant B's battery asset;
+- unsigned context sees no battery assets;
+- a tenant A context cannot insert a tenant B asset;
+- the runtime role is not a table owner, superuser or RLS bypass role.
+
+The test uses only an ephemeral GitHub Actions PostgreSQL service and CI-only signing material. It does not provision or configure a production KMS, external OIDC issuer, durable database, or live service.
+
+**Verification state:** CI runs for the updated branch are queued/pending at the time this record was written. Do not mark the PostgreSQL migration/RLS integration as passed until the workflow run on the final branch-head commit completes successfully and its job result is inspected.
+
+This hardening does not change the production decision. External OIDC/JWKS, production KMS, durable PostgreSQL, object storage, independent security review, rights clearance and battery-domain acceptance remain open gates.
