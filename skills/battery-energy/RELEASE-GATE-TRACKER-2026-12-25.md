@@ -52,10 +52,17 @@ Use the authoritative file `data/open-battery-datasets/16-skill-evidence-status.
 | Evidence state | Count | Meaning |
 |---|---:|---|
 | PASS_DATA_PIPELINE | 2 | Selected data pipeline checks passed; not domain validation |
-| PARTIAL_EVIDENCE | 11 | Limited source evidence; additional validation required |
-| BLOCKED_MISSING_DATA | 2 | Required authoritative data is missing |
+| PARTIAL_EVIDENCE | 10 | Limited source evidence; additional validation required |
+| BLOCKED_MISSING_DATA | 3 | Required authoritative data is missing |
 | DOMAIN_REVIEW_REQUIRED | 1 | Qualified domain review required |
 | **Total** | **16** | No blanket domain approval |
+
+The three blocked Skills are:
+- `battery-compatibility-configuration-assessment` — manufacturer battery/charger/BMS specifications and compatibility matrices are missing.
+- `battery-incident-recall-safety-notice-triage` — an authoritative recall, incident and lot-level notice corpus is missing.
+- `battery-service-lifecycle-record-intelligence` — asset-linked service, repair, ownership and usage events are missing.
+
+This count is reconciled directly against the 16 entries in the authoritative JSON evidence-status register; do not substitute an earlier summary count.
 
 ## Release controls — remain enforced
 
