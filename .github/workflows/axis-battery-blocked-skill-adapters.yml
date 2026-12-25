@@ -1,0 +1,51 @@
+name: AXIS Battery Blocked-Skill Adapter Tests
+
+on:
+  push:
+    branches:
+      - "production-readiness/**"
+    paths:
+      - "skills/battery-energy/battery-compatibility-configuration-assessment/**"
+      - "skills/battery-energy/battery-incident-recall-safety-notice-triage/**"
+      - "skills/battery-energy/battery-service-lifecycle-record-intelligence/**"
+      - ".github/workflows/axis-battery-blocked-skill-adapters.yml"
+  pull_request:
+    paths:
+      - "skills/battery-energy/battery-compatibility-configuration-assessment/**"
+      - "skills/battery-energy/battery-incident-recall-safety-notice-triage/**"
+      - "skills/battery-energy/battery-service-lifecycle-record-intelligence/**"
+      - ".github/workflows/axis-battery-blocked-skill-adapters.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: axis-battery-blocked-skill-adapters-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  adapter-tests:
+    name: Test ${{ matrix.skill }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - skill: compatibility
+            directory: skills/battery-energy/battery-compatibility-configuration-assessment
+          - skill: recall
+            directory: skills/battery-energy/battery-incident-recall-safety-notice-triage
+          - skill: service-lifecycle
+            directory: skills/battery-energy/battery-service-lifecycle-record-intelligence
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run adapter and processor unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v

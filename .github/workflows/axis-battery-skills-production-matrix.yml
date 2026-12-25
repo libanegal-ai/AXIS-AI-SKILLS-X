@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - 'skills/battery-energy/**'
+      - 'scripts/validate_battery_energy.py'
       - '.github/workflows/axis-battery-skills-production-matrix.yml'
   workflow_dispatch:
 permissions:

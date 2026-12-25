@@ -2,7 +2,7 @@
 from datetime import datetime
 
 EVENT_TYPES={"inspection","maintenance","repair","component_replacement","installation","commissioning","transfer_claim","retirement","recycling","other"}
-ALLOWED={"event_ref","event_type","occurred_at","recorded_at","source_ref","provider_ref","description","component_ref","warranty_ref","custody_claim","ownership_claim","evidence_refs"}
+ALLOWED={"event_ref","event_type","occurred_at","recorded_at","source_ref","provider_ref","description","component_ref","warranty_ref","custody_claim","ownership_claim","evidence_refs","authority_ref"}
 REQUIRED={"event_ref","event_type","occurred_at","recorded_at","source_ref","provider_ref","description"}
 
 def _dt(value):
@@ -21,6 +21,7 @@ def assess(payload):
         if not isinstance(e,dict) or set(e)-ALLOWED or not REQUIRED.issubset(e): raise ValueError("invalid event fields")
         for k in ("event_ref","source_ref","provider_ref","description"):
             if not isinstance(e[k],str) or not e[k]: raise ValueError(k+" required")
+        if "authority_ref" in e and (not isinstance(e["authority_ref"],str) or not e["authority_ref"]): raise ValueError("invalid authority reference")
         if e["event_type"] not in EVENT_TYPES: raise ValueError("unsupported event type")
         occurred,recorded=_dt(e["occurred_at"]),_dt(e["recorded_at"])
         if recorded<occurred: flags.append("recorded_before_event_occurrence:"+e["event_ref"])
@@ -32,7 +33,7 @@ def assess(payload):
         if e["event_type"] in {"repair","component_replacement","inspection","maintenance"} and not e.get("component_ref"):
             flags.append("component_reference_missing:"+e["event_ref"])
         row={"event_ref":e["event_ref"],"event_type":e["event_type"],"occurred_at":occurred.isoformat(),"recorded_at":recorded.isoformat(),"source_ref":e["source_ref"],"provider_ref":e["provider_ref"],"description":e["description"],"evidence_refs":evidence}
-        for k in ("component_ref","warranty_ref","custody_claim","ownership_claim"):
+        for k in ("component_ref","warranty_ref","custody_claim","ownership_claim","authority_ref"):
             if k in e: row[k]=e[k]
         rows.append(row)
     ordered=sorted(rows,key=lambda x:x["occurred_at"])

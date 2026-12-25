@@ -1,0 +1,47 @@
+name: AXIS licensed NMC subset ingestion QA
+
+on:
+  push:
+    branches: ["production-readiness/**"]
+    paths:
+      - "data/open-battery-datasets/**"
+      - "scripts/qa_nmc_dataset.py"
+      - ".github/workflows/axis-nmc-dataset-qa.yml"
+  pull_request:
+    paths:
+      - "data/open-battery-datasets/**"
+      - "scripts/qa_nmc_dataset.py"
+      - ".github/workflows/axis-nmc-dataset-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: axis-nmc-dataset-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nmc-subset-ingestion-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install 7z archive reader
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full || sudo apt-get install -y 7zip
+      - name: Download selected licensed NMC subsets and validate
+        run: python scripts/qa_nmc_dataset.py
+      - name: Upload NMC staging files and QA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: axis-nmc-selected-staging-qa
+          path: build/axis-nmc-staging/
+          retention-days: 14
+          if-no-files-found: error

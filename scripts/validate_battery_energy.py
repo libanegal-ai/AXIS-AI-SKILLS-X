@@ -24,6 +24,7 @@ REQUIRED_FILES = (
     "schemas/output.schema.json",
 )
 EXPECTED_PACKAGE_COUNT = 16
+RIGHTS_REGISTER = SKILLS_ROOT / "rights" / "RIGHTS-AND-LICENSING-REGISTER.md"
 
 
 def fail(message: str) -> None:
@@ -95,8 +96,18 @@ def validate_manifest(package: Path, manifest: dict) -> None:
 
 
 def main() -> int:
-    packages = sorted(path for path in SKILLS_ROOT.iterdir() if path.is_dir())
+    packages = sorted(path for path in SKILLS_ROOT.iterdir() if path.is_dir() and (path / "manifest.json").is_file())
     errors = 0
+    if not RIGHTS_REGISTER.is_file():
+        fail(f"missing package rights register: {RIGHTS_REGISTER.relative_to(ROOT)}")
+        errors += 1
+    else:
+        rights_text = RIGHTS_REGISTER.read_text(encoding="utf-8")
+        for package in packages:
+            if f"`{package.name}`" not in rights_text:
+                fail(f"rights register does not list package: {package.name}")
+                errors += 1
+
     if len(packages) != EXPECTED_PACKAGE_COUNT:
         fail(f"expected {EXPECTED_PACKAGE_COUNT} packages, found {len(packages)}")
         errors += 1
