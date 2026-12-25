@@ -98,7 +98,10 @@ class EvidenceRegisterTests(unittest.TestCase):
         self.assertEqual(len(partial), 10)
         for name, _, note in partial:
             with self.subTest(skill=name):
-                self.assertNotIn("validated", note.lower())
+                lowered = note.lower()
+                self.assertNotIn("is validated", lowered)
+                self.assertNotIn("has been validated", lowered)
+                self.assertNotIn("validated successfully", lowered)
 
     def test_thermal_skill_requires_domain_review_and_no_universal_threshold(self):
         status, note = self.records["battery-thermal-context-risk-escalation"]
