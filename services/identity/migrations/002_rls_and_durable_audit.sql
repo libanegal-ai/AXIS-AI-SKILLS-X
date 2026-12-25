@@ -111,7 +111,7 @@ CREATE TABLE IF NOT EXISTS axis_tenant_audit_events (
  actor_id UUID REFERENCES axis_accounts(id) ON DELETE SET NULL,
  request_id TEXT NOT NULL CHECK (length(request_id) BETWEEN 1 AND 128),
  correlation_id TEXT NOT NULL CHECK (length(correlation_id) BETWEEN 1 AND 128),
- event_type TEXT NOT NULL CHECK (length(event_type) BETWEEN 2 AND 128),
+ event_type TEXT NOT NULL CHECK (event_type ~ $event_type$^[a-z][a-z0-9._:-]{1,127}$event_type$),
  event_key TEXT NOT NULL CHECK (length(event_key) BETWEEN 1 AND 160),
  event_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
  sequence BIGINT NOT NULL,
