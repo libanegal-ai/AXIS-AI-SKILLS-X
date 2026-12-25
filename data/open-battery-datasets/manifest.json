@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "status": "p45b_staging_ingestion_passed_nmc_download_pending",
+  "status": "nmc_and_p45b_staging_ingestion_passed",
   "production_approved": false,
   "datasets": [
     {
@@ -23,7 +23,19 @@
         "post_mortem"
       ],
       "ingestion_policy": "selective_download_required",
-      "production_approved": false
+      "production_approved": false,
+      "staging_ingestion_status": "passed",
+      "staging_qa": {
+        "workflow_run_id": 51696019172,
+        "workflow_conclusion": "success",
+        "selected_archives": 3,
+        "csv_files": 45,
+        "structural_malformed_rows": 0,
+        "numeric_parse_flags": 4,
+        "voltage_outliers_flagged": 602963,
+        "model_training": false,
+        "production_approved": false
+      }
     },
     {
       "id": "zenodo-18405243-p45b-1s4p",
