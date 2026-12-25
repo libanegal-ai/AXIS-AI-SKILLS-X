@@ -46,17 +46,20 @@ This map defines where the two reviewed public datasets may support AXIS Battery
 
 ## Current execution status
 
-- Source licence review: completed at record-metadata level; re-check at retrieval.
-- Dataset files downloaded: **No**.
-- Raw checksums recorded: **No**.
-- Parsers or quality tests run against source files: **No**.
+- Source licence review: P45B record and embedded LICENSE.txt verified as CC BY 4.0; NMC record metadata reviewed, but re-check at retrieval.
+- P45B source archive downloaded in CI staging: **Yes** (30,268,251 bytes).
+- P45B raw integrity: source size, MD5, SHA-256 and ZIP CRC checks **passed**.
+- P45B parser/normaliser: **passed** for 14 CSV runs, 22,247 rows and 30 canonical columns.
+- P45B CSV/XLSX mirror comparison: **14/14 matched** in a separate verification pass.
+- Data-quality review: timestamps monotonic; numeric values finite; no missing numeric values; one temperature observation above the protocol's 70 °C stop condition is flagged for domain review.
+- Raw and normalised P45B files: temporary GitHub Actions artifact; not committed as binary files.
+- NMC dataset files downloaded or parsed: **No**.
 - Models trained or validated: **No**.
-- Runtime integration or production approval: **No**.
+- Runtime production integration or production approval: **No**.
 
-## Next engineering sequence
+## Remaining engineering sequence
 
-1. Retrieve P45B record metadata and selected files first (smaller source), verify licence, size and SHA-256.
-2. Implement and test a parser against the actual downloaded files; do not guess filenames or schema.
-3. Add source-specific tests for timestamp parsing, units, missing values, ranges, duplicate rows and provenance.
-4. Retrieve only selected NMC files needed for the first use case; avoid downloading the full ~4.7 GB record by default.
-5. Run controlled exploratory analysis, record limitations and obtain battery-domain review before model use.
+1. Retrieve selected NMC files only after rechecking CC BY 4.0 metadata; avoid downloading the full ~4.7 GB record by default.
+2. Build and test the NMC-specific parser, preserving the documented timestamp and current-sign conventions and known EIS spike artefacts.
+3. Perform controlled exploratory analysis of the P45B normalised files; investigate the flagged 73.042 °C observation with qualified battery-domain review.
+4. Obtain independent battery-domain validation before any model training, customer-facing prediction, safety use, warranty decision or production release.
