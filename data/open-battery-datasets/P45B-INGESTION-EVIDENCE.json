@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "status": "staging_ingestion_and_quality_checks_passed",
+  "production_approved": false,
+  "dataset": {
+    "title": "P45B 1s4p Battery Module Measurement",
+    "doi": "10.5281/zenodo.18405243",
+    "record_url": "https://zenodo.org/records/18405243",
+    "authors": [
+      "Milan Plzák",
+      "Šimon Berta",
+      "Andrej Ürge",
+      "Martin Baťa"
+    ],
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "archive_filename": "1s4p Battery Module Measurement.zip",
+    "archive_bytes": 30268251,
+    "source_md5": "dea7c0e8c7146f517d71979ac546249d",
+    "source_sha256": "81a3fb83a4cc156c9df37c9d0f5926573b7fc8de227dc4c8e137358d185c1e37"
+  },
+  "execution": {
+    "github_workflow": "AXIS licensed P45B dataset ingestion QA",
+    "run_id": 51695326393,
+    "run_url": "https://github.com/libanegal-ai/AXIS-AI-SKILLS-X/actions/runs/51695326393",
+    "commit": "7b2e0949aa5969384ea46f0ef05c20ceba054423",
+    "conclusion": "success",
+    "artifact_id": 17812586759,
+    "artifact_name": "axis-p45b-staging-qa",
+    "artifact_bytes": 27997494,
+    "artifact_sha256": "6760a9c0c65c3192f46545c71812b94960ae1c8141cc17734543d027c18406c5",
+    "artifact_expires_at": "2027-01-08T00:38:21Z"
+  },
+  "validation": {
+    "zip_crc": "passed",
+    "source_md5_match": "passed",
+    "source_size_match": "passed",
+    "source_sha256_recorded": "passed",
+    "measurement_csv_files": 14,
+    "measurement_xlsx_files": 14,
+    "csv_xlsx_mirror_comparison": "14 of 14 pairs matched headers, units, row counts and numeric values within tolerance in a separate verification pass",
+    "canonical_columns": 30,
+    "measurement_rows": 22247,
+    "all_values_finite": "passed",
+    "missing_numeric_values": 0,
+    "timestamps_strictly_increasing": "passed for all 14 runs",
+    "soc_range_check": "passed; observed 0.002003 to 100 percent",
+    "voltage_positive_check": "passed; observed 2.517952 to 4.204659 V",
+    "temperature_positive_check": "passed; source values retained in Kelvin"
+  },
+  "observed_ranges": {
+    "module_current_A": {
+      "min": -120.464221,
+      "max": 15.062692
+    },
+    "module_voltage_V": {
+      "min": 2.517952,
+      "max": 4.204659
+    },
+    "soc_pct": {
+      "min": 0.002003,
+      "max": 100
+    },
+    "temperature_K": {
+      "min": 278.017082,
+      "max": 346.192087
+    },
+    "temperature_C_derived_for_review_only": {
+      "min": 4.867082,
+      "max": 73.042087
+    }
+  },
+  "runs": [
+    {
+      "id": "ID_01",
+      "rows": 2413
+    },
+    {
+      "id": "ID_02",
+      "rows": 728
+    },
+    {
+      "id": "ID_11",
+      "rows": 1071
+    },
+    {
+      "id": "ID_12",
+      "rows": 1153
+    },
+    {
+      "id": "ID_13",
+      "rows": 3012
+    },
+    {
+      "id": "ID_14",
+      "rows": 904
+    },
+    {
+      "id": "ID_15",
+      "rows": 1117
+    },
+    {
+      "id": "ID_16",
+      "rows": 2915
+    },
+    {
+      "id": "ID_17",
+      "rows": 1182
+    },
+    {
+      "id": "ID_18",
+      "rows": 1254
+    },
+    {
+      "id": "ID_19",
+      "rows": 2219
+    },
+    {
+      "id": "ID_20",
+      "rows": 1224
+    },
+    {
+      "id": "ID_21",
+      "rows": 1433
+    },
+    {
+      "id": "ID_22",
+      "rows": 1622
+    }
+  ],
+  "review_flags": [
+    {
+      "severity": "domain_review_required",
+      "finding": "The protocol states a 70 C cell-surface temperature stop condition. The highest recorded sensor value is 346.192087 K (73.042087 C) on cell-1 sensor TH20 in run ID_13 at t=2720 s; current at that sample is approximately -0.00824 A.",
+      "handling": "Retain the raw observation unchanged. Flag for qualified battery-domain review; do not silently clip, remove, or reinterpret it, and do not use it as a universal safety threshold."
+    }
+  ],
+  "scope_boundary": {
+    "configuration": "One laboratory module comprising four Molicel INR21700-P45B cells in parallel (1S4P).",
+    "electrical_channels": "Current and voltage are module-level measurements, not per-cell measurements.",
+    "thermal_channels": "Temperature channels are sensor-specific and include cell, cooling plate, coolant and ambient measurements.",
+    "not_evidence_of": [
+      "EV pack performance",
+      "fleet telemetry",
+      "universal battery safety thresholds",
+      "certification",
+      "customer-facing diagnostic validity"
+    ]
+  },
+  "transformation": {
+    "raw_archive": "retained unchanged in the GitHub Actions artifact",
+    "outputs": "14 canonical CSV files",
+    "changes": "Source header typo 'timesamp' mapped to 'timestamp_s'; field names made explicit; numeric source tokens and original units preserved.",
+    "no_filtering": true,
+    "no_imputation": true,
+    "models_trained": false
+  }
+}
