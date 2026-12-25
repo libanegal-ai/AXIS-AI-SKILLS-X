@@ -81,3 +81,50 @@ class EvidenceRegisterTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+    def test_skill_specific_evidence_gates_are_explicit(self):
+        records = {name: (status, plan) for name, status, plan in self.data["skills"]}
+        expected = {
+            "battery-data-ingestion-normalisation": "PASS_DATA_PIPELINE",
+            "battery-data-quality-evidence-assessment": "PASS_DATA_PIPELINE",
+            "battery-compatibility-configuration-assessment": "BLOCKED_MISSING_DATA",
+            "battery-incident-recall-safety-notice-triage": "BLOCKED_MISSING_DATA",
+            "battery-service-lifecycle-record-intelligence": "BLOCKED_MISSING_DATA",
+            "battery-thermal-context-risk-escalation": "DOMAIN_REVIEW_REQUIRED",
+        }
+        for skill, status in expected.items():
+            with self.subTest(skill=skill):
+                self.assertEqual(records[skill][0], status)
+                self.assertTrue(records[skill][1].strip())
+
+    def test_partial_evidence_is_not_misrepresented_as_validation(self):
+        partial = [row for row in self.data["skills"] if row[1] == "PARTIAL_EVIDENCE"]
+        self.assertEqual(len(partial), 10)
+        for name, _, plan in partial:
+            with self.subTest(skill=name):
+                self.assertTrue(plan.strip())
+                self.assertNotIn("validated", plan.lower())
+
+    def test_thermal_protocol_exception_is_preserved(self):
+        p45b = self.data["dataset_execution"]["p45b"]
+        self.assertAlmostEqual(p45b["protocol_temperature_exception_c"], 73.042087, places=5)
+        self.assertGreater(p45b["protocol_temperature_exception_c"], 70.0)
+        thermal = next(row for row in self.data["skills"]
+                       if row[0] == "battery-thermal-context-risk-escalation")
+        self.assertEqual(thermal[1], "DOMAIN_REVIEW_REQUIRED")
+        self.assertIn("no universal threshold", thermal[2].lower())
+
+    def test_no_skill_is_claimed_verified_or_production_approved(self):
+        self.assertFalse(self.data["production_approved"])
+        for name, status, _ in self.data["skills"]:
+            with self.subTest(skill=name):
+                self.assertNotIn(status, {"VERIFIED", "PRODUCTION_READY", "SAFETY_VALIDATED"})
+
+    def test_evidence_scope_is_explicitly_limited_to_selected_datasets(self):
+        nmc = self.data["dataset_execution"]["nmc"]
+        p45b = self.data["dataset_execution"]["p45b"]
+        self.assertEqual(nmc["doi"], "10.5281/zenodo.22301764")
+        self.assertEqual(p45b["doi"], "10.5281/zenodo.18405243")
+        self.assertFalse(nmc["models_trained"])
+        self.assertFalse(p45b["models_trained"])
