@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "status": "research_staging_only",
+  "status": "p45b_staging_ingested_nmc_pending",
   "production_approved": false,
   "dataset_license_does_not_grant_skill_package_rights": true,
   "skills": [
@@ -141,5 +141,9 @@
     "parsers_tested": false,
     "models_trained": false,
     "production_approved": false
-  }
+  },
+  "p45b_staging_ingestion_passed": true,
+  "nmc_downloaded": false,
+  "p45b_scope_boundary": "One laboratory 1S4P module; module-level current/voltage; sensor-specific temperatures; no pack or fleet inference.",
+  "p45b_quality_flag": "Run ID_13 cell-1 TH20 reached 346.192087 K (73.042087 C), above the protocol's 70 C stop condition; retained and flagged for qualified review."
 }
