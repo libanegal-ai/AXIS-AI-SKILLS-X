@@ -59,3 +59,10 @@ Execute the repository's package-level test suites for all 16 Skills and the rep
 ## Release decision
 
 **Not approved for production or external/commercial distribution.** This runbook initiates software functional validation only. CI results must be read from the linked GitHub Actions run and must not be inferred from the existence of this document.
+
+
+## Verified execution addendum — 2026-12-25
+
+The pull-request workflow runs associated with commit `ada32e82dc301b3577f5375657e5bacb9fef07da` completed successfully for all 13 listed workflows, including the 16-Skill prototype and production matrix. The licensed NMC subset ingestion QA and licensed P45B dataset ingestion QA workflows also completed successfully.
+
+This addendum supersedes the earlier statement that execution results were pending for that checked commit. It does not change the domain-evidence boundaries or release decision above: software tests and parser/ingestion QA are not empirical model validation, battery safety approval, certification, production approval or commercial-release authorisation.
