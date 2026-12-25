@@ -3,6 +3,8 @@
 **Review date:** 25 December 2026  
 **Repository:** `libanegal-ai/AXIS-AI-SKILLS-X`  
 **Branch:** `production-readiness/axis-battery-skills-2026-12-25`  
+**IP owner:** **AXIS Ledger Lab Ltd (United Kingdom)**  
+**Ownership basis:** Company ownership expressly confirmed by the company representative; documentary chain-of-title evidence remains subject to review.  
 **Release candidate:** Not declared  
 **Overall decision:** **HOLD — NOT APPROVED FOR EXTERNAL DISTRIBUTION, PAID SALE OR PRODUCTION**
 
@@ -17,7 +19,7 @@ No gate in this tracker is pre-approved by this document.
 
 | ID | Gate | Current state | Required closure evidence | Accountable reviewer |
 |---|---|---|---|---|
-| G01 | Chain of title / IP ownership | BLOCKED | Signed assignments, employment/contractor terms or licences covering all contributors and all 16 packages, documentation, prompts, schemas and assets | IP owner + qualified legal reviewer |
+| G01 | Company IP ownership and documentary chain of title | BLOCKED | AXIS Ledger Lab Ltd (United Kingdom) is recorded as the declared owner of AXIS Battery & Energy Skills. Assemble and review signed assignments, employment/contractor terms or licences covering all contributors and all 16 packages, documentation, prompts, schemas and assets; separately identify third-party materials | AXIS Ledger Lab Ltd + qualified legal reviewer |
 | G02 | Third-party code and asset licences | BLOCKED | Release-commit full SBOM; direct and transitive licence texts; notices; compatibility assessment for hosted, source, binary and marketplace distribution; exception log | Software compliance reviewer |
 | G03 | Dataset permissions and attribution | IN PROGRESS | Verify source record/version and CC BY 4.0 conditions; ship attribution, licence link and change disclosure; confirm no restricted files included | Data steward |
 | G04 | Customer legal documents | BLOCKED | Approved product licence, terms of service, acceptable-use policy, privacy notice, refunds and liability terms | Qualified legal/privacy reviewer |
@@ -72,7 +74,7 @@ Complete only by the actual authorised reviewer. Do not type another person's na
 
 | Role | Reviewer name | Evidence reviewed / link | Decision (PASS / FAIL / HOLD) | Date | Signature / approval reference |
 |---|---|---|---|---|---|
-| IP owner / legal reviewer |  |  |  |  |  |
+| AXIS Ledger Lab Ltd / legal reviewer |  |  |  |  |  |
 | Software compliance reviewer |  |  |  |  |  |
 | Data steward |  |  |  |  |  |
 | Privacy/data owner |  |  |  |  |  |
