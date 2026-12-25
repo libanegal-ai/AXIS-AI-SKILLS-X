@@ -88,14 +88,14 @@ def main():
             reader=csv.reader(f)
             header=next(reader,[])
             header=[h.strip() for h in header]
-            rows=0; malformed=0; voltage_outliers=0; first_time=None; last_increment=None
+            rows=0; structural_malformed=0; numeric_parse_flags=0; voltage_outliers=0; first_time=None; last_increment=None
             width=len(header)
             time_i=next((i for i,h in enumerate(header) if h.lower()=="time"),None)
             voltage_i=next((i for i,h in enumerate(header) if h.lower().startswith("voltage")),None)
             current_i=next((i for i,h in enumerate(header) if h.lower().startswith("current")),None)
             for row in reader:
                 if not row or all(not x.strip() for x in row): continue
-                if len(row)!=width: malformed+=1; continue
+                if len(row)!=width: structural_malformed+=1; continue
                 rows+=1
                 if time_i is not None:
                     token=row[time_i].strip()
@@ -104,22 +104,22 @@ def main():
                     else:
                         try:
                             inc=float(token)
-                            if inc<=0: malformed+=1
+                            if inc<=0: numeric_parse_flags+=1
                             last_increment=inc
                         except ValueError:
-                            malformed+=1
+                            numeric_parse_flags+=1
                 if voltage_i is not None:
                     try:
                         v=float(row[voltage_i])
                         if v<0 or v>5: voltage_outliers+=1
-                    except ValueError: malformed+=1
+                    except ValueError: numeric_parse_flags+=1
                 if current_i is not None:
                     try: float(row[current_i])
-                    except ValueError: malformed+=1
-        csv_reports.append({"file":str(path.relative_to(OUT)),"header":header,"rows":rows,"malformed_rows":malformed,"voltage_out_of_0_5V_count":voltage_outliers,"first_time_token":first_time,"last_time_increment_s":last_increment})
+                    except ValueError: numeric_parse_flags+=1
+        csv_reports.append({"file":str(path.relative_to(OUT)),"header":header,"rows":rows,"structural_malformed_rows":structural_malformed,"numeric_parse_flags":numeric_parse_flags,"voltage_out_of_0_5V_count":voltage_outliers,"first_time_token":first_time,"last_time_increment_s":last_increment})
     if not csv_reports: raise RuntimeError("No CSV files found in selected NMC archives")
-    if any(x["malformed_rows"] for x in csv_reports):
-        raise RuntimeError("Malformed CSV rows detected; see inventory report")
+    if any(x["structural_malformed_rows"] for x in csv_reports):
+        raise RuntimeError("CSV rows with incorrect field counts detected; see inventory report")
     report={
       "dataset":"Characterization, ageing and post-mortem dataset of commercial 58Ah prismatic NMC cells",
       "record_id":RECORD_ID,"doi":"10.5281/zenodo.22301764","license":license_id,
@@ -134,7 +134,7 @@ def main():
     (OUT/"nmc-provenance-and-schema-report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     attribution=("Data: Medina, R. et al., Characterization, ageing and post-mortem dataset of commercial 58Ah prismatic NMC cells, Zenodo, DOI:10.5281/zenodo.22301764. Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). AXIS changes: selected source components extracted and CSV schemas inventoried; raw source data retained unchanged.")
     (OUT/"ATTRIBUTION.txt").write_text(attribution+"\n",encoding="utf-8")
-    print(json.dumps({"license":license_id,"selected_archives":len(results),"csv_files":len(csv_reports),"malformed_rows":sum(x["malformed_rows"] for x in csv_reports),"voltage_outliers_flagged":sum(x["voltage_out_of_0_5V_count"] for x in csv_reports)},ensure_ascii=False))
+    print(json.dumps({"license":license_id,"selected_archives":len(results),"csv_files":len(csv_reports),"structural_malformed_rows":sum(x["structural_malformed_rows"] for x in csv_reports),"numeric_parse_flags":sum(x["numeric_parse_flags"] for x in csv_reports),"voltage_outliers_flagged":sum(x["voltage_out_of_0_5V_count"] for x in csv_reports)},ensure_ascii=False))
     print("PASS: record licence, selected archive MD5/SHA-256, 7z path checks, extraction and CSV structure.")
     print("LIMIT: selected NMC research subset only; no ageing-model training, safety validation or production approval.")
 
