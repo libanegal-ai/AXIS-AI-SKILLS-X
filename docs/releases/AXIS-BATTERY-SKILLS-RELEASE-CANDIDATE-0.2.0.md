@@ -146,6 +146,26 @@ AXIS is decision-support software. It does not replace a battery management syst
 
 Do not infer one status from another. Passing CI alone does not establish production or commercial approval.
 
-## 11. Decision
+## 11. Preliminary static code-review findings
+
+A limited source inspection was performed against files fetched from `main`. This is static inspection only; no test suite was executed in this review. These are findings to reproduce with regression tests before changing release status.
+
+| Package | Observed code path | Finding | Required action |
+|---|---|---|---|
+| `battery-condition-intelligence` | `src/condition.py` | Numeric SOC/SOH/SOP values are type-checked, but the implementation does not explicitly reject non-finite floating-point values such as NaN. A NaN SOC/SOH can bypass ordinary range comparisons. | Reject non-finite values before range checks; add NaN and positive/negative infinity tests. |
+| `battery-degradation-remaining-life` | `src/degradation.py` | Rated and measured capacities are checked for numeric/positive values but not explicitly for finiteness. NaN can bypass a `<= 0` check; infinity can enter retention and trend calculations. | Require finite numeric inputs for rated capacity, measured capacity and relevant numeric policy fields; add boundary tests. |
+| `battery-thermal-context-risk-escalation` | `src/thermal.py` | Temperature and caller review threshold checks do not explicitly require finite values. Non-finite values can contaminate Celsius conversion or suppress threshold comparisons. | Reject non-finite temperatures and thresholds; validate policy and observation object types; add regression tests. |
+| `battery-charging-energy-performance` | `src/charging.py` | Delivered and input energy checks reject booleans and negative values but do not explicitly reject NaN or infinity. These can flow into arithmetic and output. | Require finite non-negative energy values and test NaN/infinity cases. |
+
+These findings do not establish exploitability in every deployment path; they identify defensive-validation gaps in the fetched reference entrypoints. JSON Schema validation is useful but must not replace runtime validation at the Skill boundary.
+
+Additional review notes:
+- The compatibility assessment contains an explicit finite-number helper for its principal numeric comparisons; retain this as a pattern and check all optional numeric fields consistently.
+- The newer identity, ingestion and quality manifests declare the publisher and execution contracts in a different structure from the legacy manifests. The newer manifests also explicitly mark commercial use false and third-party review incomplete.
+- The inspected package-level rights notices are not licences and do not authorise external or commercial use.
+
+**Status of these findings: OPEN — not fixed, not regression-tested, not independently reviewed.**
+
+## 12. Decision
 
 **Release Candidate 0.2.0 remains DRAFT / HOLD.** This change adds a release-control document only. It does not rewrite package code or manifests, change licences, grant commercial rights, certify battery safety, or approve deployment.
