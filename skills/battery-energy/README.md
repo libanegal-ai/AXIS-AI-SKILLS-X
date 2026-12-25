@@ -34,7 +34,7 @@ python -m pip install --requirement requirements-battery-ci.txt
 python scripts/validate_battery_energy.py
 ```
 
-The GitHub Actions workflow `.github/workflows/axis-battery-skills-production-matrix.yml` runs package-level tests for all 16 Skills and repository-wide manifest/schema conformance.
+The GitHub Actions workflow `.github/workflows/axis-battery-skills-production-matrix.yml` runs package-level tests for all 16 Skills and repository-wide manifest/schema conformance. The validator discovers packages by their `manifest.json` files, so supporting documentation directories (including `rights/`) are not misclassified as Skill packages.
 
 ## Rights and licensing register
 
