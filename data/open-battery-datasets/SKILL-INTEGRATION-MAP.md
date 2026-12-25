@@ -5,7 +5,7 @@
 
 ## Purpose
 
-This map defines where the two reviewed public datasets may support AXIS Battery Skills. It does not claim that the datasets have been downloaded, parsed, integrated into runtime services, used to train models, or validated. Dataset permission is separate from the licence and distribution status of each AXIS Skill package.
+This map defines where the two reviewed public datasets may support AXIS Battery Skills. The P45B record has been downloaded and normalised in a staging CI artifact, with source integrity and dataset-specific quality checks passed. It has not been connected to a production runtime or used to train or validate models. The NMC record remains undownloaded. Dataset permission is separate from the licence and distribution status of each AXIS Skill package.
 
 ## Dataset IDs
 
